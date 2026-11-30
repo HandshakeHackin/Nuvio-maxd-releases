@@ -5,7 +5,7 @@
   "originalProviderRepository": "https://github.com/Bnyro/GermanProviders",
   "originalCommit": "2589f45f9cace1e01ac53d82a825a1a8d400b070",
   "license": "GPL-3.0",
-  "modified": false,
+  "modified": true,
   "filesSha256": {
     ".github/ISSUE_TEMPLATE/provider-problem.yml": "6b72cfa59a4bda9115fd4b563f4d9eb84e4b3b94c3dbae3e9ec58a4a4f7358af",
     ".github/dependabot.yml": "b8bff4de300f60fe4dd558c211a471ab31f26b0362d501e5c7a7c069e3d75ffe",
@@ -85,5 +85,15 @@
     "src/tlc/index.js": "cdd649f93b6f79feefc0b0745729300e4c9f0a714fcbc3015152e0b84b4026a7",
     "test.js": "a80393e85927a57d1da47e0f49a1b6823342e680c4e04811fdc882ccbe5a7dbe"
   },
-  "archiveSha256": "bfe8c3efee321947ddac860bba60a7b4131efe1fafa6327bc9abe3afe99d67e8"
+  "archiveSha256": "bfe8c3efee321947ddac860bba60a7b4131efe1fafa6327bc9abe3afe99d67e8",
+  "localChanges": [
+    {
+      "path": "package-lock.json",
+      "upstreamSha256": "bbf64ffad55363bd4b6438f0e5b081f8ae48115bd370b9a4c5b024a98513be1b",
+      "sha256": "f918f8b309fcd51b4599ae36f8561eb354a1510f934ad8e17e91cb7bf20926c1",
+      "patchPath": "third_party/cloudstream-ports-patches/0001-undici-build-lock.patch",
+      "patchSha256": "7d93c5d2ebe6ad64132544e1c0d8ae25c481b83fe92381aa88d2cb2993001b0f",
+      "scope": "Host build lock: Undici 7.30.0 to 7.30.2; runtime provider scripts unchanged."
+    }
+  ]
 }

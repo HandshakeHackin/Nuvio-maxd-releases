@@ -17,6 +17,9 @@ Twenty unmodified JavaScript bundles run in the existing bounded QuickJS
 runtime. Original modular source, build inputs, license, hashes and the native
 module mapping are in `third_party/cloudstream-ports/`. The app verifies each
 bundle's SHA-256 before execution. It never executes Android `.cs3` bytecode.
+The host build lock has a recorded Undici maintenance update; see
+`third_party/cloudstream-ports-patches/`. Original upstream hashes and the local
+patch are both verified; the twenty runtime bundles remain unchanged.
 
 The optional Free Live TV feature uses public catalogue and programme data
 from [jyotiprakash101/nuvio-livetv](https://github.com/jyotiprakash101/nuvio-livetv),
@@ -33,18 +36,18 @@ video content retain the rights/notices of their respective providers.
 | `native/ps5-app.ld` | linker layout, from ps5-native-app-boilerplate's `tooling/native/ps5-pie.ld`, with unwind-table symbols added | GPL-3.0-or-later |
 | `native/heap.c`, `native/posix_fixes.c`, `native/ps5_modules.c` | approach and parts adapted from the [Kodi port for PS5](https://github.com/VivaLaVent/kodi-ps5) (Team Kodi / VivaLaVent: `shims/native-app/heap_dmem.c`, `thread_stack.c`, `pipe_fallback.c`, `PS5ImeDialog.cpp`) | GPL-2.0-or-later |
 | `native/dlmalloc.c` | Doug Lea's malloc 2.8.6 | MIT-0 |
-| `third_party/hui/` | [ps5-homebrew-ui](https://github.com/blackbearreloaded/ps5-homebrew-ui) (BlackBearReloaded), the OpenGL interface toolkit: renderer, controller input, text and shape drawing, glyphs, PS5 display and pad code; vendored at commit `4bd9425` (see `third_party/hui/VERSION.txt`) with local texture updates, display-mode selection and optional refresh requests/readback. Its own notices are `third_party/hui/THIRD_PARTY_NOTICES.md`; the shape shader follows Inigo Quilez's published 2D distance functions (MIT); `stb_truetype` and `stb_image_write` (Sean Barrett, public domain / MIT) are in it and are used only by host tools, not linked into the app | GPL-3.0-or-later |
+| `third_party/hui/` | [ps5-homebrew-ui](https://github.com/blackbearreloaded/ps5-homebrew-ui) (BlackBearReloaded), the OpenGL interface toolkit: renderer, controller input, text and shape drawing, glyphs, PS5 display and pad code; vendored at commit `4bd9425` (see `third_party/hui/VERSION.txt`) with local texture updates, display-mode selection and optional refresh requests/readback. Its own notices are `third_party/hui/THIRD_PARTY_NOTICES.md`; the shape shader follows Inigo Quilez's published 2D distance functions (MIT); `stb_truetype` and `stb_image_write` (Sean Barrett, public domain / MIT) are in it; stb_truetype is used by host font tools and stb_image_write is also used by the app artwork cache | GPL-3.0-or-later |
 | `native/hui_runtime_shims.c` | process-level runtime shims for the OpenGL runtime, from ps5-homebrew-ui's `src/runtime/runtime_shims.c` (itself adapted from ps5-opengl's `native-app/runtime_shims.c`) | GPL-3.0-or-later |
 | `third_party/qrcodegen.c`, `third_party/qrcodegen.h` | [Nayuki QR Code generator](https://github.com/nayuki/QR-Code-generator), C library; license embedded in both files | MIT |
 | `third_party/json.hpp` | [nlohmann/json](https://github.com/nlohmann/json) 3.12.0 (Niels Lohmann) | MIT |
-| `third_party/stb_image.h` | [stb_image](https://github.com/nothings/stb) 2.32 (Sean Barrett): loads the artwork and icons | MIT / public domain |
+| `third_party/stb_image.h` | [stb_image](https://github.com/nothings/stb) 2.34 (Sean Barrett): loads the artwork and icons | MIT / public domain |
 | `src/hwdec_ps5.cpp` (hardware video decoding), `native/stubs/videodec2.c` | ported from [Nuvio PS5](https://github.com/theghostonline/Nuvio-PS5) (`app/engine/media/src/evo_vdec_native.c`, Husam Osman, itself built on an open-source GPL-3.0 PS5 media player); the libSceVideodec2 structures and call sequence come from there and from [ProsperoLight](https://github.com/blackbearreloaded/ProsperoLight) (BlackBearReloaded) and [SharpProspero](https://github.com/SvenGDK/SharpProspero) (SvenGDK) | GPL-3.0-or-later |
 | HEVC Main10 smaller-pipeline retry in `src/hwdec_ps5.cpp` | adapted from [EVO Player's native decoder](https://github.com/sainsaji/EVO-PLAYER-PS5/blob/21524a4a6effa65312be2026042e44a96efca4c6/projects/evoplayer/media/src/evo_vdec_native.c), commit `21524a4a6effa65312be2026042e44a96efca4c6` | GPL-3.0-or-later |
 | `gl/hdr_output.cpp` (in-place HDR10 VideoOut transitions) | call sequence and VideoOut ABI adapted from [EVO Player's native AGC renderer](https://github.com/sainsaji/EVO-PLAYER-PS5/blob/9715f6ee9bf9b53461d6fdf9a2e11b4c48357783/projects/evoplayer/media/src/evo_agc_runtime.c), commit `9715f6ee9bf9b53461d6fdf9a2e11b4c48357783`; VideoOut type definitions credited there to SharpProspero (SvenGDK) | GPL-3.0-or-later |
 | `gl/hdr_output.cpp`, `gl/hdr_compositor.cpp` (RGB HDR10 scanout token and channel layout) | [ProsperoLight's shared VideoOut format definitions](https://github.com/blackbearreloaded/ProsperoLight/blob/a6e56cf4e8e9e469d5bc5cc06ff71ad4ca16a6a9/include/ps5_videoout_formats.h), commit `a6e56cf4e8e9e469d5bc5cc06ff71ad4ca16a6a9`; its [validation notes](https://github.com/blackbearreloaded/ProsperoLight/blob/a6e56cf4e8e9e469d5bc5cc06ff71ad4ca16a6a9/docs/VALIDATION.md) record native HDR10 hardware acceptance | GPL-3.0-or-later |
 | `src/netstream.cpp` (several connections for big files) | the approach and sizes of Nuvio PS5's `evo_parallel_io.c` | GPL-3.0-or-later |
 | `gl/session_watch.cpp` (torrent stream set-up) | follows the behaviour of `createTorrent` in [stremio-video](https://github.com/Stremio/stremio-video) (Stremio) | MIT |
-| `third_party/evo/` | EVO Player 0.13.0 video decoder, native decoder, presentation core and clock, commit `2db44b5294657b12bf91666154a05f029ddb5aa2`. Unmodified upstream files are listed in `UPSTREAM.json`; Nuvio host integration and limitations are described in `INTEGRATION.md`. | GPL-3.0 |
+| `third_party/evo/` | EVO Player 0.13.7 video decoder, native decoder, presentation core and clock, commit `08bcab5de76cb7507ecc0bc3e1d4bca9bea13788`. Unmodified upstream files are listed in `UPSTREAM.json`; Nuvio host integration and limitations are described in `INTEGRATION.md`. | GPL-3.0 |
 
 ## Linked into the app (downloaded at build time, not included here)
 
@@ -80,7 +83,7 @@ license:
 | What | License |
 | --- | --- |
 | [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk): compiler wrappers, headers, sysroot | GPL-3.0-or-later (FreeBSD headers BSD) |
-| [LLVM/Clang/lld](https://llvm.org/) 23.1.5 | Apache-2.0 WITH LLVM-exception |
+| [LLVM/Clang/lld](https://llvm.org/) 23.1.6 | Apache-2.0 WITH LLVM-exception |
 | [ps5-native-app-boilerplate](https://github.com/blackbearreloaded/ps5-native-app-boilerplate) (BlackBearReloaded): native-app converter, signer, asset validation; its converter and FSELF writer are derived from [SharpProspero](https://github.com/SvenGDK/SharpProspero) (SvenGDK) | GPL-3.0-or-later; GPL-3.0 |
 | [MkPFS](https://github.com/PSBrew/MkPFS) (PSBrew): packs the `.ffpfsc` image | GPL-3.0 |
 | [DirectXTex texconv](https://github.com/microsoft/DirectXTex) (Microsoft): converts the home-screen pictures | MIT |
@@ -145,7 +148,7 @@ The preference choices and user-facing features were informed by [Stremio-Plus 0
 
 ### Subtitle rendering additions (0.5.18)
 
-The native subtitle adapter uses libass 0.17.5 (ISC), HarfBuzz 9.0.0 (MIT-style),
+The original 0.5.18 subtitle adapter used libass and HarfBuzz (MIT-style/ISC),
 FreeType (FTL), fontconfig (MIT-style), Expat (MIT) and libpng (PNG Reference
 Library License), supplied by the pinned homebrew SDK. Exact license texts are
 in `app/licenses/`. Noto Sans CJK SC and Noto Sans Thai are bundled under SIL OFL
@@ -239,11 +242,11 @@ Three ISC-licensed libass hardening patches retain their original source notice 
 
 Optional episode-order metadata is supplied by [TheTVDB.com](https://thetvdb.com/), with the user's own appropriate API access. Google Drive is an optional user-authorised encrypted backup destination. Max'd is not endorsed by these services or portal/content providers.
 
-## 1.0.0.24 component refresh
+## Current component baseline — 1.0.1.4
 
-The isolated build uses LLVM 23.1.5, Payload SDK 0.45 and the PacBrew 0.41.1 library prefix, with a fully rebuilt source-pinned overlay. Native/EVO/VLC share FFmpeg 9.0.2; libVLC remains 3.0.24. EVO decoder/presentation sources are 0.13.7 with the recorded Nuvio HEVC patch. Its private Dolby Vision parser and standalone frontend are not linked. VLC port 0.6.1 was reviewed; its standalone frontend changes do not replace the embedded modules.
+The isolated build uses LLVM 23.1.6, Payload SDK 0.45 and the PacBrew 0.41.1 library prefix, with a fully rebuilt source-pinned overlay. Native/EVO/VLC share FFmpeg 9.0.3; libVLC remains 3.0.24. EVO decoder/presentation sources are 0.13.7 with the recorded Nuvio HEVC patch. Its private Dolby Vision parser and standalone frontend are not linked. VLC port 0.6.1 was reviewed; its standalone frontend changes do not replace the embedded modules.
 
-The refresh includes zlib 1.4, zstd 1.5.7, XZ 5.8.4, libpsl 0.23.3, fontconfig 2.18.3, libiconv 1.19.1, miniupnpc 2.3.3, dht 0.28, libebml 1.4.7 and utf8cpp 4.2.1. Original component licenses and new notices are preserved. The packaged CA data is the checksum-verified November 5 Mozilla/curl bundle. STB image, truetype and image-write headers are updated at their recorded upstream commit.
+The refresh includes zlib 1.4, zstd 1.6.0, XZ 5.8.4, libpsl 0.23.3, fontconfig 2.18.4, libiconv 1.19.1, miniupnpc 2.3.5, dht 0.28, libebml 1.4.7 and utf8cpp 4.2.1. Original component licenses and new notices are preserved. The packaged CA data is the checksum-verified November 5 Mozilla/curl bundle. STB image, truetype and image-write headers are updated at their recorded upstream commit.
 
 Montserrat is 7.222. Noto Naskh Arabic 2.021 hinted faces replace legacy Arabic UI faces while retaining the loader filenames; their OFL notice ships with them. Existing Inter faces already match release 4.1. Other bundled font sources remain pinned. All eight menu languages retain their existing translations. Provider package integrity, compatibility adapters and notices are recorded in third_party/provider-runtime.
 
@@ -264,3 +267,8 @@ no console font is used. See its adjacent NOTICE and original font licenses.
 The reproducible fontTools recipe and input/output pins are recorded in
 `dependencies.json`. Native/EVO and VLC use it when the requested subtitle
 font cannot supply a glyph, including Thai text without a language tag.
+
+The 1.0.1.4 maintenance batch additionally uses Expat 2.11.0, HarfBuzz 15.2.0,
+seven checksum-pinned libass patches, stb_image 2.34 and stb_image_write 1.19.
+Provider host build dependencies have a declared local lockfile patch; provider
+bundles retain their original hashes. See the component receipts in dependencies.json.

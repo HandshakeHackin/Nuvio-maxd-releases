@@ -189,6 +189,7 @@ python3 "$ROOT/tools/verify_cloudstream_ports.py"
 mkdir -p "$APP/providers/cloudstream" "$APP/licenses/cloudstream-ports"
 cp "$ROOT"/third_party/cloudstream-ports/providers/*.js "$APP/providers/cloudstream/"
 cp "$ROOT"/third_party/cloudstream-ports/{LICENSE,UPSTREAM.json,PORTS.json} "$APP/licenses/cloudstream-ports/"
+cp -r "$ROOT/third_party/cloudstream-ports-patches" "$APP/licenses/cloudstream-ports/patches"
 python3 "$ROOT/tools/validate_provider_applications.py" \
     "${NUVIO_PROVIDER_APPLICATIONS:-$ROOT/app/provider-applications.json}" "$APP/providers/applications.json"
 python3 - "$APP/providers/applications.json" "${NUVIO_ALLOW_UNCONFIGURED_PROVIDERS:-0}" <<'PY'

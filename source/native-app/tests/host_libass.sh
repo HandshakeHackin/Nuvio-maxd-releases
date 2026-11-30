@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
-# Source this for renderer tests: old distro libass lacks ass_prune_events.
-# The native application already links the checksum-pinned 0.17.5 library.
-if ! pkg-config --atleast-version=0.17.5 libass; then
-    ass_test_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-    ass_test_cache=${NUVIO_HOST_LIBASS_CACHE:-$ass_test_root/test-output/host-libass}
+# Renderer tests must use the app's source and patches, not only its version.
+ass_test_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+ass_test_fingerprint=$(python3 - "$ass_test_root" <<'PY'
+import hashlib,json,sys
+from pathlib import Path
+r=Path(sys.argv[1]);m=json.loads((r/'dependencies.json').read_text())['maintenanceLibraries']
+for p in m['libassPatches']:
+    assert hashlib.sha256((r/p['path']).read_bytes()).hexdigest()==p['sha256']
+print(hashlib.sha256(json.dumps({'source':m['sources']['libass'],'patches':m['libassPatches']},sort_keys=True).encode()).hexdigest()[:20])
+PY
+)
+if [[ ${NUVIO_TEST_LIBASS_PIN:-} != "$ass_test_fingerprint" ]]; then
+    ass_test_cache=${NUVIO_HOST_LIBASS_CACHE:-$ass_test_root/test-output/host-libass}/$ass_test_fingerprint
     ass_test_prefix=$ass_test_cache/install
     mkdir -p "$ass_test_cache"
     mapfile -t ass_test_pin < <(python3 - "$ass_test_root/dependencies.json" <<'PY'
@@ -27,6 +35,9 @@ PY
     if [[ ! -f "$ass_test_prefix/lib/pkgconfig/libass.pc" ]]; then
         mkdir -p "$ass_test_cache/source" "$ass_test_cache/build"
         tar -xf "$ass_test_archive" -C "$ass_test_cache/source" --strip-components=1
+        for ass_test_patch in "$ass_test_root"/third_party/libass/*.patch; do
+            patch --batch --fuzz=0 -p1 -d "$ass_test_cache/source" < "$ass_test_patch"
+        done
         (
             cd "$ass_test_cache/build"
             "$ass_test_cache/source/configure" --prefix="$ass_test_prefix" --enable-shared --disable-static \
@@ -38,6 +49,7 @@ PY
     export PKG_CONFIG_PATH="$ass_test_prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
     export LD_LIBRARY_PATH="$ass_test_prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     export NUVIO_TEST_LIBASS_PREFIX=$ass_test_prefix
+    export NUVIO_TEST_LIBASS_PIN=$ass_test_fingerprint
     # Keep the restored host FFmpeg choices, but use matching libass headers/lib.
     if [[ -v HOST_QUALITY_CFLAGS ]]; then
         export HOST_QUALITY_CFLAGS="-I$ass_test_prefix/include $HOST_QUALITY_CFLAGS"

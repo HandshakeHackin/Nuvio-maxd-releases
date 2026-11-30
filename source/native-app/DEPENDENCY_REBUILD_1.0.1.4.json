@@ -1,0 +1,47 @@
+{
+  "version": "1.0.1.4",
+  "reason": "Owner-authorized maintenance upgrades; FFmpeg 9.0.3 compiled in two independent clean object directories with LLVM 23.1.6 and no compiler cache.",
+  "source": {
+    "version": "9.0.3",
+    "archive": "FFmpeg-n9.0.3.tar.gz",
+    "url": "https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n9.0.3.tar.gz",
+    "verification": "Official HTTPS tag archive, immutable upstream tag commit and locally recorded SHA-256",
+    "tagCommit": "76c070aa057b590b75343e848f8b98b03c496572",
+    "sha256": "c29fc47a22563cefcb860cdd38c9defbf839d6ea81604229dda95415caca996f"
+  },
+  "sourceDateEpoch": 1794528000,
+  "sdkPrefix": "/workspace/nuvio-maintenance-libs/sdk",
+  "actualSdkPrefix": "/workspace/nuvio-upgrade-toolchain/sdk",
+  "informationalPrefixRetainedForReproducibility": true,
+  "independentCleanRebuildsIdentical": true,
+  "outputs": {
+    "target/user/homebrew/lib/libavcodec.a": {
+      "sha256": "01db5fa4d01014a4c54ddafcb9e5d6e0f4c84c68dce57e33a3b513918421e657",
+      "independentCleanBuildSha256": "01db5fa4d01014a4c54ddafcb9e5d6e0f4c84c68dce57e33a3b513918421e657"
+    },
+    "target/user/homebrew/lib/libavformat.a": {
+      "sha256": "e100543ed7147767af63742acfa8c2938809db4876978b32825cd28f28456d05",
+      "independentCleanBuildSha256": "e100543ed7147767af63742acfa8c2938809db4876978b32825cd28f28456d05"
+    },
+    "target/user/homebrew/lib/libavutil.a": {
+      "sha256": "511b0f94be0b5fcad00256672c2ea808c78c6f156b866c2f247c75e63b20974a",
+      "independentCleanBuildSha256": "511b0f94be0b5fcad00256672c2ea808c78c6f156b866c2f247c75e63b20974a"
+    },
+    "target/user/homebrew/lib/libswscale.a": {
+      "sha256": "c97472c5ea2e3ec0639bd5b73f8bc1b5ad972797d3eb8f51a8014c5f5b470351",
+      "independentCleanBuildSha256": "c97472c5ea2e3ec0639bd5b73f8bc1b5ad972797d3eb8f51a8014c5f5b470351"
+    },
+    "target/user/homebrew/lib/libswresample.a": {
+      "sha256": "3eafdc622aed5fa68994618e8c9c0f82fd1c4940704bfccb8d0720571445004b",
+      "independentCleanBuildSha256": "3eafdc622aed5fa68994618e8c9c0f82fd1c4940704bfccb8d0720571445004b"
+    },
+    "target/user/homebrew/lib/libavfilter.a": {
+      "sha256": "1ef2f5cb75b17eb644d0ad75145e5c339b86a9501e69f9e727508e69460e4ccd",
+      "independentCleanBuildSha256": "1ef2f5cb75b17eb644d0ad75145e5c339b86a9501e69f9e727508e69460e4ccd"
+    },
+    "target/user/homebrew/lib/libavdevice.a": {
+      "sha256": "eefd944eaeb33957e6d5a869e4b2e9c7b4fa26447b24c95dd5778c1eca8f9678",
+      "independentCleanBuildSha256": "eefd944eaeb33957e6d5a869e4b2e9c7b4fa26447b24c95dd5778c1eca8f9678"
+    }
+  }
+}

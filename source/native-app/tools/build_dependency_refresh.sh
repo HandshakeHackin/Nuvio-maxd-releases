@@ -97,7 +97,7 @@ if needed zlib; then
     -DZLIB_BUILD_STATIC=ON -DZLIB_BUILD_MINIZIP=OFF -DZLIB_INSTALL=ON
 fi
 if needed zstd; then
-  cmake_build zstd zstd-1.5.7/build/cmake -DZSTD_BUILD_SHARED=OFF -DZSTD_BUILD_STATIC=ON \
+  cmake_build zstd zstd-1.6.0/build/cmake -DZSTD_BUILD_SHARED=OFF -DZSTD_BUILD_STATIC=ON \
     -DZSTD_BUILD_PROGRAMS=OFF -DZSTD_BUILD_TESTS=OFF -DZSTD_MULTITHREAD_SUPPORT=ON
 fi
 if needed xz; then
@@ -111,7 +111,7 @@ if needed libpsl; then
   autotools_build libpsl libpsl-0.23.3 --enable-runtime=no --disable-man --disable-gtk-doc --disable-nls
 fi
 if needed miniupnpc; then
-  cmake_build miniupnpc miniupnp-miniupnpc_2_3_3/miniupnpc \
+  cmake_build miniupnpc miniupnp-miniupnpc_2_3_5/miniupnpc \
     -DUPNPC_BUILD_SHARED=OFF -DUPNPC_BUILD_STATIC=ON -DUPNPC_BUILD_TESTS=OFF -DUPNPC_BUILD_SAMPLE=OFF
 fi
 if needed dht; then
@@ -128,7 +128,7 @@ if needed openssl; then
   install_overlay "$W/stage-openssl";done_component openssl
 fi
 if needed expat; then
-  cmake_build expat expat-2.10.0 -DEXPAT_BUILD_TOOLS=OFF -DEXPAT_BUILD_EXAMPLES=OFF \
+  cmake_build expat expat-2.11.0 -DEXPAT_BUILD_TOOLS=OFF -DEXPAT_BUILD_EXAMPLES=OFF \
     -DEXPAT_BUILD_TESTS=OFF -DEXPAT_BUILD_DOCS=OFF -DEXPAT_SHARED_LIBS=OFF \
     -DEXPAT_WITH_GETRANDOM=OFF -DEXPAT_WITH_SYS_GETRANDOM=OFF -DEXPAT_WITH_GETENTROPY=OFF \
     -DEXPAT_WITH_ARC4RANDOM=ON -DEXPAT_WITH_ARC4RANDOM_BUF=OFF
@@ -145,7 +145,7 @@ if needed freetype; then
     -DBZIP2_LIBRARY_RELEASE="$HBROOT/lib/libbz2.a" -DBZIP2_INCLUDE_DIR="$HBROOT/include"
 fi
 if needed harfbuzz; then
-  cmake_build harfbuzz harfbuzz-15.1.0 -DHB_HAVE_FREETYPE=ON -DHB_HAVE_GLIB=OFF -DHB_HAVE_ICU=OFF \
+  cmake_build harfbuzz harfbuzz-15.2.0 -DHB_HAVE_FREETYPE=ON -DHB_HAVE_GLIB=OFF -DHB_HAVE_ICU=OFF \
     -DHB_BUILD_UTILS=OFF -DHB_BUILD_SUBSET=OFF -DHB_BUILD_RASTER=OFF -DHB_BUILD_VECTOR=OFF \
     -DHB_BUILD_GPU=OFF -DHB_BUILD_GPU_DEMO=OFF -DBUILD_TESTING=OFF \
     -DFREETYPE_LIBRARY_RELEASE="$HBROOT/lib/libfreetype.a" -DFREETYPE_INCLUDE_DIRS="$HBROOT/include/freetype2"
@@ -157,7 +157,7 @@ if needed fribidi; then
   install_overlay "$W/stage-fribidi";done_component fribidi
 fi
 if needed fontconfig; then
-  "$SDK/bin/prospero-meson" setup "$W/build-fontconfig" "$W/fontconfig-2.18.3" \
+  "$SDK/bin/prospero-meson" setup "$W/build-fontconfig" "$W/fontconfig-2.18.4" \
     --prefix=/user/homebrew --libdir=lib --buildtype=release -Ddefault_library=static \
     -Ddoc=disabled -Dnls=disabled -Dtests=disabled -Dtests-external-fonts=disabled \
     -Dtools=disabled -Dcache-build=disabled -Dxml-backend=expat \
@@ -176,9 +176,9 @@ if needed libass; then
   autotools_build libass libass-0.17.5 --disable-asm --enable-large-tiles
 fi
 if needed ffmpeg; then
-  cp "$W/FFmpeg-n9.0.2/RELEASE" "$W/FFmpeg-n9.0.2/VERSION"
+  cp "$W/FFmpeg-n9.0.3/RELEASE" "$W/FFmpeg-n9.0.3/VERSION"
   mkdir -p "$W/build-ffmpeg"
-  (cd "$W/build-ffmpeg"; "$W/FFmpeg-n9.0.2/configure" --prefix=/user/homebrew --enable-cross-compile \
+  (cd "$W/build-ffmpeg"; "$W/FFmpeg-n9.0.3/configure" --prefix=/user/homebrew --enable-cross-compile \
     --arch=x86_64 --target-os=freebsd --enable-static --disable-shared --enable-pic \
     --cc="$CC" --cxx="$CXX" --nm="$NM" --ar="$AR" --ranlib="$RANLIB" --strip="$STRIP" \
     --pkg-config="$PKG_CONFIG" --enable-openssl --enable-version3 --enable-gpl --enable-libx264 \

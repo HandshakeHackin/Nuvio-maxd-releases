@@ -1,6 +1,6 @@
-1.0.0.24 isolated dependency build
+1.0.1.4 isolated dependency build
 
-The tested work root is /workspace/nuvio-deps24. Use that path when reproducing
+The current work root is /workspace/nuvio-upgrade-toolchain. Use that path when reproducing
 the exact recorded metadata hashes. Preserve existing SDKs, toolchains, downloads,
 worktrees and published assets; choose a separate work root for experiments.
 
@@ -11,7 +11,7 @@ OpenGL SDK 1.0.2 and the pinned native boilerplate remain required by gl/build.s
 1. Create WORK/host-venv with python3 -m venv, then install
    tools/dependency-refresh-host-requirements.txt into that environment.
 2. With that Python, run tools/prepare_dependency_refresh.py WORK. It downloads
-   and verifies SDK 0.45, PacBrew 0.41.1, LLVM 23.1.5 and every native source.
+   and verifies SDK 0.45, PacBrew 0.41.1, LLVM 23.1.6 and every native source.
    --base-sdk PATH can reuse a separate known SDK through a hardlink clone;
    changed leaves are detached before replacement. --verify-only changes no SDK.
 3. Add WORK/llvm23/bin and WORK/host-venv/bin to PATH. Set LLVM_CONFIG to
@@ -46,7 +46,7 @@ API break, demonstrated by the real fixture. The provider sandbox exposes no
 Node filesystem, process or native networking access.
 
 The committed CJK/Hebrew faces preserve their recorded historical preparation
-provenance; current host maintenance uses FontTools 4.68. New Montserrat/Arabic
+provenance; current host maintenance uses FontTools 4.69.1. New Montserrat/Arabic
 faces, unchanged current Inter faces, all other fonts and CA data are hash-pinned.
 The Arabic face keeps its legacy filename but now identifies itself as Noto
 Naskh Arabic internally; libass selection uses that family. Montserrat is also
@@ -55,6 +55,13 @@ silent default-family warnings across language and font-style combinations.
 
 Before publication: use a clean source commit, run the complete host suite and
 renderer/VLC checks, compile the complete app, verify image/ZIP/source checksums,
-then tag and publish new immutable versioned assets. Follow AGENTS.md and
+then follow the release workflow for new immutable versioned assets. Follow AGENTS.md and
 RELEASING.md for the corresponding owner-fork catalog submission. This refresh
 remains experimental until console playback/network/profile tests are confirmed.
+
+The maintenance batch uses FFmpeg 9.0.3, Expat 2.11.0, HarfBuzz 15.2.0,
+fontconfig 2.18.4, zstd 1.6.0 and miniupnpc 2.3.5. Seven pinned libass patches
+and updated stb image headers are included. SDK/OpenGL and the custom Mesa HDR
+runtime retain their existing versions; their migrations require separate work.
+Provider source has one declared host-lock patch, verified by reversing it to
+the original upstream hash. The twenty bundled provider scripts are unchanged.

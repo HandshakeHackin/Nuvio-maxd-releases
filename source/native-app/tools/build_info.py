@@ -36,7 +36,7 @@ language_registry=json.loads((root/'ui/locales/languages.json').read_text())
 language_counts={item['code']:len(json.loads((root/'ui/locales'/(item['code']+'.json')).read_text())['strings']) for item in language_registry}
 info = {
     'name': "Nuvio Max'd",
-    'version': '1.0.1.3-native-experimental',
+    'version': '1.0.1.4-native-experimental',
     'releaseChannel': 'stable',
     'buildIntegrity': {'offline': True, 'signature': 'Ed25519', 'fileHashes': 'SHA-256', 'signedRelease': bool(os.environ.get('NUVIO_RELEASE_SIGNING_KEY')), 'creditsRequired': True, 'warningOnly': True, 'startupAndManualChecks': True, 'noDeviceIdentifiers': True, 'noNetworkReporting': True, 'maxManifestBytes': 131072, 'maxFiles': 512, 'maxFileBytes': 134217728, 'maxTotalBytes': 268435456, 'deadlineSeconds': 30, 'hardwareVerified': False},
     'ageRatings': {'source': 'TMDB', 'detailPage': True, 'countryChoices': 32, 'defaultCountry': 'US', 'fallbackCountry': 'US', 'badgeIncludesCountry': True, 'profileLocal': True, 'profileBackup': True, 'hideWhenMissing': True, 'extraTitleRequests': False, 'parentalFiltering': False, 'countryScanLimit': 256, 'releaseScanLimit': 256, 'maxLabelBytes': 48, 'hardwareVerified': False},
@@ -103,7 +103,7 @@ info = {
     'consoleLightSync': {'default': True, 'setting': 'Appearance & Lighting', 'channels': ['blue','white','amber'], 'approximateLogoColours': True, 'backgroundWorker': True, 'maxUpdatesPerSecond': 5, 'restoreOnDisableAndExit': True, 'respectSystemOwnership': True, 'hardwareVerified': False},
     'settingsCategories': True,
     'launcherUsability': {'preferredStartPage': True, 'profileLocal': True, 'disabledPageFallback': 'home', 'automaticPlayback': False, 'rememberGroupPerSource': True, 'renameChannels': True, 'hideAndRestoreChannels': True, 'originalChannelIdentityRetained': True, 'customChannelLimit': 1000, 'backupChannels': True, 'backupSource': 'current loaded view; source identity and headers retained', 'backupLimit': 32, 'hiddenBackupsIncluded': True, 'headersKeptPerChannel': True, 'automaticSwitching': False, 'encryptedConfigurationBackup': True, 'hardwareVerified': False},
-    'localTestBuild': {'revision': '1.0.1.3', 'multiviewExperimental': True, 'hardwareVerified': False},
+    'localTestBuild': {'revision': '1.0.1.4', 'multiviewExperimental': True, 'hardwareVerified': False},
     'playbackBadges': {'sourceResolution': True, 'sourceHdr': True, 'selectedAudioChannels': True, 'releaseType': True, 'codecs': True, 'decodedFactsOverrideFilename': True, 'hardwareVerified': False},
     'settingsSearch': {'allCategories': True, 'caseInsensitive': True, 'hardwareVerified': False},
     'liveTv': {'sources': ['M3U', 'Xtream Codes', 'Stalker / Ministra', 'USB playlists', 'Free Live TV'], 'groups': True, 'search': True, 'favorites': True, 'profileLocal': True, 'usbPlaylistNativeIoFix': True, 'usbMountDiagnostics': True, 'usbReaderHelper': {'explicitChoice': True, 'roots': 8, 'readOnly': True, 'changesAppCredentials': False, 'payloadRuntimePreparesOwnCapabilities': True, 'extraListener': False, 'loader': '127.0.0.1:9021', 'oneRequestPerLaunch': True, 'profileWritesInApp': True, 'hardwareVerified': False}, 'usbDirectoryTypeFallback': 'picker hints only; import metadata required', 'usbPlaylistImport': True, 'usbImportedCopyProfileLocal': True, 'usbPlaylistHardwareVerified': False, 'nowNextGuide': True, 'optionalTimeGrid': True, 'maxListingsPerChannel': 96, 'xmltv': True, 'xtreamShortEpg': True, 'profileLocalGuideToggle': True, 'guideDocumentMaxBytes': 33554432, 'recording': False, 'catchup': False, 'hardwareVerified': False},
@@ -114,6 +114,7 @@ info = {
     'presentationTiming': {'source': 'VideoOut completed flip process timestamp', 'paths': ['GPU command', 'CPU submit'], 'minimumSamples': 3, 'maximumVideoLeadMs': 40, 'maximumSampleDelayMs': 100, 'staleAfterMs': 1000, 'physicalTvReceiverLatencyMeasured': False, 'hardwareVerified': False},
     'vlc': json.loads((root/'third_party/vlc/UPSTREAM.json').read_text()),
     'dependencyRefresh20261113': json.loads((root/'dependencies.json').read_text())['dependencyRefresh20261113'],
+    'dependencyUpgrade20261129': json.loads((root/'dependencies.json').read_text())['dependencyUpgrade20261129'],
     'channelListRefresh': {
         'intervalHours': [0, 1, 3, 6, 12, 24], 'defaultHours': 6, 'profileLocal': True,
         'freeAndPersonalSources': True, 'unifiedView': True, 'startsAfterFirstLoad': True,
