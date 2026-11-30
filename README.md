@@ -4,9 +4,11 @@
 
 <h1 align="center">Nuvio Max'd</h1>
 
-Dependency maintenance candidate **1.0.1.4** is being tested. It refreshes the
-playback, text/image and provider dependencies while keeping your existing setup.
-The current stable download remains available below.
+**Experimental update: 1.0.1.4** refreshes playback, subtitle, text/image and
+provider dependencies while keeping your existing setup.
+[Download the test ZIP](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/download/v1.0.1.4-native-experimental/PPSA99288.zip)
+or read the [release notes](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/tag/v1.0.1.4-native-experimental).
+The stable 1.0.1.0 download remains available below.
 
 <p align="center"><strong>Your Nuvio library, live TV and watch progress — on PS5.</strong></p>
 
@@ -16,7 +18,7 @@ The current stable download remains available below.
   <a href="https://github.com/HandshakeHackin/Nuvio-maxd-releases/issues">Report a problem</a>
 </p>
 
-**Issue #29 test branch: 1.0.1.3** — standalone PS5 ports for 20 German providers, including KellerKino. Add [Bnyro’s repository](https://raw.githubusercontent.com/Bnyro/GermanProviders/master/repo.json), select its card in Addons, and enable the providers you want. Seven entries currently have no PS5 port and are labelled unavailable. Failed sources stay visible with retry/remove options. Android `.cs3` plugins are not executed. This test also includes the earlier subtitle and USB-cache changes; stable remains 1.0.1.0.
+**Included provider test support:** standalone PS5 ports for 20 German providers, including KellerKino. Add [Bnyro’s repository](https://raw.githubusercontent.com/Bnyro/GermanProviders/master/repo.json), select its card in Addons, and enable the providers you want. Seven entries currently have no PS5 port and are labelled unavailable. Failed sources stay visible with retry/remove options. Android `.cs3` plugins are not executed. Issues #25 and #29 remain open; this dependency update is not a confirmed fix for either.
 
 **Latest release: 1.0.1.0** — free live TV, a unified guide, selectable channel-list refresh, multilingual search and a choice of menu layout.
 
