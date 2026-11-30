@@ -1,22 +1,25 @@
-Nuvio Max'd 1.0.1.0 validation
-CI source: 6c7fa804f2eb32882725d48f2b87aaf9dce1410e
-The publication commit changes release documentation only. Application code, assets, dependency pins and CI workflows match this passing CI commit; native build/package metadata identifies the publication commit.
+Nuvio Max'd 1.0.1.4 experimental - verification results
 
-Passed:
-- Complete PS5 application compile/link; ZIP and deep native-image extraction match.
-- SELF entry point PPSA99288/eboot.bin, source metadata, all immutable file hashes, matching source archive.
-- Automatic channel refresh: real personal HTTP and public catalogue; every interval; failure/partial retention; playback/menu cancellation; private save/backup; profile races.
-- New refresh menus and changelog rendered in all eight languages; strict startup and shutdown checks.
-- 136 feature/backup checks, account profiles and credential isolation, IPTV and media-server playback, USB readers/private atomic copies, guide, library, streams, trackers, codecs and renderer checks.
-- Remaining full host suite completed through the FFPFSC updater: 46 cases, zero failures.
-- Provider graph security audit: zero vulnerabilities. Upstream dependency check: 26 components; four upgrades available for compatibility review.
+Built source: 10e93dd5c1d61ab26eb7ca74f95983312aac3a17
+Publication metadata: 72dd90e (application source unchanged)
+Title: PPSA99288; contentVersion: 07.001.004
 
-Hosted CI passed for the same source commit:
-- https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/45185260870
-- account-and-transport and vlc-playback: success, 2026-11-23.
+PASS: complete PS5 Native/EVO/VLC app compilation, including 98 VLC plugins.
+PASS: 767 pinned dependency outputs; seven independent FFmpeg archives match.
+PASS: actual-source libass regressions and provider provenance regressions.
+PASS: full host regression suite and additional IME/Plex/media-server checks.
+PASS: 311 GPU menu previews, all reporting zero OpenGL errors.
+PASS: both real-library VLC suites, including authenticated HTTP/HLS and seeking.
+PASS: both GitHub CI jobs on the exact built source commit.
+PASS: ZIP CRC and all 197 packaged files across folder, ZIP and native image.
+PASS: native image verification with zero warnings/errors and deep extraction.
+PASS: matching 1218-file source archive, including provider/vendor provenance.
+PASS: both updated npm lockfile audits report zero known vulnerabilities.
+PASS: current catalog package scan, with zero errors and eight review warnings
+      for the existing loader, console-light controls and three helper payloads.
+      The catalog's approved-helper list was not changed.
 
-Signing and console status:
-- The owner approved publication with the dismissible Unverified build notice. The original key was not restored; no replacement key was generated.
-- Physical PS5 testing of the new timer/UI is not claimed.
+CI: https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/46465937577
 
-Dependency pins: all app libraries/headers/core/graphics/source assets verified. Three unused SDK target CLI executables differ only in proven 16-byte random linker build IDs; the original full-output check is retained as failed, not reported as a full 741-file match.
+This is an unsigned experimental test package; physical PS5 testing is outstanding.
+Issues #25 and #29 remain open. This batch is not a confirmed fix for either.
