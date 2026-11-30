@@ -4,6 +4,10 @@
 
 <h1 align="center">Nuvio Max'd</h1>
 
+Dependency maintenance candidate **1.0.1.4** is being tested. It refreshes the
+playback, text/image and provider dependencies while keeping your existing setup.
+The current stable download remains available below.
+
 <p align="center"><strong>Your Nuvio library, live TV and watch progress — on PS5.</strong></p>
 
 <p align="center">

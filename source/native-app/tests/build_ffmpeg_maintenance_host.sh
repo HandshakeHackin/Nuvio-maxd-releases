@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Minimal host build of the same FFmpeg release used by the PS5 overlay.
-# Supplies the codecs/protocols exercised by the Native HLS and EVO fixtures.
+# Host build of the same FFmpeg release used by the PS5 overlay.
+# Keep built-in codecs, muxers and protocols for the full playback fixtures.
 set -euo pipefail
 R=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 W=$(realpath "${1:?Pass the maintenance directory containing downloads}")
@@ -19,11 +19,8 @@ cp "$B/FFmpeg-n$version/RELEASE" "$B/FFmpeg-n$version/VERSION"
 cd "$B/FFmpeg-n$version"
 ./configure --prefix="$B/install" --cc="${HOST_CC:-gcc}" --cxx="${HOST_CXX:-g++}" \
  --enable-shared --disable-static --enable-pic --disable-programs --disable-doc --disable-debug \
- --disable-avfilter --disable-avdevice --disable-everything \
- --enable-zlib --enable-openssl --enable-version3 \
- --enable-decoder=h264,hevc,aac,ac3,eac3,dca,flac,mp3,pcm_s16le,pcm_f32le,subrip,ass,movtext \
- --enable-parser=h264,hevc,aac,ac3,mpegaudio \
- --enable-demuxer=mov,matroska,hls,mpegts,aac,ac3,mp3,flac,srt,ass,wav \
- --enable-protocol=file,http,https,tcp,tls,crypto --enable-swscale --enable-swresample
+ --disable-avfilter --disable-avdevice --disable-autodetect \
+ --enable-zlib --enable-openssl --enable-version3 --enable-gpl \
+ --enable-swscale --enable-swresample
 make -j"${JOBS:-2}"
 make install
