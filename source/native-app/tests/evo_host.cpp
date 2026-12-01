@@ -52,9 +52,13 @@ static void decode(const char* path, bool ten_bit) {
         pictures = 0; previous = INT64_MIN;
         while (av_read_frame(input, packet) >= 0) {
             if (packet->stream_index == stream) {
-                int64_t pts = av_rescale_q(packet->pts, input->streams[stream]->time_base, AVRational{1,1000000});
+                const auto time_base = input->streams[stream]->time_base;
+                const int64_t pts = packet->pts == AV_NOPTS_VALUE ? INT64_MIN
+                    : av_rescale_q(packet->pts, time_base, AVRational{1,1000000});
+                const int64_t dts = packet->dts == AV_NOPTS_VALUE ? INT64_MIN
+                    : av_rescale_q(packet->dts, time_base, AVRational{1,1000000});
                 int sent;
-                while ((sent = decoder->send(packet->data, packet->size, pts)) > 0) assert(drain() > 0);
+                while ((sent = decoder->send(packet->data, packet->size, pts, dts)) > 0) assert(drain() > 0);
                 assert(sent == 0); drain();
             }
             av_packet_unref(packet);
