@@ -1,6 +1,6 @@
 """Failure-inject the production console decoder CPU workspace functions."""
 from pathlib import Path
-import subprocess,os
+import subprocess,os,sys
 r=Path(__file__).resolve().parents[1];s=(r/'third_party/vlc/modules/ps5vdec.c').read_text()
 code=s[s.index('typedef struct {\n    void *addr;'):s.index('/* One compute queue for the app')]
 p=r/'test-output/vlc-workspace.c';p.parent.mkdir(exist_ok=True)
@@ -42,3 +42,4 @@ int main(void){
 exe=r/'test-output/vlc-workspace'
 subprocess.run([os.environ.get('HOST_CC','gcc'),'-std=c11','-O1','-g','-Wall','-Wextra','-Werror','-Wno-unused-function','-pthread',str(p),'-o',str(exe)],check=True)
 subprocess.run([str(exe)],check=True)
+subprocess.run([sys.executable,str(r/'tests/vlc_dependency_view.py')],check=True)

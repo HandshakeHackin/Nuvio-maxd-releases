@@ -8,6 +8,7 @@ remain available. Console acceptance is still required for this candidate.
 | --- | --- | --- |
 | FFmpeg 9.1 | Implemented; complete build verification required | One shared version for Native, EVO and VLC. Sources are pinned to the upstream tag commit and archive hash. |
 | EVO AVI timing | Implemented | Forward packet DTS as well as PTS. Preserve the existing fallback for a delayed frame without a timestamp. The 0.13.7 source baseline and HEVC patch remain recorded. |
+| Isolated VLC build paths | Implemented | Normalize dependency metadata from a relocated SDK into the private VLC view, with a production-path regression test. |
 | Movie/series identity | Implemented | Keep content type in library progress, sync snapshots and resume overlays when two titles share an ID. The server's progress-key format is retained. |
 | Pending library edits | Existing safeguard; regression extended | Keep unsent additions and removals when a cloud pull succeeds, including after restart. |
 | Malformed/unavailable addons | Existing safeguard; regression extended | A failed source retains its placeholder while healthy sources stay available. |

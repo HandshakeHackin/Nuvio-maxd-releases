@@ -538,5 +538,16 @@
     }
   ],
   "acceptance": "Complete host/CI/Native-EVO-VLC packaging verification is required. Physical PS5 testing remains outstanding.",
-  "publication": "Development candidate; the published 1.0.1.4 release and assets remain unchanged."
+  "publication": "Development candidate; the published 1.0.1.4 release and assets remain unchanged.",
+  "additionalBuildFixes": [
+    {
+      "item": "Relocated SDK dependency metadata",
+      "status": "implemented",
+      "files": [
+        "tools/build_vlc.sh",
+        "tests/vlc_dependency_view.py"
+      ],
+      "result": "Private dependency view rewrites recorded SDK prefixes before bare cross-prefix replacement. Production fixture reproduces old failure and verifies new output without changing SDK metadata."
+    }
+  ]
 }
