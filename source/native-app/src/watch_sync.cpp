@@ -9,7 +9,8 @@
 #include <sys/stat.h>
 
 namespace {
-using Entries = std::map<std::string, json>;
+using Identity = std::pair<std::string, std::string>;
+using Entries = std::map<Identity, json>;
 double timestamp_ms(const json& value) {
     if (value.is_number()) {
         const double n = value.get<double>(); return n > 0 && n < 100000000000.0 ? n * 1000 : n;
@@ -43,11 +44,16 @@ std::string key(const json& r) {
         id += "_s" + std::to_string(int(jnum(r, "season"))) + "e" + std::to_string(int(jnum(r, "episode")));
     return id;
 }
+// Preserve the server's progress_key format, while keeping different content
+// types separate in local snapshots, pending edits and presentation overlays.
+Identity typed_key(const json& row) {
+    return {jstr(row, "content_type", "movie"), key(row)};
+}
 Entries index(const json& rows) {
     Entries out;
     if (rows.is_array()) for (const auto& r : rows) {
-        const auto k = key(r);
-        if (!k.empty() && (!out.count(k) || jnum(r, "last_watched") > jnum(out[k], "last_watched"))) out[k] = r;
+        const auto k = typed_key(r);
+        if (!k.second.empty() && (!out.count(k) || jnum(r, "last_watched") > jnum(out[k], "last_watched"))) out[k] = r;
     }
     return out;
 }
@@ -147,7 +153,7 @@ void WatchSync::synchronize(const Rpc& rpc, double now) {
     for (const auto& row : rows) {
         if (jnum(row, "profile_id", jnum(row, "profileId", profile_)) != profile_) continue;
         auto r = normalize(row, profile_); if (r.is_object() && !r.empty()) {
-            auto k = key(r); if (!remote.count(k) || jnum(r, "last_watched") > jnum(remote[k], "last_watched")) remote[k] = r;
+            auto k = typed_key(r); if (!remote.count(k) || jnum(r, "last_watched") > jnum(remote[k], "last_watched")) remote[k] = r;
         } else ++unreadable;
     }
     Entries local = index(state_["entries"]), pending = index(state_["pending"]), baseline = index(state_["baseline"]);
@@ -199,7 +205,10 @@ bool WatchSync::write(const json& changes, const Rpc& rpc, double now, int64_t u
         if (id.empty()) continue;
         if (jbool(s, "nuvioRemoveProgress")) {
             for (auto it = entries.begin(); it != entries.end();) {
-                if (jstr(it->second, "content_id") == id) { deleted.insert(it->first); pending.erase(it->first); it = entries.erase(it); }
+                if (jstr(it->second, "content_id") == id &&
+                    jstr(it->second, "content_type", "movie") == jstr(item, "type", "movie")) {
+                    deleted.insert(key(it->second)); pending.erase(it->first); it = entries.erase(it);
+                }
                 else ++it;
             }
             deleted.insert(key(json{{"content_id", id}, {"season", jobj(s, "nuvioSeason")}, {"episode", jobj(s, "nuvioEpisode")}}));
@@ -212,7 +221,7 @@ bool WatchSync::write(const json& changes, const Rpc& rpc, double now, int64_t u
             {"video_id", jstr(s, "video_id", id)}, {"season", jobj(s, "nuvioSeason")}, {"episode", jobj(s, "nuvioEpisode")},
             {"position", int64_t(std::clamp(position, 0.0, duration))}, {"duration", int64_t(duration)}, {"last_watched", updated}};
         r["progress_key"] = key(r); retain_metadata(r, item);
-        const auto k = key(r); entries[k] = r; pending[k] = r; deleted.erase(k);
+        const auto k = typed_key(r); entries[k] = r; pending[k] = r; deleted.erase(key(r));
     }
     state_["entries"] = array(entries); state_["pending"] = array(pending);
     state_["deletes"] = json(deleted);
@@ -223,17 +232,20 @@ bool WatchSync::write(const json& changes, const Rpc& rpc, double now, int64_t u
 void apply_watch_progress(json& library, const json& progress) {
     Entries latest;
     if (progress.is_array()) for (const auto& r : progress) {
-        auto id = jstr(r, "content_id");
+        const Identity id{jstr(r, "content_type", "movie"), jstr(r, "content_id")};
         if (!latest.count(id) || jnum(r, "last_watched") > jnum(latest[id], "last_watched")) latest[id] = r;
     }
     for (auto& item : library)
-        if (jbool(jobj(item, "state"), "nuvioSyncManaged") && !latest.count(jstr(item, "_id"))) {
+        if (jbool(jobj(item, "state"), "nuvioSyncManaged") &&
+            !latest.count(Identity{jstr(item, "type", "movie"), jstr(item, "_id")})) {
             item["state"]["timeOffset"] = 0;
             item["state"]["nuvioCompleted"] = false;
         }
-    for (const auto& [id, r] : latest) {
+    for (const auto& [identity, r] : latest) {
+        const auto& [type, id] = identity;
         json* item = nullptr;
-        for (auto& candidate : library) if (jstr(candidate, "_id") == id) { item = &candidate; break; }
+        for (auto& candidate : library) if (jstr(candidate, "_id") == id &&
+            jstr(candidate, "type", "movie") == type) { item = &candidate; break; }
         if (!item) {
             library.push_back({{"_id", id}, {"type", jstr(r, "content_type", "movie")},
                 {"name", jstr(r, "name", "Untitled")}, {"poster", jstr(r, "poster")}, {"removed", true}, {"temp", true}});

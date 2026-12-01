@@ -1,0 +1,39 @@
+# Update status — 1.0.1.5
+
+This development build applies FFmpeg 9.1, EVO's decode-timestamp fix and the
+relevant NuvioTV Smart 1.5.2 reliability behavior. The published 1.0.1.4 assets
+remain available. Console acceptance is still required for this candidate.
+
+| Work | Status | Detail |
+| --- | --- | --- |
+| FFmpeg 9.1 | Implemented; complete build verification required | One shared version for Native, EVO and VLC. Sources are pinned to the upstream tag commit and archive hash. |
+| EVO AVI timing | Implemented | Forward packet DTS as well as PTS. Preserve the existing fallback for a delayed frame without a timestamp. The 0.13.7 source baseline and HEVC patch remain recorded. |
+| Movie/series identity | Implemented | Keep content type in library progress, sync snapshots and resume overlays when two titles share an ID. The server's progress-key format is retained. |
+| Pending library edits | Existing safeguard; regression extended | Keep unsent additions and removals when a cloud pull succeeds, including after restart. |
+| Malformed/unavailable addons | Existing safeguard; regression extended | A failed source retains its placeholder while healthy sources stay available. |
+| Account handoff | Existing safeguard | Serialized account operations, cancelled-pairing checks and profile/auth generations already guard this path. |
+| Catalogue freshness | Existing native behavior | Home reload and Discover fetch fresh pages; there is no persistent catalogue-page response cache to expire. |
+
+## Deferred work
+
+| Component or feature | Kept | Available/reference | Why it is deferred |
+| --- | --- | --- | --- |
+| PS5 SDK | 0.45 | 0.50 | Separate SDK compatibility build and console checks. |
+| Mesa | Custom 26.2.0 | 26.3.1; 26.2.8 maintenance | Reapply and test Max'd's HDR/scanout changes. |
+| utf8cpp | 4.2.1 | 5.0.0 | Major-version compatibility review with VLC's Matroska modules. |
+| ReSeq feature adaptations | Current native features | rc.5.1 | Stage-specific source ordering and autoplay require a separate native feature port. |
+| Launcher feature adaptations | Current native TV controls | 1.2.4 | HTTPS entry and lighter artwork handling need comparison with the existing UI and cache. Profile isolation stays intact. |
+| NuvioTV adaptations | Current native behavior | 1.1.1 | Review source-switch/resume behavior separately from Android lifecycle code. |
+| Stremio Plus TrueHD/Atmos | Existing PCM and compressed-audio modes | 0.6.00 reference | Separate HDMI framing, receiver compatibility and hardware tests. |
+| EVO AI upscaling | Current OpenGL renderer | Upstream FSRCNNX work | Requires an OpenGL port and performance/quality testing. |
+| Shared catalogue requests | Bounded per-view workers | Smart 1.5.2 request coalescing | Shared cancellation, profile ownership and benefit need a dedicated native design and measurement. |
+| Smart changes after 1.5.2 | This pinned release review | Later development commits | Recheck release status and applicability in the next component review. |
+| Issues #25 and #29 | Open | Reporter threads | This update is not a confirmed fix for either issue. |
+
+The remaining networking, text, image, compression, provider and build-tool pins
+are retained from the verified 1.0.1.4 baseline. Free-TV catalogue data continues
+to refresh at the selected interval while Max'd is open, deferring during playback.
+
+The [machine-readable status](source/native-app/UPDATE_STATUS.json) records all
+46 reviewed components, source links and the disposition of each Smart reliability
+item. Recheck upstream versions when taking an item off this list.

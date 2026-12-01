@@ -68,9 +68,76 @@ static void decode(const char* path, bool ten_bit) {
     av_packet_free(&packet); avformat_close_input(&input);
 }
 
+// Exercise a real AVI with missing presentation timestamps. With the old
+// PTS-only interface its software frames have no timestamp; forwarding the
+// container DTS gives the decoder a timeline, including after a seek.
+static void avi_timestamps(const char* path) {
+    for (bool forward_dts : {false, true}) {
+        AVFormatContext* input = nullptr;
+        assert(avformat_open_input(&input, path, nullptr, nullptr) == 0);
+        assert(avformat_find_stream_info(input, nullptr) >= 0);
+        const int stream = av_find_best_stream(input, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+        assert(stream >= 0);
+        const auto time_base = input->streams[stream]->time_base;
+        std::string error;
+        auto decoder = EvoDecoder::open(input->streams[stream]->codecpar, error);
+        assert(decoder && error.empty());
+        AVPacket* packet = av_packet_alloc();
+        for (int pass = 0; pass < (forward_dts ? 2 : 1); ++pass) {
+            int pictures = 0, timed = 0, missing_pts = 0;
+            int64_t previous = INT64_MIN;
+            const auto drain = [&] {
+                int received = 0;
+                for (;;) {
+                    pp_frame frame{};
+                    const int r = decoder->receive(frame);
+                    assert(r >= 0);
+                    if (!r) return received;
+                    ++pictures; ++received;
+                    if (frame.pts_us != INT64_MIN) {
+                        ++timed;
+                        if (forward_dts) assert(frame.pts_us > previous);
+                        previous = frame.pts_us;
+                    }
+                }
+            };
+            while (av_read_frame(input, packet) >= 0) {
+                if (packet->stream_index == stream) {
+                    if (packet->pts == AV_NOPTS_VALUE) ++missing_pts;
+                    // Explicit missing PTS also covers demuxers that synthesize it.
+                    const int64_t dts = forward_dts && packet->dts != AV_NOPTS_VALUE
+                        ? av_rescale_q(packet->dts, time_base, AVRational{1,1000000}) : INT64_MIN;
+                    int r;
+                    while ((r = decoder->send(packet->data, packet->size, INT64_MIN, dts)) > 0)
+                        assert(drain() > 0);
+                    assert(r == 0); drain();
+                }
+                av_packet_unref(packet);
+            }
+            int r;
+            while ((r = decoder->send(nullptr, 0, INT64_MIN)) > 0) assert(drain() > 0);
+            assert(r == 0); drain();
+            assert(pictures == 24 && missing_pts > 0);
+            std::fprintf(stderr, "AVI DTS=%d pass=%d pictures=%d timed=%d last=%lld\n",
+                int(forward_dts), pass, pictures, timed, static_cast<long long>(previous));
+            // The delayed EOF picture can have no associated packet DTS;
+            // Maxd retains its existing next-frame-time fallback for that case.
+            if (forward_dts) assert(timed >= pictures - 1 && previous > 800000);
+            else assert(timed == 0); // reproduce the old decoder's missing timeline
+            if (forward_dts && pass == 0) {
+                decoder->flush();
+                assert(av_seek_frame(input, stream, 0, AVSEEK_FLAG_BACKWARD) >= 0);
+            }
+        }
+        av_packet_free(&packet); avformat_close_input(&input);
+    }
+    std::puts("EVO AVI: PTS-only baseline has no timeline; DTS forwarding and seek replay retain ordered decoded timestamps");
+}
+
 int main(int argc, char** argv) {
-    assert(argc == 3);
+    assert(argc == 4);
     decode(argv[1], false); decode(argv[2], true);
+    avi_timestamps(argv[3]);
     // Audio master: at 120 Hz every 24 fps source picture is held for five
     // display ticks. An early next picture must never block the render thread.
     VideoFrame owned;

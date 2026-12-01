@@ -968,7 +968,6 @@ void Player::video_thread() {
 
 void Player::video_thread_evo() {
 	AVStream* st = fmt_->streams[video_stream_];
-	const double tb = av_q2d(st->time_base);
 	const double sar = st->codecpar->sample_aspect_ratio.num > 0 ? av_q2d(st->codecpar->sample_aspect_ratio) : 1.0;
 	int serial = vq_.serial();
 	bool sent_eof = false, failed = false;
@@ -1000,10 +999,13 @@ void Player::video_thread_evo() {
 			next_pts = std::max(0.0, vdrop_.load());
 		}
 		if (r == -1 && sent_eof) { delay_ms(10); continue; }
+		const AVRational microseconds{1, 1000000};
 		int64_t pts = r == 1 && pkt->pts != AV_NOPTS_VALUE
-		    ? int64_t(to_sec(pkt->pts, tb) * 1e6) : INT64_MIN;
+		    ? av_rescale_q(pkt->pts, st->time_base, microseconds) : INT64_MIN;
+		int64_t dts = r == 1 && pkt->dts != AV_NOPTS_VALUE
+		    ? av_rescale_q(pkt->dts, st->time_base, microseconds) : INT64_MIN;
 		while (!abort_ && vq_.serial() == serial) {
-			int sr = evo_->send(pkt ? pkt->data : nullptr, pkt ? pkt->size : 0, pts);
+			int sr = evo_->send(pkt ? pkt->data : nullptr, pkt ? pkt->size : 0, pts, dts);
 			if (sr < 0) { failed = true; break; }
 			if (!sr) break;
 			int received = drain();

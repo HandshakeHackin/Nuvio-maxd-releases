@@ -61,7 +61,7 @@ std::string TorrentStream::peek(size_t){return "";}
 #endif
 std::unique_ptr<EvoDecoder> EvoDecoder::open(const AVCodecParameters*,std::string&){return nullptr;}
 EvoDecoder::~EvoDecoder()=default;
-int EvoDecoder::send(const uint8_t*,int,int64_t){return -1;}
+int EvoDecoder::send(const uint8_t*,int,int64_t,int64_t){return -1;}
 int EvoDecoder::receive(pp_frame&){return -1;}
 bool EvoDecoder::pack(const pp_frame&,VideoFrame&){return false;}
 void EvoDecoder::flush(){}

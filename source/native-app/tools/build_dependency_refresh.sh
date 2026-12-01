@@ -176,9 +176,9 @@ if needed libass; then
   autotools_build libass libass-0.17.5 --disable-asm --enable-large-tiles
 fi
 if needed ffmpeg; then
-  cp "$W/FFmpeg-n9.0.3/RELEASE" "$W/FFmpeg-n9.0.3/VERSION"
+  cp "$W/FFmpeg-n9.1/RELEASE" "$W/FFmpeg-n9.1/VERSION"
   mkdir -p "$W/build-ffmpeg"
-  (cd "$W/build-ffmpeg"; "$W/FFmpeg-n9.0.3/configure" --prefix=/user/homebrew --enable-cross-compile \
+  (cd "$W/build-ffmpeg"; "$W/FFmpeg-n9.1/configure" --prefix=/user/homebrew --enable-cross-compile \
     --arch=x86_64 --target-os=freebsd --enable-static --disable-shared --enable-pic \
     --cc="$CC" --cxx="$CXX" --nm="$NM" --ar="$AR" --ranlib="$RANLIB" --strip="$STRIP" \
     --pkg-config="$PKG_CONFIG" --enable-openssl --enable-version3 --enable-gpl --enable-libx264 \

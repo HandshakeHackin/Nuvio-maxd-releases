@@ -109,11 +109,15 @@ is saved per profile. See [behavior and checks](AGE_RATINGS.md).
 
 ## Component versions
 
-The app now builds with LLVM 23.1.6, PacBrew 0.41.1, FFmpeg 9.0.3 and
+The app now builds with LLVM 23.1.6, PacBrew 0.41.1, FFmpeg 9.1 and
 OpenSSL 4.1.0, with refreshed EVO, provider, compression, networking and text
 dependencies. SDK 0.45 and OpenGL 1.0.2 remain pinned. Use the
 [isolated build instructions](DEPENDENCY_REFRESH_BUILD.txt) and
 [release checklist](TESTING-1.0.0.26.md).
+
+The 1.0.1.5 candidate adds EVO decode-timestamp forwarding and type-aware
+library/resume identities. [Update status](UPDATE_STATUS.json) records the
+implemented work, existing reliability safeguards and deferred component updates.
 
 ## 1.0.0.19: detail actions and controller hints
 

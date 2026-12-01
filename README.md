@@ -4,6 +4,9 @@
 
 <h1 align="center">Nuvio Max'd</h1>
 
+Development build **1.0.1.5** updates FFmpeg, improves EVO AVI timing and keeps
+movie/series progress separate. See [what changed and what is deferred](UPDATES.md).
+
 **Experimental update: 1.0.1.4** refreshes playback, subtitle, text/image and
 provider dependencies while keeping your existing setup.
 [Download the test ZIP](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/download/v1.0.1.4-native-experimental/PPSA99288.zip)

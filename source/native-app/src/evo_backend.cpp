@@ -45,8 +45,8 @@ EvoDecoder::~EvoDecoder() {
     }
     if (scaler_) sws_freeContext(scaler_);
 }
-int EvoDecoder::send(const uint8_t* data, int size, int64_t pts) {
-    return evo_vdec_send(decoder_, data, size, pts);
+int EvoDecoder::send(const uint8_t* data, int size, int64_t pts, int64_t dts) {
+    return evo_vdec_send_ts(decoder_, data, size, pts, dts);
 }
 int EvoDecoder::receive(pp_frame& frame) {
     frame = {};

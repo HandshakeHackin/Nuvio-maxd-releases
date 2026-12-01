@@ -1,6 +1,6 @@
-1.0.1.4 isolated dependency build
+1.0.1.5 isolated dependency build
 
-The current work root is /workspace/nuvio-upgrade-toolchain. Use that path when reproducing
+The current work root is /workspace/nuvio-1.0.1.5-toolchain. Use that path when reproducing
 the exact recorded metadata hashes. Preserve existing SDKs, toolchains, downloads,
 worktrees and published assets; choose a separate work root for experiments.
 
@@ -59,9 +59,16 @@ then follow the release workflow for new immutable versioned assets. Follow AGEN
 RELEASING.md for the corresponding owner-fork catalog submission. This refresh
 remains experimental until console playback/network/profile tests are confirmed.
 
-The maintenance batch uses FFmpeg 9.0.3, Expat 2.11.0, HarfBuzz 15.2.0,
+The maintenance batch uses FFmpeg 9.1, Expat 2.11.0, HarfBuzz 15.2.0,
 fontconfig 2.18.4, zstd 1.6.0 and miniupnpc 2.3.5. Seven pinned libass patches
 and updated stb image headers are included. SDK/OpenGL and the custom Mesa HDR
 runtime retain their existing versions; their migrations require separate work.
 Provider source has one declared host-lock patch, verified by reversing it to
 the original upstream hash. The twenty bundled provider scripts are unchanged.
+
+For this incremental candidate, the 1.0.1.4 SDK was strictly verified before a
+private copy was made. Its unchanged native components retain their verified
+binary/header hashes. Only FFmpeg is rebuilt, using REFRESH_COMPONENTS=ffmpeg;
+the full overlay is verified again after sealing actual new outputs. An
+independent clean FFmpeg build must match all seven archives. The existing
+LLVM 23.1.6 and host-generator installations are reused read-only.

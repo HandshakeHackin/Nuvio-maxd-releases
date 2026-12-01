@@ -1,12 +1,10 @@
-# Nuvio Max'd 1.0.1.4 experimental
+# Nuvio Max'd 1.0.1.5 development candidate
 
-- Updated playback, compression, networking, subtitle, font and image dependencies.
-- Added two upstream libass ownership fixes and rebuilt all three playback engines.
-- Updated provider dependencies while preserving all 20 standalone provider scripts.
-- Includes free live TV, country selection, the unified guide, automatic playlist refresh and the earlier provider test support.
+- Updated the shared playback libraries to FFmpeg 9.1 for Native, EVO and VLC.
+- Added EVO's AVI decode-timestamp fix, including replay after seeking.
+- Keep movies and series with the same ID separate in library progress and resume sync.
+- Added regression coverage for pending library changes, malformed addons and content-type isolation.
 
-Close Max'd before updating and keep your saved data. Use either the ZIP folder or the native image.
+The update tracker lists all reviewed components, existing safeguards and deferred upgrades. SDK, graphics runtime and other app feature ports retain their verified versions.
 
-This is an experimental test build. Issues #25 and #29 remain open; this update is not a confirmed fix for either. The existing dismissible Unverified build notice remains because the original signing key is unavailable.
-
-Full compilation, host regressions, 311 menu previews, both GitHub CI jobs and ZIP/native-image/source verification passed. Physical PS5 testing is still needed.
+This is an unsigned development build. Physical PS5 testing is still needed. Issues #25 and #29 remain open; this is not a confirmed fix for either.

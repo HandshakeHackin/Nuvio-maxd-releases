@@ -162,7 +162,7 @@ audio adapters are GPL-3.0-or-later.
 ### Optional VLC engine (0.5.28)
 
 libVLC 3.0.24 (VideoLAN/VLC authors, LGPL-2.1-or-later) and its selected GPL
-plugins are built statically for the existing SDK's FFmpeg 7 ABI. PS5 patches,
+plugins are rebuilt statically against the shared FFmpeg 9.1 libraries. PS5 patches,
 compatibility code and the hardware decoder module are from
 [ZiZc3/VLC v0.4](https://github.com/ZiZc3/VLC/tree/d46be6a68f4244466b041c2dc1b640915ac1a983)
 under their original GPL-2.0-or-later notices. libdvbpsi 1.3.3
@@ -172,7 +172,7 @@ Source URLs, hashes, local changes, and the plugin manifest are retained in
 GPL-3.0-or-later. License texts travel in `licenses/vlc/` with the app.
 No VLC application's Vulkan renderer is bundled.
 
-VLC's native Matroska module uses libebml 1.4.6 and libmatroska 1.7.2
+VLC's native Matroska module uses libebml 1.4.7 and libmatroska 1.7.2
 (Matroska project contributors, LGPL-2.1-or-later), plus utf8cpp 3.2.5
 (Nemanja Trifunovic and contributors, Boost Software License 1.0). Pinned
 release sources and full license texts are included with the test distribution.
@@ -186,8 +186,8 @@ Noto Sans Hebrew (google/fonts, pinned in dependencies.json) is bundled for UI a
 
 ### Staged next revision playback updates
 
-The optional VLC integration retains VideoLAN libVLC 3.0.24 and our SDK's shared
-FFmpeg 7 ABI. The console decoder module is updated from
+The optional VLC integration retains VideoLAN libVLC 3.0.24 and uses the shared
+FFmpeg 9.1 libraries. The console decoder module is updated from
 [ZiZc3/VLC 0.4.5](https://github.com/ZiZc3/VLC/releases/tag/v0.4.5), with selected
 vmem, adaptive buffering/cancellation and input-clock patches. The exact upstream
 commit and all vendor hashes are recorded in `third_party/vlc/UPSTREAM.json`;
@@ -244,7 +244,7 @@ Optional episode-order metadata is supplied by [TheTVDB.com](https://thetvdb.com
 
 ## Current component baseline — 1.0.1.4
 
-The isolated build uses LLVM 23.1.6, Payload SDK 0.45 and the PacBrew 0.41.1 library prefix, with a fully rebuilt source-pinned overlay. Native/EVO/VLC share FFmpeg 9.0.3; libVLC remains 3.0.24. EVO decoder/presentation sources are 0.13.7 with the recorded Nuvio HEVC patch. Its private Dolby Vision parser and standalone frontend are not linked. VLC port 0.6.1 was reviewed; its standalone frontend changes do not replace the embedded modules.
+The isolated build uses LLVM 23.1.6, Payload SDK 0.45 and the PacBrew 0.41.1 library prefix, with a fully rebuilt source-pinned overlay. Native/EVO/VLC share FFmpeg 9.1; libVLC remains 3.0.24. EVO decoder/presentation sources are 0.13.7 with the recorded Nuvio HEVC patch. Its private Dolby Vision parser and standalone frontend are not linked. VLC port 0.6.1 was reviewed; its standalone frontend changes do not replace the embedded modules.
 
 The refresh includes zlib 1.4, zstd 1.6.0, XZ 5.8.4, libpsl 0.23.3, fontconfig 2.18.4, libiconv 1.19.1, miniupnpc 2.3.5, dht 0.28, libebml 1.4.7 and utf8cpp 4.2.1. Original component licenses and new notices are preserved. The packaged CA data is the checksum-verified November 5 Mozilla/curl bundle. STB image, truetype and image-write headers are updated at their recorded upstream commit.
 
@@ -272,3 +272,15 @@ The 1.0.1.4 maintenance batch additionally uses Expat 2.11.0, HarfBuzz 15.2.0,
 seven checksum-pinned libass patches, stb_image 2.34 and stb_image_write 1.19.
 Provider host build dependencies have a declared local lockfile patch; provider
 bundles retain their original hashes. See the component receipts in dependencies.json.
+
+## 1.0.1.5 reliability references
+
+The EVO software decoder timestamp backport follows upstream commit
+9495870a8a3f4f6ae57e641d84d1c41fa53d97d0 (GPL-3.0-or-later). Its reversible
+patch and original 0.13.7 file hashes remain in third_party/evo/UPSTREAM.json.
+
+The native library/resume identity fixes and preservation checks were informed
+by NuvioMedia/NuvioTVSmart 1.5.2, commit
+441c6fe290b32f90bd42ad260b7f95e2b9300e52 (GPL-3.0). These are independent C++
+adaptations; no Smart TV JavaScript runtime is bundled. UPDATE_STATUS.json records
+the review, including behaviors already covered and work deferred.

@@ -554,7 +554,7 @@ ApiResult api_library_get(const std::string& key) {
     for(const auto& row:membership.items())remote.push_back(library_sync::native(row));
     for (const auto& item : local) {
         bool found = false;
-        for (auto& r : remote) if (jstr(r, "_id") == jstr(item, "_id")) {
+        for (auto& r : remote) if (jstr(r, "_id") == jstr(item, "_id") && jstr(r, "type") == jstr(item, "type")) {
             r["state"] = jobj(item, "state"); found = true; break;
         }
         if (!found && jobj(item,"state").is_object()) {
@@ -588,7 +588,9 @@ ApiResult api_library_get(const std::string& key) {
     if (tracking::provider(progress_source)) for (const auto& item : local) {
         const auto& state = jobj(item, "state");
         if (jnum(state, "lastWatchedMs") <= 0 || (!progress_unavailable && !trackers.unsent(item))) continue;
-        auto it = std::find_if(remote.begin(), remote.end(), [&](const auto& r) { return jstr(r, "_id") == jstr(item, "_id"); });
+        auto it = std::find_if(remote.begin(), remote.end(), [&](const auto& r) {
+            return jstr(r, "_id") == jstr(item, "_id") && jstr(r, "type") == jstr(item, "type");
+        });
         if (it != remote.end() && jnum(jobj(*it, "state"), "lastWatchedMs") >= jnum(state, "lastWatchedMs")) continue;
         if (it == remote.end()) { auto extra = item; extra["removed"] = true; extra["temp"] = true; remote.push_back(extra); }
         else (*it)["state"] = state;
@@ -627,7 +629,9 @@ ApiResult api_library_put(const std::string& key, const json& changes) {
         json item = c;
         if (jobj(item, "state").is_object()) item["state"]["nuvioSyncManaged"] = true;
         bool found = false;
-        for (auto& v : items) if (jstr(v, "_id") == jstr(c, "_id")) { v = item; found = true; break; }
+        for (auto& v : items) if (jstr(v, "_id") == jstr(c, "_id") && jstr(v, "type") == jstr(c, "type")) {
+            v = item; found = true; break;
+        }
         if (!found) items.push_back(item);
     }
     if (!save_json(local_path, items)) return failure("Could not save local progress");

@@ -11,7 +11,7 @@ class EvoDecoder {
 public:
     static std::unique_ptr<EvoDecoder> open(const AVCodecParameters* par, std::string& error);
     ~EvoDecoder();
-    int send(const uint8_t* data, int size, int64_t pts);
+    int send(const uint8_t* data, int size, int64_t pts, int64_t dts = INT64_MIN);
     int receive(pp_frame& frame);
     bool pack(const pp_frame& frame, VideoFrame& out);
     void flush();
