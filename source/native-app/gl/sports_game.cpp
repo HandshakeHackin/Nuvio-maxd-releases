@@ -157,6 +157,36 @@ Game parse_game(const std::string &raw, const Event &event, int64_t now) {
                : jstr(jobj(p, "position"), "abbreviation", "Squad"));
     }
   }
+  // Basketball and some other ESPN feeds publish participants in boxscore
+  // stat groups instead of the football-style top-level rosters. A player can
+  // appear in several groups; show that participant only once per team.
+  if (g.sections[2].empty()) {
+    size_t teams = 0;
+    for (const auto &t : array(jobj(root, "boxscore"), "players")) {
+      if (++teams > 8 || g.sections[2].size() >= 120)
+        break;
+      line(g.sections[2], team(jobj(t, "team")));
+      std::set<std::string> participants;
+      size_t groups = 0, visited = 0;
+      for (const auto &group : array(t, "statistics")) {
+        if (++groups > 16 || visited >= 60 || g.sections[2].size() >= 120)
+          break;
+        for (const auto &p : array(group, "athletes")) {
+          if (++visited > 60 || g.sections[2].size() >= 120)
+            break;
+          const auto &athlete = jobj(p, "athlete");
+          const auto name = team(athlete);
+          if (name.empty() ||
+              !participants.insert(jstr(athlete, "id", name)).second)
+            continue;
+          line(g.sections[2], jstr(athlete, "jersey") + " " + name,
+               jbool(p, "starter")
+                   ? "Starter"
+                   : jstr(jobj(athlete, "position"), "abbreviation", "Squad"));
+        }
+      }
+    }
+  }
   size_t count = 0;
   for (const auto &t : array(root, "leaders")) {
     if (++count > 8)

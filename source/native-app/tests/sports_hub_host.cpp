@@ -153,6 +153,35 @@ int main(int argc, char **argv) {
     assert(parse_game(many.dump(), live[0], now).sections[0].size() <= 160);
     assert(parse_game(many.dump(), live[0], now).sections[0].front().value ==
            "Event 999");
+    auto basketball = game_response;
+    basketball.erase("rosters");
+    const json starter = {
+        {"athlete",
+         {{"id", "p1"}, {"displayName", "Player One"}, {"jersey", "7"}}},
+        {"starter", true}};
+    const json reserve = {{"athlete",
+                           {{"id", "p2"},
+                            {"displayName", "Player Two"},
+                            {"jersey", "9"},
+                            {"position", {{"abbreviation", "G"}}}}}};
+    basketball["boxscore"]["players"] = json::array(
+        {{{"team", {{"displayName", "Alpha"}}},
+          {"statistics",
+           json::array({{{"athletes", json::array({starter, reserve})}},
+                        {{"athletes", json::array({starter})}}})}}});
+    const auto participants = parse_game(basketball.dump(), live[0], now);
+    assert(participants.sections[2].size() == 3);
+    assert(participants.sections[2][1].label == "7 Player One" &&
+           participants.sections[2][1].value == "Starter");
+    assert(participants.sections[2][2].value == "G");
+    auto crowded = basketball;
+    auto &athletes =
+        crowded["boxscore"]["players"][0]["statistics"][0]["athletes"];
+    for (int n = 0; n < 1000; ++n)
+      athletes.push_back(
+          {{"athlete",
+            {{"id", std::to_string(n)}, {"displayName", "Participant"}}}});
+    assert(parse_game(crowded.dump(), live[0], now).sections[2].size() <= 61);
     sx::Session panel;
     panel.base_dir_ = argv[1];
     panel.sports_catalogue_ = c;
