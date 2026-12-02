@@ -17,6 +17,8 @@
 #include "ime.hpp"
 #include "model.hpp"
 #include "sports_hub.hpp"
+#include "sports_game.hpp"
+#include "video_downloads.hpp"
 #include "connected_services.h"
 #include "connected_preparer.h"
 #include "overlays.hpp"
@@ -95,7 +97,7 @@ class Session
         kIptvNew = 8192,
         kMedia = 16384, kMediaNew = 32768, kTorrentPage = 65536, kSports = 131072,
         kDetail = 32,
-        kPerson=262144,
+        kPerson=262144,kDownloads=524288,
         kDiscoverNew = 64,
         kLibraryNew = 128,
         kSearch = 256,
@@ -168,6 +170,17 @@ class Session
     // ---- what the screens draw ----
     AddonsContent sports_content;
     bool sports_visible=false;
+    sports::GamePanel game_panel;
+    void sports_game_open(const sports::Event&);
+    void sports_game_input(const hui::InputFrame&);
+    void sports_game_reset();
+    AddonsContent downloads_content;
+    bool downloads_visible=false;
+    void downloads_toggle();
+    void downloads_limit();
+    void downloads_activate(int);
+    void detail_download(int);
+    void detail_stream_actions(int);
     void sports_toggle();
     void sports_menu(int selected=0);
     void sports_region();
@@ -423,7 +436,7 @@ class Session
     void refresh_addons();
     void refresh_settings();
     void live_reset();
-    void live_play(const live_tv::Channel&);
+    void live_play(const live_tv::Channel&,const std::optional<sports::Event>& game=std::nullopt);
     void multi_choose(std::vector<live_tv::Channel> chosen={}, int replace=-1);
     void multi_start(const std::vector<live_tv::Channel>&);
     void multi_open(int tile, bool audio, const std::string& resolved = {}, const std::vector<std::string>& headers = {});
@@ -526,6 +539,31 @@ class Session
     size_t sports_page_=0,sports_total_=0;
     std::string sports_query_,sports_notice_;
     double sports_next_feed_=0,sports_next_tick_=0,sports_next_score_=0;
+    void sports_game_tick();
+    std::optional<sports::Event> sports_current_game_,sports_panel_event_;
+    std::map<std::string,sports::Game> sports_game_cache_;
+    std::map<std::string,std::pair<int64_t,std::vector<sports::GameLine>>> sports_table_cache_;
+    std::shared_ptr<std::atomic<bool>> sports_game_cancel_;
+    unsigned sports_game_request_=0;
+    int sports_game_watch_generation_=0;
+    bool sports_game_loading_=false;
+    void downloads_load(const json&);
+    void downloads_cancel_probe();
+    bool downloads_play(const downloads::Entry&);
+    bool downloads_resume(const Item&);
+    void downloads_reset();
+    void downloads_tick();
+    void downloads_build();
+    void downloads_start(const downloads::Request&,downloads::Entry,const downloads::Probe&);
+    std::shared_ptr<downloads::Store> downloads_store_;
+    std::shared_ptr<downloads::Job> download_job_;
+    std::shared_ptr<std::atomic<bool>> download_probe_cancel_;
+    bool download_checking_=false;
+    uint64_t download_quota_=20*downloads::gib;
+    double downloads_next_tick_=0;
+    unsigned download_request_=0;
+    std::vector<downloads::Entry> download_rows_;
+    bool w_offline_=false;
     void live_load();
     bool live_save();
     void live_build();

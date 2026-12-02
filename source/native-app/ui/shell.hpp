@@ -84,6 +84,7 @@ class Shell
     Addons live_tv_;
     Addons torrents_page_;
     Addons sports_page_;
+    Addons downloads_page_;
     Settings settings_;
     Detail detail_;
     PersonPage person_;

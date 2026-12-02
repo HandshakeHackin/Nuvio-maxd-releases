@@ -1,12 +1,30 @@
-# Update status — 1.0.1.5
+# Update status — 1.0.1.6
 
-This development build applies FFmpeg 9.1, EVO's decode-timestamp fix and the
-relevant NuvioTV Smart 1.5.2 reliability behavior. The published 1.0.1.4 assets
-remain available. Console acceptance is still required for this candidate.
+This development build adds the Game panel and optional offline video downloads.
+It retains the verified FFmpeg 9.1, EVO timing and typed progress changes from
+1.0.1.5. Complete build/package checks and console acceptance remain gates for
+this new candidate. Earlier workspaces and published assets are preserved.
+
+| New work | Status | Scope |
+| --- | --- | --- |
+| Live Game panel | Implemented; verification pending | Events, stats, line-ups, top players and official standings for supported ESPN competitions. Open Game details from Sports Hub, or R3 / Game during a channel started there. |
+| Offline video downloads | Implemented; verification pending | Opt-in, per-profile PS5 storage; source-size confirmation, quota, progress, cancel, offline playback/resume and confirmed deletion. Complete direct files and cached debrid links. |
+| Menu languages | Implemented | 48 feature controls and core messages in all eight menu languages; advanced help/diagnostics may fall back to English. |
+| Updater identity | Fixed; regression added | The updater had still used 1.0.1.3. Runtime, build revision and package now agree on 1.0.1.6; a build check rejects mismatches. |
+
+The reference is [NuvioPlusIPTV 1.2.0-beta.4.3](https://github.com/homelessbrian/NuvioPlusIPTV/releases/tag/1.2.0-beta.4.3),
+pinned to commit `1335624c611f61bcb67cf7ca9b2152db7f96dd50`.
+These flows are implemented in native PS5 code. Coverage varies by competition;
+o new channel subscription or source of playable sports streams is bundled.
+
+USB download storage, live recording/HLS/DASH offline export, projected live
+tables and goal pop-ups are separate work. Finished downloads survive restart;
+unfinished downloads require selecting a source again. Existing videos are
+never automatically deleted when reaching the storage limit.
 
 | Work | Status | Detail |
 | --- | --- | --- |
-| FFmpeg 9.1 | Implemented; complete build verification required | One shared version for Native, EVO and VLC. Sources are pinned to the upstream tag commit and archive hash. |
+| FFmpeg 9.1 | Retained verified 1.0.1.5 baseline | One shared version for Native, EVO and VLC. Sources are pinned to the upstream tag commit and archive hash. |
 | EVO AVI timing | Implemented | Forward packet DTS as well as PTS. Preserve the existing fallback for a delayed frame without a timestamp. The 0.13.7 source baseline and HEVC patch remain recorded. |
 | Isolated VLC build paths | Implemented | Normalize dependency metadata from a relocated SDK into the private VLC view, with a production-path regression test. |
 | Movie/series identity | Implemented | Keep content type in library progress, sync snapshots and resume overlays when two titles share an ID. The server's progress-key format is retained. |
@@ -29,12 +47,13 @@ remain available. Console acceptance is still required for this candidate.
 | EVO AI upscaling | Current OpenGL renderer | Upstream FSRCNNX work | Requires an OpenGL port and performance/quality testing. |
 | Shared catalogue requests | Bounded per-view workers | Smart 1.5.2 request coalescing | Shared cancellation, profile ownership and benefit need a dedicated native design and measurement. |
 | Smart changes after 1.5.2 | This pinned release review | Later development commits | Recheck release status and applicability in the next component review. |
-| Issues #25 and #29 | Open | Reporter threads | This update is not a confirmed fix for either issue. |
+| Issue #25 | Open | Reporter thread | Subtitles still fail on Native/EVO according to the latest tester. This feature batch is not a confirmed fix. |
+| Issue #29 | Closed by reporter | 2026-12-01 | Changing to the provider maintainer's new repository URL resolved the report. No Max'd regression was established. |
 
 The remaining networking, text, image, compression, provider and build-tool pins
 are retained from the verified 1.0.1.4 baseline. Free-TV catalogue data continues
 to refresh at the selected interval while Max'd is open, deferring during playback.
 
 The [machine-readable status](source/native-app/UPDATE_STATUS.json) records all
-46 reviewed components, source links and the disposition of each Smart reliability
+47 reviewed components, source links and the disposition of each Smart reliability
 item. Recheck upstream versions when taking an item off this list.

@@ -387,7 +387,8 @@ bool Session::saved_stream(const std::string &item_id, const std::string &video_
     try
     {
         const ::Stream s = stream_from_json(json::parse(p->second.stream_json));
-        if (!s.allowed(prefs_.builtin_torrents))
+        const bool offline=starts_with(s.url,downloads::scheme)&&downloads_store_&&!downloads_store_->playback_path(s.url.substr(std::char_traits<char>::length(downloads::scheme))).empty();
+        if (!offline&&!s.allowed(prefs_.builtin_torrents))
             return false;
         *out = s;
         return true;
@@ -450,6 +451,7 @@ void Session::resume_play(const Title &title, const Item &it)
 {
     if (watching)
         return;
+    if(downloads_resume(it)){resumed_from_board_=true;return;}
     open_title(title); // loads the details (the film's streams too: they are not used)
     resume_play_ = true;
     resumed_from_board_ = true;
@@ -503,6 +505,7 @@ void Session::board_square(int row, int col)
 void Session::page_opened(Page page)
 {
     page_ = page;
+    if(page==Page::downloads&&downloads_visible)downloads_build();
     if(page==Page::sports && sports_visible){if(live_channels_.empty()&&!live_loading_)live_reload();sports_reload();sports_build();}
     if(page==Page::servers && media_visible && media_items_.empty() && !media_loading_)media_reload();
     if(page==Page::iptv && iptv_visible && !iptv_searching_saved_ && iptv_catalog_.entries.empty() && !iptv_loading_)iptv_reload();

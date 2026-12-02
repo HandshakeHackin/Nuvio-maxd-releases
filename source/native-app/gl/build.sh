@@ -17,6 +17,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 python3 "$ROOT/tools/validate_display_metadata.py" "$ROOT/app/sce_sys/param.json"
+python3 "$ROOT/tools/validate_app_version.py"
 TITLE="${1:-PPSA99288}"
 NAME="${2:-}"
 [ -n "$NAME" ] || NAME="Nuvio Max'd"

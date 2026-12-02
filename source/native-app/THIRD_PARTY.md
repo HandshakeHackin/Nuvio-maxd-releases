@@ -284,3 +284,18 @@ by NuvioMedia/NuvioTVSmart 1.5.2, commit
 441c6fe290b32f90bd42ad260b7f95e2b9300e52 (GPL-3.0). These are independent C++
 adaptations; no Smart TV JavaScript runtime is bundled. UPDATE_STATUS.json records
 the review, including behaviors already covered and work deferred.
+
+## 1.0.1.6 feature references
+
+The live Game-panel and complete-file offline-download flows were reviewed in
+[homelessbrian/NuvioPlusIPTV](https://github.com/homelessbrian/NuvioPlusIPTV),
+release **1.2.0-beta.4.3**, commit
+`1335624c611f61bcb67cf7ca9b2152db7f96dd50` (GPL-3.0). Credit to homelessbrian and
+the NuvioPlusIPTV/Nuvio contributors. This integration uses native PS5
+implementations, not the Android application or its bytecode. The reviewed
+source-file Git object IDs and scope are recorded in `FEATURE_PORTS_1.0.1.6.json`.
+The existing ReSeq/ESPN schedule and channel matching are retained. Game details
+use public ESPN summaries and official standings; availability and delay vary.
+The optional downloader handles complete direct HTTP(S) files, keeps request
+URLs/headers in memory, and publishes completed profile-local files atomically.
+USB persistent media and segmented/live recording are outside this batch.

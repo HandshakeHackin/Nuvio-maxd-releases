@@ -326,17 +326,17 @@ void Session::live_activate(int index, bool favorite) {
   }
   live_play(channel);
 }
-void Session::live_play(const live_tv::Channel& channel) {
+void Session::live_play(const live_tv::Channel& channel,const std::optional<sports::Event>& game) {
   if(channel.url.rfind(stalker::marker,0)==0) {
     const auto source=unified_tv::source(live_state_,channel,live_source_);
     if(jstr(source,"type")!="stalker" || live_loading_)return;
     const auto generation=live_generation_,profile=profile_generation_;const auto cancel=live_cancel_;
     live_loading_=true;live_build();
     bg<stalker::Link>([source,channel,cancel]{return stalker::resolve(stalker::source(source),channel.url.substr(std::char_traits<char>::length(stalker::marker)),false,0,cancel.get());},
-      [this,channel=channel,generation,profile](auto& r)mutable{
+      [this,channel=channel,generation,profile,game](auto& r)mutable{
         if(generation!=live_generation_ || profile!=profile_generation_ || !profile_ready_)return;
         live_loading_=false;live_build();if(!r.error.empty()){say(r.error,8,true);return;}
-        channel.url=r.url;channel.headers=r.headers;live_play(channel);
+        channel.url=r.url;channel.headers=r.headers;live_play(channel,game);
       });return;
   }
   const auto key=channel_key(live_source_,channel);
@@ -354,7 +354,9 @@ void Session::live_play(const live_tv::Channel& channel) {
   stream.name = d_item_.name;
   stream.addon = sx::i18n::tr("Live TV");
   stream.request_headers = channel.headers;
+  sports_game_reset();
   play_stream(stream, false);
+  if(watching&&game){sports_current_game_=game;playing.game_available=true;}
   if (watching) {
     auto &recent = live_state_["recent"];
     recent.erase(std::remove(recent.begin(), recent.end(), json(key)),

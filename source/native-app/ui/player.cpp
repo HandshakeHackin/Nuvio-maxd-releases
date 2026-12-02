@@ -173,7 +173,8 @@ void PlayerUi::draw_controls(hui::gfx::DrawList &list, float amount) const
     float cx = x;
     cx += draw_chip(list, env_, hui::ui::Button::triangle, audio.c_str(), cx, 1010.0f, false, ma) + 14.0f;
     cx += draw_chip(list, env_, hui::ui::Button::square, subs.c_str(), cx, 1010.0f, false, ms) + 14.0f;
-    draw_chip(list, env_, hui::ui::Button::options, state.chapters.empty()?sx::i18n::tr("Tracks"):sx::i18n::tr("Tracks / Chapters"), cx, 1010.0f);
+    cx+=draw_chip(list, env_, hui::ui::Button::options, state.chapters.empty()?sx::i18n::tr("Tracks"):sx::i18n::tr("Tracks / Chapters"), cx, 1010.0f)+14;
+    if(state.game_available)draw_chip(list,env_,hui::ui::Button::right_stick,sx::i18n::tr("Game"),cx,1010);
     hui::ui::HintLayout layout;
     layout.size = 36.0f;
     layout.text_size = 24.0f;

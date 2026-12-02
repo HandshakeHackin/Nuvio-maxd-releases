@@ -19,5 +19,8 @@ int main(){
  shell.s_.top_navigation=true;shell.go_page(10);shell.route_search(press(Action::back),.016f);assert(shell.page_==0&&!shell.s_.search_open);
  shell.go_page(2);shell.screen_=sx::Shell::Screen::search;shell.s_.search_open=true;shell.route_search(press(Action::back),.016f);assert(shell.page_==2&&!shell.s_.search_open);
  shell.go_page(10);shell.top_focused_=true;shell.top_page_=10;shell.route_top_navigation(press(Action::back));assert(shell.page_==0&&!shell.s_.search_open);
- std::cout<<"Production shell navigation: complete tab traversal, Search activation, hidden sections, result cleanup and Live TV/torrent/detail shortcut preservation passed\n";
+ shell.s_.downloads_visible=true;shell.go_page(3);shell.top_focused_=true;shell.top_page_=3;
+ assert(shell.route_top_navigation(press(Action::page_prev))&&shell.page_==int(sx::Page::downloads));
+ assert(shell.route_top_navigation(press(Action::page_next))&&shell.page_==3);
+ std::cout<<"Production shell navigation: complete tab traversal, Search activation, Downloads, hidden sections, result cleanup and Live TV/torrent/detail shortcut preservation passed\n";
 }

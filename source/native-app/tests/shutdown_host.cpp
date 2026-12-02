@@ -44,6 +44,7 @@ struct Session {
     void person_leave() {if(person_cancel_)*person_cancel_=true;}
     void torrent_reset() {}
     void sports_reset() { events.push_back("sports reset"); }
+    void downloads_reset() {events.push_back("downloads reset");}
     void media_reset(){if(media_cancel_)*media_cancel_=true;if(media_play_cancel_)*media_play_cancel_=true;events.push_back("media reset");}
     bool watching = false;
     Boundary ime_{"IME closed"};
@@ -66,7 +67,7 @@ int main() {
         assert(!session.w_episode_cancel_);
         session.updater_.closing = updating;
         session.shutdown();
-        assert(sx::events.size()>3 && sx::events[0]=="search cancelled" && sx::events[1]=="IME closed" && sx::events[2]=="sports reset" && sx::events[3]=="pin cleared");
+    assert(sx::events.size()>4 && sx::events[0]=="search cancelled" && sx::events[1]=="IME closed" && sx::events[2]=="sports reset" && sx::events[3]=="downloads reset" && sx::events[4]=="pin cleared");
         assert(*session.suggest_cancel_&&!session.text_done_);
         assert(sx::events.back() == "progress saved");
         assert(!session.updater_.handed_off);

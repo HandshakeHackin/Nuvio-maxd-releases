@@ -1,3 +1,13 @@
+1.0.1.6 feature candidate
+
+No dependency versions change in this feature build. Reuse the verified 1.0.1.5
+SDK read-only, with a private copy of its VLC workspace, and fresh app/output
+directories. Run validate_build_dependencies.py before and after the full app
+build. validate_app_version.py also runs before compiling the app.
+
+The retained dependency rebuild instructions follow. Do not overwrite an older
+SDK or delete its downloads/build branches when preparing a new overlay.
+
 1.0.1.5 isolated dependency build
 
 The current work root is /workspace/nuvio-1.0.1.5-toolchain. Use that path when reproducing

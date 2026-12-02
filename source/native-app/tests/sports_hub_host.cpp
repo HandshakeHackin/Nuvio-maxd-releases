@@ -1,3 +1,4 @@
+#include "feature_http.h"
 #include "sports_session_boundary.hpp"
 #include <cassert>
 #include <fstream>
@@ -6,6 +7,8 @@ using namespace sx::sports;
 namespace {
 int requests = 0;
 json response;
+json game_response, table_response;
+int detail_requests = 0;
 json event(int64_t now, const std::string &id = "10",
            const std::string &state = "in") {
   std::tm t{};
@@ -59,6 +62,22 @@ HttpResponse download(const std::string &, const std::atomic<bool> *cancel,
   return r;
 }
 } // namespace live_tv
+namespace feature_http {
+Response perform(const Query &q, const std::atomic<bool> *cancel) {
+  Response r;
+  if (cancel && *cancel)
+    return r;
+  assert(q.headers.empty() && q.limit <= 2u * 1024 * 1024 &&
+         q.timeout_ms <= 15000);
+  assert(starts_with(q.url, "https://site.api.espn.com/"));
+  ++detail_requests;
+  r.status = 200;
+  r.body = (q.url.find("/summary?") != std::string::npos ? game_response
+                                                         : table_response)
+               .dump();
+  return r;
+}
+} // namespace feature_http
 int main(int argc, char **argv) {
   assert(argc >= 3);
   std::string raw;
@@ -73,6 +92,122 @@ int main(int argc, char **argv) {
   assert(snapshot.events[0].state == "pre" && snapshot.events[0].score.empty());
   auto live =
       scoreboard({{"events", json::array({event(now - 60)})}}, *nba, now, true);
+  game_response = {
+      {"header", {{"id", "10"}, {"competitions", event(now)["competitions"]}}},
+      {"scoringPlays", json::array({{{"text", "Basket scored"},
+                                     {"clock", {{"displayValue", "4:20"}}}}})},
+      {"boxscore",
+       {{"teams", json::array({{{"team", {{"displayName", "Alpha"}}},
+                                {"statistics",
+                                 json::array({{{"name", "points"},
+                                               {"label", "Points"},
+                                               {"displayValue", "15"}}})}}})}}},
+      {"rosters",
+       json::array({{{"team", {{"displayName", "Alpha"}}},
+                     {"roster", json::array({{{"athlete",
+                                               {{"displayName", "Player One"}}},
+                                              {"starter", true},
+                                              {"jersey", "7"}}})}}})},
+      {"leaders",
+       json::array(
+           {{{"team", {{"displayName", "Alpha"}}},
+             {"leaders",
+              json::array(
+                  {{{"displayName", "Points"},
+                    {"leaders",
+                     json::array({{{"athlete", {{"displayName", "Player One"}}},
+                                   {"displayValue", "15"}}})}}})}}})}};
+  table_response = {
+      {"children",
+       json::array(
+           {{{"name", "Division"},
+             {"standings",
+              {{"entries",
+                json::array({{{"team", {{"displayName", "Alpha"}}},
+                              {"stats", json::array({{{"name", "wins"},
+                                                      {"displayValue", "12"},
+                                                      {"abbreviation",
+                                                       "W"}}})}}})}}}}})}};
+  {
+    const auto game = parse_game(game_response.dump(), live[0], now);
+    assert(game.error.empty() && game.state == "in" && !game.score.empty());
+    for (size_t tab = 0; tab < 4; ++tab)
+      assert(!game.sections[tab].empty());
+    assert(!parse_standings(table_response.dump()).empty());
+    auto wrong = game_response;
+    wrong["header"]["id"] = "11";
+    assert(!parse_game(wrong.dump(), live[0], now).error.empty());
+    assert(!parse_game("{broken", live[0], now).error.empty());
+    assert(!parse_game(std::string((2u << 20) + 1, ' '), live[0], now)
+                .error.empty());
+    auto untrusted = live[0];
+    untrusted.id = untrusted.league + ":../10";
+    assert(summary_url(c, untrusted).empty());
+    untrusted = live[0];
+    untrusted.provider = "Guide";
+    assert(summary_url(c, untrusted).empty());
+    auto many = game_response;
+    many["plays"] = json::array();
+    for (int n = 0; n < 1000; ++n)
+      many["plays"].push_back({{"text", "Event " + std::to_string(n)}});
+    assert(parse_game(many.dump(), live[0], now).sections[0].size() <= 160);
+    assert(parse_game(many.dump(), live[0], now).sections[0].front().value ==
+           "Event 999");
+    sx::Session panel;
+    panel.base_dir_ = argv[1];
+    panel.sports_catalogue_ = c;
+    panel.sports_visible = true;
+    panel.watching = true;
+    panel.sports_current_game_ = live[0];
+    const auto before = detail_requests;
+    panel.sports_game_open(live[0]);
+    assert(panel.game_panel.open && panel.jobs.size() == 1);
+    panel.sports_game_tick();
+    assert(panel.jobs.size() == 1);
+    panel.finish();
+    assert(detail_requests == before + 2 && !panel.game_panel.loading &&
+           !panel.game_panel.game.sections[0].empty());
+    for (int n = 0; n < 60; ++n)
+      panel.sports_game_tick();
+    assert(detail_requests == before + 2 && panel.jobs.empty());
+    hui::InputFrame close;
+    close.pressed = hui::action_bit(hui::Action::back);
+    panel.sports_game_input(close);
+    assert(!panel.game_panel.open && panel.watching);
+    panel.sports_game_open(live[0]);
+    panel.finish();
+    assert(detail_requests == before + 2);
+    panel.game_panel.game.fetched -= 31;
+    panel.sports_game_tick();
+    assert(panel.jobs.size() == 1);
+    panel.sports_game_input(close);
+    panel.finish();
+    assert(!panel.game_panel.open);
+    panel.sports_game_open(live[0]);
+    panel.game_panel.game.fetched -= 31;
+    panel.sports_game_tick();
+    panel.sports_reset();
+    ++panel.profile_generation_;
+    panel.finish();
+    assert(!panel.game_panel.open && panel.sports_game_cache_.empty());
+    panel.sports_visible = true;
+    panel.sports_current_game_ = live[0];
+    panel.sports_prefs_.hide_scores = true;
+    const auto hidden = detail_requests;
+    panel.sports_game_open(live[0]);
+    panel.sports_game_tick();
+    assert(panel.game_panel.hide_scores && panel.jobs.empty() &&
+           detail_requests == hidden);
+    panel.sports_prefs_.hide_scores = false;
+    panel.sports_game_open(live[0]);
+    ++panel.w_gen_;
+    panel.sports_game_tick();
+    panel.finish();
+    assert(!panel.game_panel.open);
+    std::cout << "Live Game panel: real session polling, coalescing, spoiler, "
+                 "profile/watch/close cancellation and bounded public metadata "
+                 "passed\n";
+  }
   assert(live.size() == 1 && live[0].fresh);
   assert(event_status(live[0], false, now).find("ALP 15") != std::string::npos);
   assert(event_status(live[0], true, now).find("15") == std::string::npos);

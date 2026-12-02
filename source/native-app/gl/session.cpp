@@ -94,6 +94,7 @@ enum SettingIndex
     kFreeTv,kFreeTvCountry,kFreeTvOpen,kUnifiedTv,
     kTopNavigation,
     kLiveRefresh,
+    kDownloadsEnable,kDownloadsOpen,kDownloadsLimit,
     kSettingCount
 };
 
@@ -236,6 +237,7 @@ void Session::shutdown()
     if(integrity_cancel_)*integrity_cancel_=true;
     person_leave();*cast_cancel_=true;
     sports_reset();
+    downloads_reset();
     profile_pin_cancel();
     if (device_cancel_) *device_cancel_ = true;
     prepared_->shutdown();
@@ -919,6 +921,10 @@ void Session::refresh_settings()
     set(kSportsChannels,Kind::toggle,sx::i18n::tr("Only events with channel matches"),"",sx::i18n::tr("Limit the hub to events with guide or broadcaster candidates in your loaded Live TV source. A broadcaster alone does not confirm the programme."),sports_prefs_.only_channels);
     set(kSportsClock,Kind::action,sx::i18n::tr("Sports time display"),sports_prefs_.enabled?std::string("UTC ")+(sports_prefs_.utc_offset>=0?"+":"")+std::to_string(sports_prefs_.utc_offset)+" min":sports_state,sx::i18n::tr("Fixed UTC offset in 15-minute steps. Adjust when daylight-saving time changes."));
     group("Sports Hub",{kSportsEnable,kSportsOpen,kSportsRegion,kSportsBrowse,kSportsFollowing,kSportsScores,kSportsChannels,kSportsClock});
+    set(kDownloadsEnable,Kind::toggle,i18n::tr("Video downloads"),"",i18n::tr("Save complete movie and episode files on this PS5 for offline playback. Downloads stay separate for each profile."),downloads_visible);
+    set(kDownloadsOpen,Kind::action,i18n::tr("Open Downloads"),"",i18n::tr("Play saved videos, check progress, cancel or delete downloads."));
+    set(kDownloadsLimit,Kind::action,i18n::tr("Download storage limit"),downloads::size_label(download_quota_),i18n::tr("Limits this profile's saved videos. Existing downloads are never removed automatically."));
+    group("Downloads",{kDownloadsEnable,kDownloadsOpen,kDownloadsLimit});
     group("Torrents",{kTorrents,kTorrentOptions});
     group("Controls",{kRemoteButtons});
     set(kTvdb,Kind::action,i18n::tr("TheTVDB episode ordering"),"",i18n::tr("Use your TVDB API key, then choose an episode order from a series title menu."));
@@ -978,6 +984,14 @@ void Session::settings_activate(int row)
 
     if (row != kAccount && confirm_sign_out_)
         confirm_sign_out_ = false;
+    if(row>=kDownloadsEnable&&row<=kDownloadsLimit){
+        if(!profile_ready_){say(i18n::tr("Choose a profile first."),6);return;}
+        if(row==kDownloadsEnable)downloads_toggle();
+        else if(row==kDownloadsLimit)downloads_limit();
+        else if(downloads_visible){downloads_build();goto_=Page::downloads;}
+        else say(i18n::tr("Enable Video downloads in Settings first."),6);
+        return;
+    }
     if(row>=kSportsEnable&&row<=kSportsClock) {
         if(!profile_ready_){say(sx::i18n::tr("Choose a profile first."),6);return;}
         if(row==kSportsEnable){sports_toggle();return;}
@@ -1350,6 +1364,7 @@ void Session::release_notes_dismiss() {
 
 void Session::dropdown_cancel()
 {
+    if(dropdown.purpose==DropdownState::Purpose::download_probe)downloads_cancel_probe();
     if((dropdown.purpose==DropdownState::Purpose::usb_import || dropdown.purpose==DropdownState::Purpose::usb_scan) && live_usb_cancel_)*live_usb_cancel_=true;
     if(install_source_dialog_ && install_source_first_) {
         dropdown_open=false; dropdown_chosen_=nullptr;
@@ -1567,6 +1582,8 @@ void Session::update(float dt, const Cursor &cursor)
     media_flush_auth();
     live_guide_update(cursor.live);
     sports_tick(cursor.sports);
+    sports_game_tick();
+    downloads_tick();
     if(page_==Page::library && now>=series_updates_tick_){series_updates_tick_=now+60;refresh_library();}
     if (watching)
     {

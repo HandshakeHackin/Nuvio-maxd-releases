@@ -1,0 +1,86 @@
+{
+  "repository": "https://github.com/homelessbrian/NuvioPlusIPTV",
+  "release": "1.2.0-beta.4.3",
+  "sourceCommit": "1335624c611f61bcb67cf7ca9b2152db7f96dd50",
+  "license": "GPL-3.0",
+  "reviewedAt": "2026-12-02",
+  "adaptation": "Independent native PS5 implementations informed by the public Game-panel, summary/standings and complete-file download flows. Android app/bytecode is not bundled.",
+  "reviewedFiles": [
+    {
+      "path": "LICENSE",
+      "gitBlobSha1": "e72bfddabc15be5718a7cc061ac10e47741d8219",
+      "bytes": 35148
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/ondemand/CatalogDownload.kt",
+      "gitBlobSha1": "8fb66346d84947d289c44ad8b3747cb932817664",
+      "bytes": 8914
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/ondemand/VodDownloadFiles.kt",
+      "gitBlobSha1": "09d1936a53572d92ef01d631a560478749087cfc",
+      "bytes": 7863
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/ondemand/VodDownloadHttp.kt",
+      "gitBlobSha1": "608f7b453e661f54eae6efcfbd27bc23037a1d9a",
+      "bytes": 6149
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/ondemand/VodDownloadMedia.kt",
+      "gitBlobSha1": "7af40ec2bc9f2b4a443b464e059a9ae6ac3616b1",
+      "bytes": 2148
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/ondemand/VodDownloadStore.kt",
+      "gitBlobSha1": "1693aec8356644dcb7168ca3c9e5f5db0f27fdae",
+      "bytes": 5103
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/sports/SportsExtras.kt",
+      "gitBlobSha1": "a1749b608416df5cd49e73033debd450831a56ab",
+      "bytes": 24935
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/sports/SportsFeeds.kt",
+      "gitBlobSha1": "18e2da3819e32e65f1107cb4dc6696e051d55df9",
+      "bytes": 128759
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/sports/SportsGameExtras.kt",
+      "gitBlobSha1": "bfbcc9256f31759a7901883087aae83c8c3c2e3d",
+      "bytes": 19682
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/sports/SportsGamePanel.kt",
+      "gitBlobSha1": "f183d5819b2d9c5c9ac90c4673d4f65f628f27ce",
+      "bytes": 30289
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/sports/SportsMatchIncidents.kt",
+      "gitBlobSha1": "4bda2d7bf467b65d9201717ac45b800f263774aa",
+      "bytes": 14297
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/sports/SportsRepository.kt",
+      "gitBlobSha1": "e8c9f60803c59af1f2331c8459a94febc508da98",
+      "bytes": 202079
+    },
+    {
+      "path": "app/src/main/java/com/nuvio/tv/livetv/sports/SportsStandings.kt",
+      "gitBlobSha1": "a1906e6e52d23cfd8b278ce52fdcfaf365692239",
+      "bytes": 31410
+    }
+  ],
+  "implemented": [
+    "Sports Hub browsing and in-playback Game panel",
+    "Public ESPN summaries and official standings with bounded refresh/cancellation",
+    "Optional complete HTTP(S) video downloads and cached debrid file links",
+    "Profile-local PS5 storage, size confirmation, cancellation, delete and offline resume"
+  ],
+  "deferred": [
+    "USB persistent offline-media destination",
+    "HLS/DASH export and live recording",
+    "Projected live standings and background goal pop-ups"
+  ]
+}

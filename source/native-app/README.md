@@ -545,3 +545,23 @@ The rolling disk cache offers 1, 2, 4 or 6 GiB (default 6); stop playback before
 **Phone / PC Web Drop** starts only when its QR screen is opened. Scan that QR on the same trusted Wi-Fi network; the URL includes a random pairing token. The listener uses port 8088, lasts ten minutes, and stops on QR closure, profile change, disabling torrents or app shutdown. It accepts a magnet or up to 4 MiB of torrent metadata, rejects cross-origin submissions, and holds one pending item. Confirm **Open torrent** on the console before anything starts or uploaded data is saved. The local HTTP link is not encrypted; use it on a trusted LAN and keep the QR private. No router mapping is requested for this listener.
 
 The integration adapts [chewlord76/nuvio-torrent-edition](https://github.com/chewlord76/nuvio-torrent-edition) at commit `8e34590582ad89c0f12182289f83c2526bd47c4a` under the repository's GPL license. Its torrent engine/parser/stream changes and hub were reviewed and adapted into the existing app; the current Plex/Jellyfin/Emby integration, authenticated artwork, verified connection persistence and playback improvements are retained. Hardware testing is required before treating this experimental build as console-verified.
+
+## Game panel and offline downloads
+
+Enable Sports Hub, then open **Game details** on an event or press **R3 / Game**
+while watching a channel opened from Sports Hub. The panel offers events, stats,
+line-ups, top players and the official standings where the competition provides
+them. Hide Scores applies to the panel too. Standings may not include games
+still in progress.
+
+Enable **Video downloads** in Settings. Open a movie or episode's sources, press
+**Options → Download video**, and confirm the file size. **Downloads** in the menu
+shows progress, offline playback, cancellation and deletion. This build saves
+complete direct files and cached debrid file links in this PS5's saved storage,
+separately for each profile. Set the storage limit in Settings; completed videos
+are never automatically deleted. Keep the app open until finished. Completed
+videos survive a restart; an interrupted download needs its source selected again.
+Live channels, streaming playlists and USB download storage are not included.
+
+Embedded audio/subtitle tracks remain in the saved video. Separate addon subtitle
+files are not downloaded; choose an embedded-subtitle source when needed offline.

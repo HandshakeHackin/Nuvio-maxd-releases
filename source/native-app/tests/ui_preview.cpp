@@ -5,6 +5,7 @@
 #include "../gl/install_source.hpp"
 #include "detail.hpp"
 #include "player.hpp"
+#include "game_panel.hpp"
 #include "settings.hpp"
 #include "person.hpp"
 #include "i18n.hpp"
@@ -67,7 +68,7 @@ int main(int argc, char** argv) {
     if(argc==4 && std::string(argv[3])=="sports-all-nav"){media_visible=true;torrents_visible=true;iptv_visible=true;}
     iptv_visible=iptv_visible||media_visible;
     if(mode.starts_with("top-navigation"))iptv_visible=media_visible=torrents_visible=sports_visible=true;
-    const sx::Env env{fonts,icons,"21:45",&iptv_visible,&media_visible,&torrents_visible,&sports_visible};
+    sx::Env env{fonts,icons,"21:45",&iptv_visible,&media_visible,&torrents_visible,&sports_visible};
     const auto artwork = [&](int w, int h, float tint) {
         std::vector<std::uint8_t> px(static_cast<std::size_t>(w)*h*4);
         for (int y=0;y<h;++y) for (int x=0;x<w;++x) {
@@ -84,7 +85,22 @@ int main(int argc, char** argv) {
     };
     const auto backdrop_texture=artwork(1920,1080,0);
     const auto poster_texture=artwork(480,720,3);
-    if(mode=="playlist-refresh") {
+    if(mode=="game-panel"||mode=="game-panel-stats"||mode=="game-panel-hidden"){
+        list.image(backdrop_texture,{0,0,1920,1080},hui::gfx::kFullUv,hui::gfx::Color::rgb(0xffffff));
+        sx::PlayerUi player(env);player.state.title="Toronto Raptors vs Los Angeles Lakers";player.state.game_available=true;player.snap();player.draw(list);
+        sx::sports::GamePanel panel;panel.open=true;panel.title=player.state.title;panel.game.score="Raptors 75 · Lakers 72";panel.game.status="3rd quarter · 4:20";panel.hide_scores=mode=="game-panel-hidden";panel.tab=mode=="game-panel-stats"?1:0;
+        panel.game.sections[0]={{"4:20","Lakers · Three-point basket"},{"5:02","Raptors · Substitution"},{"5:14","Lakers · Timeout"}};
+        panel.game.sections[1]={{"Raptors · Points","75"},{"Lakers · Points","72"},{"Raptors · Field goals","29 / 58"},{"Lakers · Field goals","28 / 61"},{"Raptors · Rebounds","33"},{"Lakers · Rebounds","29"}};
+        sx::draw_game_panel(list,env,panel);
+    }else if(mode=="downloads"){
+        bool visible=true;env.downloads_visible=&visible;env.sports_visible=&visible;env.torrents_visible=&visible;env.iptv_visible=&visible;env.media_servers_visible=&visible;
+        sx::AddonsContent content;sx::Addon header;header.name=sx::i18n::tr("Downloads");header.initial="D";header.version="3.40 GB / 20.00 GB";header.description=sx::i18n::tr("Movies and episodes saved on this PS5. Keep Max'd open until downloads finish.");content.items.push_back(header);
+        for(const auto& pair:std::vector<std::pair<std::string,std::string>>{{"A Quiet Evening","Ready offline"},{"The Journey · S2 E3","Downloading"},{"Night Skies","Interrupted"}}){sx::Addon row;row.name=pair.first;row.initial=row.name.substr(0,1);row.version=std::string(sx::i18n::tr(pair.second.c_str()))+" · 1.70 GB";row.description=sx::i18n::tr("Select to play offline, cancel or delete.");row.colour=pair.second=="Ready offline"?0x138b69:0x334b75;content.items.push_back(row);}
+        sx::Addons page(env,sx::Page::downloads);page.set_content(&content);page.enter();hui::InputFrame idle;for(int n=0;n<90;++n)page.update(idle,1.0f/60);hui::gfx::BackdropSpec backdrop;page.draw(list,backdrop);
+        env.downloads_visible=env.sports_visible=env.torrents_visible=env.iptv_visible=env.media_servers_visible=nullptr;
+    }else if(mode=="download-confirm"){
+        sx::DropdownState d;d.title=sx::i18n::tr("Save video offline");d.options={sx::i18n::tr("Download video"),sx::i18n::tr("Cancel")};d.message="The Journey · S2 E3 · 1.70 GB\n"+std::string(sx::i18n::tr("Movies and episodes saved on this PS5. Keep Max'd open until downloads finish."));sx::draw_dropdown(list,env,d,1);
+    }else if(mode=="playlist-refresh") {
         sx::DropdownState d;d.title=sx::i18n::tr("Channel list auto-refresh");d.active=d.selected=3;d.wide=true;
         for(const auto& choice:sx::live_refresh::choices)d.options.emplace_back(sx::i18n::tr(choice.label));
         d.message=sx::i18n::tr("Refresh loaded free and personal channel lists while Max'd is open. Waits during playback and menus. Failed downloads keep the last working list. Guide updates are separate.");

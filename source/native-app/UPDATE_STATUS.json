@@ -1,10 +1,13 @@
 {
-  "candidate": "1.0.1.5",
+  "candidate": "1.0.1.6",
   "auditBaseline": "2026-11-30 component review of published 1.0.1.4",
   "scope": [
     "FFmpeg 9.1",
     "EVO DTS backport",
-    "Applicable NuvioTVSmart 1.5.2 reliability behavior"
+    "Applicable NuvioTVSmart 1.5.2 reliability behavior",
+    "Sports Hub live-game panel",
+    "Optional offline video downloads",
+    "Updater/package version consistency"
   ],
   "upstreamSmart": {
     "version": "1.5.2",
@@ -535,9 +538,19 @@
       "Recommendation": "Current published CA bundle date verified.",
       "Source": "https://curl.se/docs/caextract.html",
       "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Feature reference",
+      "Component": "NuvioPlusIPTV",
+      "In build": "Native Game panel and complete-file download flow adaptations",
+      "Latest checked": "1.2.0-beta.4.3",
+      "Status": "Implemented in 1.0.1.6; verification pending",
+      "Recommendation": "See featureReview for implemented scope and explicit deferred work",
+      "Source": "https://github.com/homelessbrian/NuvioPlusIPTV/releases/tag/1.2.0-beta.4.3",
+      "reviewedAgainst": "2026-12-02 feature review"
     }
   ],
-  "acceptance": "Complete host/CI/Native-EVO-VLC packaging verification is required. Physical PS5 testing remains outstanding.",
+  "acceptance": "Complete host/CI/native build and packaging verification is required. Physical PS5 testing remains outstanding.",
   "publication": "Development candidate; the published 1.0.1.4 release and assets remain unchanged.",
   "additionalBuildFixes": [
     {
@@ -549,5 +562,75 @@
       ],
       "result": "Private dependency view rewrites recorded SDK prefixes before bare cross-prefix replacement. Production fixture reproduces old failure and verifies new output without changing SDK metadata."
     }
-  ]
+  ],
+  "featureReview": {
+    "date": "2026-12-02",
+    "repository": "https://github.com/homelessbrian/NuvioPlusIPTV",
+    "tag": "1.2.0-beta.4.3",
+    "commit": "1335624c611f61bcb67cf7ca9b2152db7f96dd50",
+    "license": "GPL-3.0",
+    "approach": "Native PS5 implementations of the reference flows; no Android app/bytecode bundled",
+    "sportsGamePanel": {
+      "status": "implemented; final verification pending",
+      "sections": [
+        "Events",
+        "Stats",
+        "Line-ups",
+        "Top Players",
+        "Table"
+      ],
+      "playbackAccess": "R3 Game for channels opened from Sports Hub",
+      "browserAccess": "Game details in a Sports Hub event menu",
+      "data": "Public ESPN summaries and official standings where available",
+      "limits": {
+        "summaryBytes": 2097152,
+        "sectionRows": 160,
+        "liveRefreshSeconds": 30,
+        "otherRefreshSeconds": 300,
+        "standingsRefreshSeconds": 600
+      },
+      "spoilerControls": "Hide Scores hides panel score/stat data and prevents new detail requests"
+    },
+    "videoDownloads": {
+      "status": "implemented; final verification pending",
+      "storage": "Profile-local PS5 saved storage",
+      "enabledByDefault": false,
+      "sources": "Complete direct HTTP(S) files and cached debrid file links",
+      "controls": [
+        "File-size confirmation",
+        "Progress",
+        "Cancel",
+        "Offline playback",
+        "Delete with confirmation",
+        "Per-profile storage quota"
+      ],
+      "limits": {
+        "entries": 128,
+        "oneFileBytes": 107374182400,
+        "defaultQuotaBytes": 21474836480,
+        "freeSpaceReserveBytes": 268435456
+      },
+      "restart": "Completed files stay available; incomplete downloads require selecting a source again",
+      "privacy": "Download request URLs and HTTP headers stay in memory; private library and atomic file publication"
+    },
+    "translations": "48 core feature strings in English, German, Spanish, French, Arabic, Simplified Chinese, Japanese and Korean. Advanced help/diagnostics may use English fallback.",
+    "deferred": [
+      {
+        "item": "USB download destination",
+        "reason": "Existing USB helper is a temporary torrent cache. Persistent offline media needs a separate storage/reader protocol and console testing."
+      },
+      {
+        "item": "Live recording and HLS/DASH offline export",
+        "reason": "This complete-file downloader does not implement those separate media pipelines."
+      },
+      {
+        "item": "Projected live standings and goal pop-up",
+        "reason": "This candidate shows official periodically refreshed standings and manual Game panels; no estimated table or background goal notifications."
+      }
+    ]
+  },
+  "issues": {
+    "25": "Open; subtitle failure reported on Native and EVO; dependency/features batch is not confirmed to fix it",
+    "29": "Closed by reporter on 2026-12-01; new upstream provider repository URL resolved the report"
+  }
 }

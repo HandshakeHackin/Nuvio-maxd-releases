@@ -3,7 +3,7 @@
 #include "core/input.hpp"
 namespace sx {
 struct NavSession {
- bool top_navigation=true,iptv_visible=true,media_visible=true,torrents_visible=true,sports_visible=true,search_open=false;
+ bool top_navigation=true,iptv_visible=true,media_visible=true,torrents_visible=true,sports_visible=true,search_open=false,downloads_visible=false;
  int searches=0,closes=0;struct {std::vector<int> rows;}search;
  void close_search(){search_open=false;++closes;}void begin_search(){++searches;}
 };

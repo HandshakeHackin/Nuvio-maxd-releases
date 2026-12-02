@@ -3,6 +3,7 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source "$ROOT/tests/host_libass.sh"
 python3 "$ROOT/tools/validate_display_metadata.py" "$ROOT/app/sce_sys/param.json"
+python3 "$ROOT/tests/build_version.py"
 bash "$ROOT/tests/build_integrity.sh"
 bash "$ROOT/tests/launcher_features.sh"
 bash "$ROOT/tests/search_navigation.sh"
@@ -63,6 +64,7 @@ ${HOST_CXX:-g++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread \
 python3 "$ROOT/tests/account_test.py"
 bash "$ROOT/tests/navigation.sh"
 bash "$ROOT/tests/sports_hub.sh"
+bash "$ROOT/tests/video_downloads.sh"
 bash "$ROOT/tests/continue_watching.sh"
 bash "$ROOT/tests/library_artwork.sh"
 bash "$ROOT/tests/streams.sh"

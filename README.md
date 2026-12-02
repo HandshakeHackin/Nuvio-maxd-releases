@@ -4,8 +4,21 @@
 
 <h1 align="center">Nuvio Max'd</h1>
 
-Development build **1.0.1.5** updates FFmpeg, improves EVO AVI timing and keeps
-movie/series progress separate. See [what changed and what is deferred](UPDATES.md).
+Development build **1.0.1.6** adds a live Game panel to Sports Hub and optional
+video downloads, while keeping the recent playback and reliability updates.
+See [what changed and what is deferred](UPDATES.md).
+
+- **Game panel:** open a supported game's details, or press **R3 / Game** while
+  watching a channel opened from Sports Hub. Browse events, stats, line-ups,
+  top players and the official table. Hide Scores also applies here.
+- **Offline videos:** enable **Video downloads** in Settings. On a movie or
+  episode's source list, press **Options → Download video** and confirm the file
+  size. Open **Downloads** to watch, cancel or delete saved videos and set your
+  storage limit. Keep Max'd open until the download finishes.
+
+Downloads use this PS5's saved storage and stay separate for each profile.
+Complete direct files and cached debrid file links are supported. Live channels
+and streaming playlists stay online. USB downloads are deferred.
 
 **Experimental update: 1.0.1.4** refreshes playback, subtitle, text/image and
 provider dependencies while keeping your existing setup.

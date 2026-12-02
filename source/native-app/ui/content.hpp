@@ -202,6 +202,7 @@ struct PlayerState
     struct SubtitleRect { float x=0, y=0, w=0, h=0; } subtitle_rect;
     std::string line;       // the subtitle on screen
     bool controls = true;   // shown on a button press, hidden after a few seconds
+    bool game_available=false;
     bool menu = false;      // the track menu
     std::vector<std::string> audio_tracks;
     std::vector<std::string> subtitle_tracks;
@@ -264,6 +265,7 @@ enum class Page
     torrents,
     sports,
     search,
+    downloads,
 };
 
 } // namespace sx

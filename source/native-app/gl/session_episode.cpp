@@ -152,7 +152,7 @@ void Session::watch_prefetch_next() {
 bool Session::watch_episode_update(double now, double position, double duration, bool advancing, bool ended) {
     const double elapsed = now - w_episode_tick_;
     w_episode_tick_ = now;
-    if (w_trailer_ || !w_started_ || duration <= 0 || w_item_.type=="tv") return false;
+    if (w_offline_ || w_trailer_ || !w_started_ || duration <= 0 || w_item_.type=="tv") return false;
     if(w_timing_duration_!=duration){w_timing_duration_=duration;watch_merge_segments();}
     if(w_anime_.any())watch_load_anime_segments(duration);
     if (w_next_ && position >= duration * 0.8 && !w_next_requested_) watch_prefetch_next();

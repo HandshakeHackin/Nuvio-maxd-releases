@@ -20,6 +20,7 @@ void Session::sports_event(const sports::Event &original) {
   labels.push_back(sx::i18n::tr("Follow / unfollow competition"));
   for (const auto &team : event.teams)
     labels.push_back(sx::i18n::tr("Follow / unfollow ") + team.name);
+  labels.push_back(sx::i18n::tr("Game details"));
   const auto count = candidates.size();
   open_dropdown(event.title, labels, 0,
                 [this, p, g, d, live, source, event, candidates, count](int i) {
@@ -29,10 +30,11 @@ void Session::sports_event(const sports::Event &original) {
                   if (size_t(i) < count) {
                     const auto at = candidates[size_t(i)].channel;
                     if (at < live_channels_.size())
-                      live_play(live_channels_[at]);
+                      live_play(live_channels_[at],event);
                     return;
                   }
                   const auto action = size_t(i) - count;
+                  if(action==event.teams.size()+2){sports_game_open(event);return;}
                   if (action == 0) {
                     sports_channel_search(event);
                     return;
@@ -106,11 +108,11 @@ void Session::sports_channel_search(const sports::Event &event) {
         }
         open_dropdown(
             sx::i18n::tr("Choose a channel · ") + event.title, names, 0,
-            [this, p, g, d, live, source, ids](int i) {
+            [this, p, g, d, live, source, ids,event](int i) {
               if (!sports_valid(p, g, d) || live != live_generation_ ||
                   source != live_source_ || i < 0 || size_t(i) >= ids.size())
                 return;
-              live_play(live_channels_[ids[size_t(i)]]);
+              live_play(live_channels_[ids[size_t(i)]],event);
             });
         dropdown.message = sx::i18n::tr("Manual channel selection. The programme is not confirmed; consult your provider guide.");
       },
