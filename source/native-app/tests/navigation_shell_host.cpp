@@ -6,7 +6,7 @@ using hui::Action;using hui::Direction;
 static hui::InputFrame press(Action a){hui::InputFrame f;f.pressed=hui::action_bit(a);return f;}
 int main(){
  sx::Shell shell;shell.top_focused_=true;
- for(int n=0;n<11;++n)assert(shell.route_top_navigation(press(Action::page_next)));
+ for(size_t n=0;n<sx::top_navigation::tabs(true,true,true,true).size();++n)assert(shell.route_top_navigation(press(Action::page_next)));
  assert(shell.page_==0); // visits every enabled section exactly once
  for(auto page:{sx::Page::livetv,sx::Page::torrents}){shell.go_page(int(page));assert(!shell.route_top_navigation(press(Action::page_prev)));shell.top_focused_=true;shell.top_page_=int(page);assert(shell.route_top_navigation(press(Action::page_prev))&&shell.top_focused_);}
  for(auto screen:{sx::Shell::Screen::detail,sx::Shell::Screen::person}){shell.screen_=screen;assert(!shell.route_top_navigation(press(Action::page_next)));}

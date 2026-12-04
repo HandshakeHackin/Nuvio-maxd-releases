@@ -1,3 +1,21 @@
+# Update status — 1.0.1.7
+
+**Pick for Me** helps choose a movie when you do not know what to watch.
+Use Discover, your movie library or an installed addon list. Choose a genre,
+era or maximum US age rating, skip known watched movies, then pick or reroll.
+The result opens the normal title and source menu. Filters stay with each profile.
+
+The picker resolves IMDb/TMDB history aliases, cancels stale profile/page/filter
+requests and uses bounded requests and catalogue samples. Genre, era and age
+filters stay strict when score/vote limits are broadened. Unrated titles are
+excluded when an age limit is selected. Menus and new release notes are translated
+into all eight interface languages. Physical PS5 testing remains outstanding.
+
+No dependency versions change. The Game panel, optional video downloads,
+FFmpeg 9.1, and the previous progress/playback fixes are retained. The
+[component tracker](source/native-app/UPDATE_STATUS.json) still records all
+47 components and deferred upgrades. Build/package/CI verification is pending.
+
 # Update status — 1.0.1.6
 
 This development build adds the Game panel and optional offline video downloads.

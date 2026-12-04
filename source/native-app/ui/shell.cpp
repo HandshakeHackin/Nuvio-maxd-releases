@@ -15,11 +15,11 @@ using hui::Direction;
 
 namespace
 {
-constexpr int kPageCount = 12;
+constexpr int kPageCount = 13;
 }
 
 Shell::Shell(const Env &env, Session &session)
-    : env_(env), s_(session), board_(env), search_board_(env), discover_(env), library_(env), iptv_library_(env,Page::iptv), media_library_(env,Page::servers), addons_(env), live_tv_(env,Page::livetv), torrents_page_(env,Page::torrents), sports_page_(env,Page::sports), downloads_page_(env,Page::downloads), settings_(env),
+    : env_(env), s_(session), board_(env), search_board_(env), discover_(env), library_(env), iptv_library_(env,Page::iptv), media_library_(env,Page::servers), addons_(env), live_tv_(env,Page::livetv), torrents_page_(env,Page::torrents), sports_page_(env,Page::sports), downloads_page_(env,Page::downloads), picker_page_(env), settings_(env),
       detail_(env), person_(env), player_ui_(env)
 {
     board_.set_content(&s_.board);
@@ -34,6 +34,7 @@ Shell::Shell(const Env &env, Session &session)
     torrents_page_.set_content(&s_.torrents_content);
     sports_page_.set_content(&s_.sports_content);
     downloads_page_.set_content(&s_.downloads_content);
+    picker_page_.set_content(&s_.picker_content);
     settings_.set_content(&s_.settings);
     go_page(0);
 }
@@ -73,6 +74,8 @@ void Shell::go_page(int page)
     top_focused_=false;top_page_=page_;
     switch (page_)
     {
+    case 12:
+        picker_page_.enter();break;
     case 11:
         downloads_page_.enter();break;
     case 10:
@@ -362,6 +365,10 @@ void Shell::route_page(const hui::InputFrame &input, float dt)
         if (!on_rail && input.is_pressed(Action::west))
             s_.addons_reload();
         break;
+    case 12:
+        picker_page_.update(input,dt);on_rail=picker_page_.rail_focused();cursor=picker_page_.rail_cursor();
+        if(!on_rail&&confirm){if(picker_page_.cursor_index()==6){if(s_.picker_prepare())under=picker_page_.focused_title();}else s_.picker_activate(picker_page_.cursor_index());}
+        break;
     case 11:
         downloads_page_.update(input,dt);on_rail=downloads_page_.rail_focused();cursor=downloads_page_.rail_cursor();
         if(!on_rail&&confirm)s_.downloads_activate(downloads_page_.cursor_index());
@@ -524,6 +531,7 @@ unsigned Shell::focus_signature()
     mix(addons_.rail_focused());
     mix(addons_.rail_cursor());
     mix(addons_.cursor_index());
+    mix(picker_page_.rail_focused());mix(picker_page_.rail_cursor());mix(picker_page_.cursor_index());
     mix(downloads_page_.rail_focused());mix(downloads_page_.rail_cursor());mix(downloads_page_.cursor_index());
     mix(sports_page_.rail_focused());mix(sports_page_.rail_cursor());mix(sports_page_.cursor_index());
     mix(torrents_page_.rail_focused());mix(torrents_page_.rail_cursor());mix(torrents_page_.cursor_index());
@@ -740,6 +748,8 @@ void Shell::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) con
         case 3:
             addons_.draw(list, backdrop);
             break;
+        case 12:
+            picker_page_.draw(list,backdrop);break;
         case 11:
             downloads_page_.draw(list,backdrop);break;
         case 9:

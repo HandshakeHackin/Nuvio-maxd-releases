@@ -6,7 +6,7 @@
 namespace sx::top_navigation {
 struct Tab {Page page;const char* label;};
 inline std::vector<Tab> tabs(bool iptv,bool servers,bool torrents,bool sports,bool downloads=false) {
- std::vector<Tab> out={{Page::board,"Board"},{Page::search,"Search"},{Page::discover,"Discover"},{Page::library,"Library"},{Page::livetv,"Live TV"}};
+ std::vector<Tab> out={{Page::board,"Board"},{Page::search,"Search"},{Page::discover,"Discover"},{Page::pick_for_me,"Pick for Me"},{Page::library,"Library"},{Page::livetv,"Live TV"}};
  if(iptv)out.push_back({Page::iptv,"IPTV Library"});
  if(servers)out.push_back({Page::servers,"Media Servers"});
  if(torrents)out.push_back({Page::torrents,"Torrents"});

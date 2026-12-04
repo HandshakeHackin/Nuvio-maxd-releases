@@ -7,9 +7,9 @@ inline bool should_show_release_notes(std::string_view seen, std::string_view cu
     return !current.empty() && seen != current;
 }
 inline constexpr std::array<const char*,4> release_note_items = {
-    "Live Game panel: events, stats, line-ups, top players and standings. Open Game details in Sports Hub or press R3 / Game while watching a channel opened there.",
-    "Optional video downloads: enable them in Settings, then choose Download video from a movie or episode's source menu. Completed files play offline.",
-    "Downloads stay separate for each profile. Check progress, cancel, delete or set a storage limit in Downloads.",
-    "Keeps FFmpeg 9.1 and the recent playback/progress fixes, with corrected updater version checks.",
+    "Pick for Me: let Max'd choose a movie from Discover, your library or an addon list.",
+    "Narrow picks by genre, era and US age rating. Skip known watched movies and reroll a choice.",
+    "Movie filters stay separate for each profile. Picks open the normal title and source menu.",
+    "Keeps the Game panel, optional video downloads and FFmpeg 9.1 playback updates.",
 };
 }

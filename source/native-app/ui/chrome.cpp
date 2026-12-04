@@ -19,7 +19,7 @@ using hui::ui::text;
 namespace
 {
 
-constexpr const char *kPageNames[12] = {"Board", "Discover", "Library", "Addons", "Settings", "Live TV", "IPTV Library", "Media Servers", "Torrents", "Sports Hub","Search","Downloads"};
+constexpr const char *kPageNames[13] = {"Board", "Discover", "Library", "Addons", "Settings", "Live TV", "IPTV Library", "Media Servers", "Torrents", "Sports Hub","Search","Downloads","Pick for Me"};
 constexpr float kItemW = 100.0f;
 constexpr float kItemH = 108.0f;
 constexpr float kItemGap = 12.0f;
@@ -33,7 +33,7 @@ Rail::Rail()
 
 Rect Rail::item_rect(int index) const
 {
-    const float count=6.0f+float(iptv_visible_)+float(servers_visible_)+float(torrents_visible_)+float(sports_visible_)+float(downloads_visible_);
+    const float count=7.0f+float(iptv_visible_)+float(servers_visible_)+float(torrents_visible_)+float(sports_visible_)+float(downloads_visible_);
     const float height=count>=10?74.0f:count>=8? (count==9?82.0f:94.0f):kItemH;
     int position=index;
     if(index>6&&!iptv_visible_)--position;
@@ -41,6 +41,7 @@ Rect Rail::item_rect(int index) const
     if(index>8&&!torrents_visible_)--position;
     if(index>9&&!sports_visible_)--position;
     if(index>10)--position;
+    if(index>11&&!downloads_visible_)--position;
     const float total = count * height + (count-1) * kItemGap;
     const float top = (theme::kScreenH - total) * 0.5f;
     return {(theme::kRailWidth - kItemW) * 0.5f, top + static_cast<float>(position) * (height + kItemGap),
@@ -65,8 +66,8 @@ void Rail::move(int delta)
 {
     int next=cursor_;
     do { next+=delta>0?1:-1; }
-    while(next>=0 && next<12 && ((next==6&&!iptv_visible_)||(next==7&&!servers_visible_)||(next==8&&!torrents_visible_)||(next==9&&!sports_visible_)||next==10||(next==11&&!downloads_visible_)));
-    if(next>=0 && next<12)cursor_=next;
+    while(next>=0 && next<13 && ((next==6&&!iptv_visible_)||(next==7&&!servers_visible_)||(next==8&&!torrents_visible_)||(next==9&&!sports_visible_)||next==10||(next==11&&!downloads_visible_)));
+    if(next>=0 && next<13)cursor_=next;
 }
 
 void Rail::reset(Page page)
@@ -116,11 +117,11 @@ void Rail::draw(hui::gfx::DrawList &list, const Env &env, float age) const
         list.bordered_rect(p, 26, theme::accent, 3.0f, Color::rgb(0xffffff));
         list.pop_opacity();
     }
-    for (int i = 0; i < 12; ++i)
+    for (int i = 0; i < 13; ++i)
     {
         if((i==6&&!iptv_visible_)||(i==7&&!servers_visible_)||(i==8&&!torrents_visible_)||(i==9&&!sports_visible_)||i==10||(i==11&&!downloads_visible_))continue;
         const Rect r = item_rect(i);
-        const bool compact=int(iptv_visible_)+int(servers_visible_)+int(torrents_visible_)+int(sports_visible_)+int(downloads_visible_)>=2;
+        const bool compact=int(iptv_visible_)+int(servers_visible_)+int(torrents_visible_)+int(sports_visible_)+int(downloads_visible_)>=1;
         const bool active = i == page_;
         const bool under_cursor = focused_ && i == cursor_;
         // Items arrive one after the other when a page opens.
@@ -130,7 +131,13 @@ void Rail::draw(hui::gfx::DrawList &list, const Env &env, float age) const
             list.rounded_rect(r, 26, theme::surface);
         const Color tint = (active || under_cursor) ? Color::rgb(0xffffff) : theme::ink_3;
         const std::uint32_t icon = (active || under_cursor) ? env.icons.nav_solid[i>=6?2:i] : env.icons.nav_line[i>=6?2:i];
-        if(i==11){
+        if(i==12){
+            const float size=r.h<80?20:r.h<90?24:r.h<100?30:42;
+            const float cy=r.y+(r.h<80?13:r.h<90?18:r.h<100?23:35);
+            list.bordered_rect({r.cx()-size/2,cy-size/2,size,size},5,theme::ground,2,tint);
+            for(auto d:{std::pair{-size/4,-size/4},std::pair{0.f,0.f},std::pair{size/4,size/4}})list.circle(r.cx()+d.first,cy+d.second,size/12,tint);
+        }
+        else if(i==11){
             const float cy=r.y+(compact?18:35);list.line(r.cx(),cy-10,r.cx(),cy+8,3,tint);list.line(r.cx()-8,cy,r.cx(),cy+8,3,tint);list.line(r.cx()+8,cy,r.cx(),cy+8,3,tint);
         }
         else if(i==9){
@@ -151,8 +158,8 @@ void Rail::draw(hui::gfx::DrawList &list, const Env &env, float age) const
             list.image(icon, {r.cx() - size/2, r.y + (compact?8.0f:14.0f) + 6.0f * (1.0f - in), size, size}, kFullUv, tint);
         }
         if(i>=6){
-            text(list,env.fonts.regular,(i==6?"IPTV":i==7?sx::i18n::tr("Media"):i==8?sx::i18n::tr("Torrent"):i==11?sx::i18n::tr("Saved"):sx::i18n::tr("Sports")),r.cx(),r.y+r.h-27,theme::kLabel,tint,Align::center);
-            text(list,env.fonts.regular,(i==6?sx::i18n::tr("Library"):i==7?sx::i18n::tr("Servers"):i==8?sx::i18n::tr("Streams"):i==11?sx::i18n::tr("Videos"):sx::i18n::tr("Hub")),r.cx(),r.y+r.h-7,theme::kLabel,tint,Align::center);
+            text(list,env.fonts.regular,(i==6?"IPTV":i==7?sx::i18n::tr("Media"):i==8?sx::i18n::tr("Torrent"):i==12?sx::i18n::tr("Pick"):i==11?sx::i18n::tr("Saved"):sx::i18n::tr("Sports")),r.cx(),r.y+r.h-(i==12?34:27),theme::kLabel,tint,Align::center);
+            text(list,env.fonts.regular,(i==6?sx::i18n::tr("Library"):i==7?sx::i18n::tr("Servers"):i==8?sx::i18n::tr("Streams"):i==12?sx::i18n::tr("for Me"):i==11?sx::i18n::tr("Videos"):sx::i18n::tr("Hub")),r.cx(),r.y+r.h-(i==12?14:7),theme::kLabel,tint,Align::center);
         } else text(list, env.fonts.regular, i18n::tr(kPageNames[i]), r.cx(), r.y + r.h-18.0f, theme::kLabel, tint, Align::center);
         list.pop_opacity();
     }

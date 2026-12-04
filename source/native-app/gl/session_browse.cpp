@@ -504,7 +504,9 @@ void Session::board_square(int row, int col)
 
 void Session::page_opened(Page page)
 {
+    if(page!=Page::pick_for_me)picker_cancel();
     page_ = page;
+    if(page==Page::pick_for_me)picker_enter();
     if(page==Page::downloads&&downloads_visible)downloads_build();
     if(page==Page::sports && sports_visible){if(live_channels_.empty()&&!live_loading_)live_reload();sports_reload();sports_build();}
     if(page==Page::servers && media_visible && media_items_.empty() && !media_loading_)media_reload();

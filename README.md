@@ -4,8 +4,14 @@
 
 <h1 align="center">Nuvio Max'd</h1>
 
-Development build **1.0.1.6** adds a live Game panel to Sports Hub and optional
+Development build **1.0.1.7** adds **Pick for Me**, alongside the live Game panel and optional
 video downloads, while keeping the recent playback and reliability updates.
+
+**Can’t decide what to watch?** Open **Pick for Me**, choose Discover, your movie
+library or an addon list, and press **Pick a movie**. Set a genre, era or maximum
+US age rating if you like. Known watched titles are skipped by default. Choose
+**Pick again** for another suggestion, or **View movie** to use your normal addons.
+
 See [what changed and what is deferred](UPDATES.md).
 
 - **Game panel:** open a supported game's details, or press **R3 / Game** while

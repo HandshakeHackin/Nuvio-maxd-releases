@@ -16,6 +16,7 @@
 #include "player.hpp"
 #include "settings.hpp"
 #include "person.hpp"
+#include "pick_for_me.hpp"
 #include "browse_history.hpp"
 #include "../gl/session.hpp"
 #include "../gl/ui_sound.hpp"
@@ -85,6 +86,7 @@ class Shell
     Addons torrents_page_;
     Addons sports_page_;
     Addons downloads_page_;
+    PickForMe picker_page_;
     Settings settings_;
     Detail detail_;
     PersonPage person_;

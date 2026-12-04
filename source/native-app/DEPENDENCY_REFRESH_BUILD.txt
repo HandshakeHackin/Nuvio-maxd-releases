@@ -1,3 +1,10 @@
+1.0.1.7 Pick for Me candidate
+
+No library dependency versions change. Reuse the verified SDK read-only, copy the
+VLC workspace into a new private root, quarantine copied configured build caches,
+and use fresh app/output directories. Run strict dependency checks before and
+after building. Previous workspaces, downloads, toolchains and assets remain.
+
 1.0.1.6 feature candidate
 
 No dependency versions change in this feature build. Reuse the verified 1.0.1.5

@@ -238,6 +238,7 @@ void Session::shutdown()
     person_leave();*cast_cancel_=true;
     sports_reset();
     downloads_reset();
+    picker_clear();
     profile_pin_cancel();
     if (device_cancel_) *device_cancel_ = true;
     prepared_->shutdown();
@@ -1654,6 +1655,8 @@ void Session::refresh_art(const Cursor &cursor)
     const auto fetch = [&](const std::string &url, ArtKind kind, bool near) {
         return near ? tex_.get(url, kind) : tex_.peek(url, kind);
     };
+
+    if(page_==Page::pick_for_me&&picker_content.has_pick){picker_content.movie.poster=fetch(picker_result_.item.poster,ArtKind::poster,true);}
 
     // Board: cards around the cursor, and the hero's picture for the focused title and its neighbours.
     for (std::size_t r = 0; r < board.rows.size() && r < board_map_.size(); ++r)

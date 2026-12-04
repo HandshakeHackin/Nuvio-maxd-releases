@@ -565,3 +565,19 @@ Live channels, streaming playlists and USB download storage are not included.
 
 Embedded audio/subtitle tracks remain in the saved video. Separate addon subtitle
 files are not downloaded; choose an embedded-subtitle source when needed offline.
+
+
+### Pick for Me
+
+Open **Pick for Me** when you are unsure what to watch. Choose **Discover**, your
+movie library, or one of your configured movie catalogues. Set a genre, era and
+optional maximum US age rating, then choose **Pick a movie**. **Pick again** gives
+you another choice; **View movie** opens the usual title and source menu.
+
+Filters are saved separately for each profile. Watched filtering uses known
+movie history and checks IMDb/TMDB aliases where available. Discovery starts
+with a score of at least 6 and 500 votes, and can widen those two limits when
+needed; genre, era and rating limits stay strict. A rating limit excludes titles
+without a verified US rating. Discovery and list sampling have fixed request,
+time and size limits, so an empty search can be retried. Availability still
+depends on your addons. This tab does not include movie streams.

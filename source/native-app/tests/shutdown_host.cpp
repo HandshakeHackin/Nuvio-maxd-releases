@@ -45,6 +45,7 @@ struct Session {
     void torrent_reset() {}
     void sports_reset() { events.push_back("sports reset"); }
     void downloads_reset() {events.push_back("downloads reset");}
+    void picker_clear(){if(picker_cancel_)*picker_cancel_=true;events.push_back("picker reset");}
     void media_reset(){if(media_cancel_)*media_cancel_=true;if(media_play_cancel_)*media_play_cancel_=true;events.push_back("media reset");}
     bool watching = false;
     Boundary ime_{"IME closed"};
@@ -67,7 +68,7 @@ int main() {
         assert(!session.w_episode_cancel_);
         session.updater_.closing = updating;
         session.shutdown();
-    assert(sx::events.size()>4 && sx::events[0]=="search cancelled" && sx::events[1]=="IME closed" && sx::events[2]=="sports reset" && sx::events[3]=="downloads reset" && sx::events[4]=="pin cleared");
+    assert(sx::events.size()>4 && sx::events[0]=="search cancelled" && sx::events[1]=="IME closed" && sx::events[2]=="sports reset" && sx::events[3]=="downloads reset" && sx::events[4]=="picker reset" && sx::events[5]=="pin cleared");
         assert(*session.suggest_cancel_&&!session.text_done_);
         assert(sx::events.back() == "progress saved");
         assert(!session.updater_.handed_off);
@@ -88,11 +89,12 @@ int main() {
     session.iptv_probe_cancel_ = std::make_shared<std::atomic<bool>>(false);
     session.w_episode_cancel_ = std::make_shared<std::atomic<bool>>(false);
     const auto episode_cancel = session.w_episode_cancel_;
+    session.picker_cancel_=std::make_shared<std::atomic<bool>>(false);
     session.watching = true;
     session.updater_.closing = true;
     session.shutdown();
     assert(*session.live_usb_cancel_ && *session.live_guide_cancel_ && *session.series_updates_cancel_ && *session.iptv_cancel_ && *session.iptv_probe_cancel_ && *session.live_cancel_ && *episode_cancel && *session.device_cancel_ && *session.d_cancel_ && *session.d_stream_cancel_);
-    assert(*session.person_cancel_ && *session.cast_cancel_);
+    assert(*session.person_cancel_ && *session.cast_cancel_ && *session.picker_cancel_);
     assert(!session.watching && *session.media_cancel_ && *session.media_play_cancel_ && !session.media_reporter_);
     session.updater_.finish_exit();
     assert(session.updater_.handed_off);

@@ -60,6 +60,8 @@ struct DiscoverContent
     std::string status; // while there are no items: "Loading...", "Nothing here."
 };
 
+struct PickContent {std::vector<Filter> filters;Title movie;std::string status;bool busy=false,has_pick=false;};
+
 struct LibraryContent
 {
     std::string heading, notice;
@@ -266,6 +268,7 @@ enum class Page
     sports,
     search,
     downloads,
+    pick_for_me,
 };
 
 } // namespace sx

@@ -1,5 +1,5 @@
 {
-  "candidate": "1.0.1.6",
+  "candidate": "1.0.1.7",
   "auditBaseline": "2026-11-30 component review of published 1.0.1.4",
   "scope": [
     "FFmpeg 9.1",
@@ -7,7 +7,8 @@
     "Applicable NuvioTVSmart 1.5.2 reliability behavior",
     "Sports Hub live-game panel",
     "Optional offline video downloads",
-    "Updater/package version consistency"
+    "Updater/package version consistency",
+    "Pick for Me random movie tab with profile-local filters and bounded discovery/list sampling"
   ],
   "upstreamSmart": {
     "version": "1.5.2",
@@ -550,7 +551,7 @@
       "reviewedAgainst": "2026-12-02 feature review"
     }
   ],
-  "acceptance": "Complete host/CI/native build and packaging verification is required. Physical PS5 testing remains outstanding.",
+  "acceptance": "Full host/CI/native build and ZIP/native-image/matching-source verification are required for1.0.1.7. Physical PS5 acceptance remains outstanding.",
   "publication": "Development candidate; the published 1.0.1.4 release and assets remain unchanged.",
   "additionalBuildFixes": [
     {
@@ -632,5 +633,39 @@
   "issues": {
     "25": "Open; subtitle failure reported on Native and EVO; dependency/features batch is not confirmed to fix it",
     "29": "Closed by reporter on 2026-12-01; new upstream provider repository URL resolved the report"
+  },
+  "moviePicker": {
+    "date": "2026-12-04",
+    "status": "Implemented; verification pending",
+    "name": "Pick for Me",
+    "sources": [
+      "TMDB discovery using existing provider registration",
+      "Profile movie library",
+      "Configured movie addon catalogues"
+    ],
+    "filters": [
+      "genre",
+      "era",
+      "maximum US MPAA rating",
+      "skip known watched movies"
+    ],
+    "limits": {
+      "requests": 12,
+      "deadlineSeconds": 25,
+      "responseBytes": 1048576,
+      "candidatePool": 200,
+      "metadataCandidates": 6,
+      "libraryEntriesInspected": 10000
+    },
+    "guarantees": [
+      "Profile/page/request cancellation guards",
+      "Recheck current watched history on completion and before opening a title",
+      "Known IMDb/TMDB aliases and recent picks excluded",
+      "Strict genre/era/US rating limits; unknown US rating excluded when limited",
+      "Normal title/source flow; no auto playback or bundled movie streams",
+      "Seeded sampling across up to10000 loaded library entries, rather than always using the first200 movies"
+    ],
+    "tests": "26 core cases and19 productionSession flows added; final verification pending",
+    "source": "Original native implementation using the existing app services; user screenshot informed the flow. No screenshot/logo assets copied."
   }
 }

@@ -19,6 +19,7 @@
 #include "sports_hub.hpp"
 #include "sports_game.hpp"
 #include "video_downloads.hpp"
+#include "movie_picker.hpp"
 #include "connected_services.h"
 #include "connected_preparer.h"
 #include "overlays.hpp"
@@ -97,7 +98,7 @@ class Session
         kIptvNew = 8192,
         kMedia = 16384, kMediaNew = 32768, kTorrentPage = 65536, kSports = 131072,
         kDetail = 32,
-        kPerson=262144,kDownloads=524288,
+        kPerson=262144,kDownloads=524288,kPicker=1048576,
         kDiscoverNew = 64,
         kLibraryNew = 128,
         kSearch = 256,
@@ -174,6 +175,12 @@ class Session
     void sports_game_open(const sports::Event&);
     void sports_game_input(const hui::InputFrame&);
     void sports_game_reset();
+    PickContent picker_content;
+    void picker_enter();
+    void picker_activate(int);
+    void picker_clear();
+    void picker_cancel();
+    bool picker_prepare();
     AddonsContent downloads_content;
     bool downloads_visible=false;
     void downloads_toggle();
@@ -416,6 +423,17 @@ class Session
     bool saved_stream(const std::string &item_id, const std::string &video_id, ::Stream *out) const;
     std::string next_episode_id() const;
     bool boot_check(double seconds) const;
+    struct PickerSource {std::string label;std::vector<std::string> urls;bool discover=false,library=false;};
+    movie_picker::Filters picker_filters_;
+    movie_picker::Result picker_result_;
+    std::vector<PickerSource> picker_sources_;
+    std::set<std::string> picker_recent_;
+    int picker_source_=0;unsigned picker_generation_=0;
+    std::shared_ptr<std::atomic<bool>> picker_cancel_;
+    void picker_build();
+    void picker_pick();
+    bool picker_save_filter(const movie_picker::Filters&);
+
     // discover
     void enter_discover();
     void discover_build_chips();

@@ -33,6 +33,7 @@ void Session::load_profile_settings() {
     prefs_.source_preferences=source_policy::load(j);
     sports_load(j);
     downloads_load(j);
+    picker_filters_=movie_picker::load(jobj(j,"movie_picker"));
     prefs_.subtitle_langs = jstr(j, "subtitle_languages", "eng");
     prefs_.audio_langs = jstr(j, "audio_languages"); prefs_.auto_subtitles = jbool(j, "auto_subtitles", true);
     if (inherit_plugins_) {
@@ -55,6 +56,7 @@ void Session::save_profile_settings() {
     j["search_keyboard_language"]=search_keyboard_language_;
     source_policy::save(j,prefs_.source_preferences);
     sports::save(j,sports_prefs_);
+    j["movie_picker"]=movie_picker::save(picker_filters_);
     j["video_downloads"]={{"enabled",downloads_visible},{"quota_gb",download_quota_/downloads::gib}};
     j["extra_addons"] = prefs_.extra_addons;
     if (!inherit_plugins_) {j["provider_enabled"] = prefs_.provider_enabled;j["provider_settings"]=prefs_.provider_settings;}
@@ -69,6 +71,7 @@ void Session::clear_profile_views() {
     person_leave();*cast_cancel_=true;++cast_generation_;detail_seed_.reset();
     sports_reset();
     downloads_reset();
+    picker_clear();
     media_reset();
     torrent_reset();
     reset_library_search();

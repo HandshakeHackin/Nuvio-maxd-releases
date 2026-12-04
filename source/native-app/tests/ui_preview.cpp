@@ -6,6 +6,7 @@
 #include "detail.hpp"
 #include "player.hpp"
 #include "game_panel.hpp"
+#include "pick_for_me.hpp"
 #include "settings.hpp"
 #include "person.hpp"
 #include "i18n.hpp"
@@ -85,7 +86,16 @@ int main(int argc, char** argv) {
     };
     const auto backdrop_texture=artwork(1920,1080,0);
     const auto poster_texture=artwork(480,720,3);
-    if(mode=="game-panel"||mode=="game-panel-stats"||mode=="game-panel-hidden"){
+    if(mode.starts_with("pick-for-me")){
+        bool visible=true;if(mode=="pick-for-me-sports")env.sports_visible=&visible;if(mode=="pick-for-me-all-nav")env.downloads_visible=env.sports_visible=env.torrents_visible=env.iptv_visible=env.media_servers_visible=&visible;
+        sx::PickContent content;content.filters={{sx::i18n::tr("Movie source"),sx::i18n::tr("Discover")},{sx::i18n::tr("Genre"),sx::i18n::tr("Any genre")},{sx::i18n::tr("Era"),sx::i18n::tr("All time")},{sx::i18n::tr("Maximum age rating (US)"),"PG-13"},{sx::i18n::tr("Skip known watched movies"),sx::i18n::tr("On")}};
+        content.status=sx::i18n::tr("Choose a source and filters, then pick a movie. Watched filtering uses this profile's known history.");
+        content.busy=mode=="pick-for-me-busy";content.has_pick=mode=="pick-for-me-result";
+        if(mode=="pick-for-me-empty")content.status=sx::i18n::tr("No matching movie found in this search. Try again, reset filters or choose another list.");
+        if(content.has_pick){content.movie.id="tt-fixture";content.movie.name="The Long Way Home";content.movie.type="movie";content.movie.year="2024";content.movie.certification="US PG-13";content.movie.synopsis=sx::i18n::tr("A chance encounter turns a quiet journey into an unexpected adventure.");content.movie.poster=poster_texture;content.status=sx::i18n::tr("View the movie to choose a source, or pick again. Availability depends on your addons.");}
+        sx::PickForMe page(env);page.set_content(&content);page.enter();hui::InputFrame idle;for(int n=0;n<90;++n)page.update(idle,1.0f/60);hui::gfx::BackdropSpec backdrop;page.draw(list,backdrop);
+        env.downloads_visible=env.sports_visible=env.torrents_visible=env.iptv_visible=env.media_servers_visible=nullptr;
+    }else if(mode=="game-panel"||mode=="game-panel-stats"||mode=="game-panel-hidden"){
         list.image(backdrop_texture,{0,0,1920,1080},hui::gfx::kFullUv,hui::gfx::Color::rgb(0xffffff));
         sx::PlayerUi player(env);player.state.title="Toronto Raptors vs Los Angeles Lakers";player.state.game_available=true;player.snap();player.draw(list);
         sx::sports::GamePanel panel;panel.open=true;panel.title=player.state.title;panel.game.score="Raptors 75 · Lakers 72";panel.game.status="3rd quarter · 4:20";panel.hide_scores=mode=="game-panel-hidden";panel.tab=mode=="game-panel-stats"?1:0;
