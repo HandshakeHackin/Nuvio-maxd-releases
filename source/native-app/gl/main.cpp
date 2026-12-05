@@ -216,6 +216,7 @@ int main()
     env.sports_visible=&session.sports_visible;
     env.top_navigation=&session.top_navigation;
     env.downloads_visible=&session.downloads_visible;
+    env.control_hints=&session.controller_hints();
     static sx::Shell shell(env, session);
     shell.start_sound(root + "/sounds"); // the interface's sounds
     shell.start_boot_at(boot_seconds()); // the animation goes on from where the frames above left it
@@ -252,6 +253,7 @@ int main()
 
         const std::size_t count = pad.read(samples);
         InputFrame input = tracker.update(std::span<const PadSample>(samples, count), static_cast<std::uint64_t>(now));
+        input = session.controller_input(input); // Only controller input; remote mappings stay independent.
         media_remote.configure(session.remote_bindings());
         const auto remote = media_remote.poll(static_cast<std::uint64_t>(now),session.remote_learning());
         session.remote_receive(remote.observed);

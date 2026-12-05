@@ -17,7 +17,7 @@ ${HOST_CXX:-g++} "${flags[@]}" "$R/tests/search_session_host.cpp" "$B/session.cp
 python3 - "$R" "$B" <<'PYCODE'
 from pathlib import Path
 import sys
-r,b=map(Path,sys.argv[1:]);s=(r/'ui/shell.cpp').read_text();start=s.index('bool Shell::route_top_navigation(');end=s.index('\nunsigned Shell::',start)
+r,b=map(Path,sys.argv[1:]);s=(r/'ui/shell.cpp').read_text();start=s.index('bool Shell::search_edge(');end=s.index('\nunsigned Shell::',start)
 (b/'navigation.cpp').write_text('#include "audio/cues.hpp"\n#include "navigation_shell_boundary.hpp"\nnamespace sx {using hui::Action;using hui::Direction;\n'+s[start:end]+s[s.index('void Shell::route_search('):s.index('void Shell::route_page(')]+'}\n')
 PYCODE
 ${HOST_CXX:-g++} "${flags[@]}" "$R/tests/navigation_shell_host.cpp" "$B/navigation.cpp" -Wl,--gc-sections -o "$B/navigation"

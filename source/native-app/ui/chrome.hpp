@@ -11,6 +11,7 @@
 #include "ui/motion.hpp"
 
 #include <cstdint>
+#include <array>
 #include <string>
 
 namespace sx
@@ -27,6 +28,10 @@ struct Icons
 };
 
 // What every screen needs to draw.
+struct ControlHints {
+    std::array<hui::ui::Button,14> buttons{};
+    bool active=false;
+};
 struct Env
 {
     const hui::ui::Fonts &fonts;
@@ -38,7 +43,10 @@ struct Env
     const bool* sports_visible = nullptr;
     const bool* top_navigation = nullptr;
     const bool* downloads_visible = nullptr;
+    const ControlHints* control_hints = nullptr;
 };
+hui::ui::Button control_button(const Env&,hui::ui::Button);
+float draw_control_hints(hui::gfx::DrawList&,const Env&,const hui::ui::Hint*,int,float,bool,const hui::ui::HintLayout& = {});
 
 // The left navigation: five pages. When it holds the focus a
 // violet pill glides to the item under the cursor, as Nuvio's menu does.

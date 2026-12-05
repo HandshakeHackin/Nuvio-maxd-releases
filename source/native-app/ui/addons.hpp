@@ -23,6 +23,9 @@ class Addons : public PageBase
     {
         return index_;
     }
+    bool search_edge() const {
+        return rail_.focused() ? rail_.cursor()==0 : index_<(content_&&content_->guide_grid?1:3);
+    }
     void update(const hui::InputFrame &input, float dt);
     void draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) const;
 

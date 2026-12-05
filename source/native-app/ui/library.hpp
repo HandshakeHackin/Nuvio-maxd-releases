@@ -25,6 +25,10 @@ class Library : public PageBase
     {
         return grid_.index();
     }
+    bool search_edge() const {
+        return rail_.focused() ? rail_.cursor()==0 : in_filters_ || !content_ ||
+            content_->items.empty() || (content_->filters.empty() && grid_.index()<6);
+    }
     int filter_cursor() const
     {
         return in_filters_ && !rail_.focused() ? filter_ : -1;

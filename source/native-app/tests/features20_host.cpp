@@ -38,6 +38,7 @@ int main(int argc, char **argv) {
                   {"age_rating_country", "ES"},
                   {"start_page", "livetv"},
                   {"top_navigation", true},
+                  {"controller_button_mappings",J::array({{{"button","square"},{"action","north"}}})},
                   {"search_keyboard_language", "he"},
                   {"search_query", "never-back-up-query"},
                   {"account_session", "never-back-up"}}
@@ -84,6 +85,7 @@ int main(int argc, char **argv) {
                 J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["age_rating_country"]=="ES" &&
                 J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["start_page"]=="livetv" &&
                 J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["top_navigation"]==true &&
+                J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["controller_button_mappings"][0]["action"]=="north" &&
                 J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["search_keyboard_language"]=="he" &&
                 J::parse(decrypted.snapshot["files"]["live-tv.json"].get<std::string>())["channel_edits"]["123"]["12345"]["name"]=="My news" &&
                 J::parse(decrypted.snapshot["files"]["live-tv.json"].get<std::string>())["last_groups"]["123"]=="News",

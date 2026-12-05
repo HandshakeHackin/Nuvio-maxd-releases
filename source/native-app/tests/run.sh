@@ -7,6 +7,7 @@ python3 "$ROOT/tests/build_version.py"
 bash "$ROOT/tests/build_integrity.sh"
 bash "$ROOT/tests/launcher_features.sh"
 bash "$ROOT/tests/search_navigation.sh"
+bash "$ROOT/tests/controller_bindings.sh"
 # Exercise age-rating metadata, standalone UI and refresh integration first.
 bash "$ROOT/tests/people.sh"
 bash "$ROOT/tests/settings_categories.sh"

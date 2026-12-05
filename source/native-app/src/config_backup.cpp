@@ -65,7 +65,7 @@ Json project(const Json &j, const char *file) {
     for (const auto *k :
          {"extra_addons", "provider_enabled", "provider_settings",
           "subtitle_languages", "audio_languages", "auto_subtitles",
-          "source_preferences", "sports_hub", "age_rating_country", "start_page", "top_navigation", "search_keyboard_language"})
+          "source_preferences", "sports_hub", "age_rating_country", "start_page", "top_navigation", "search_keyboard_language", "controller_button_mappings"})
       if (j.contains(k))
         out[k] = j[k];
   } else if (std::string(file) == "live-tv.json") {
@@ -104,6 +104,18 @@ bool valid_file(const std::string &name, const std::string &bytes,
     return false;
   }
   if (name == "profile-settings.json") {
+    if(j.contains("controller_button_mappings")) {
+      const auto& mappings=j["controller_button_mappings"];
+      if(!mappings.is_array()||mappings.size()>10){error="Invalid controller mappings.";return false;}
+      for(const auto& mapping:mappings) {
+        if(!mapping.is_object()||mapping.size()!=2||!mapping.contains("button")||!mapping.contains("action")||
+           !mapping["button"].is_string()||!mapping["action"].is_string()||
+           mapping["button"].get_ref<const std::string&>().empty()||mapping["button"].get_ref<const std::string&>().size()>16||
+           mapping["action"].get_ref<const std::string&>().empty()||mapping["action"].get_ref<const std::string&>().size()>16) {
+          error="Invalid controller mappings.";return false;
+        }
+      }
+    }
     if(j.contains("top_navigation")&&!j["top_navigation"].is_boolean()){error="Invalid navigation preference.";return false;}
     if(j.contains("search_keyboard_language")&&(!j["search_keyboard_language"].is_string()||!sx::search_keyboard::valid_language(j["search_keyboard_language"].get_ref<const std::string&>()))){error="Invalid keyboard language.";return false;}
     if(j.contains("start_page")&&(!j["start_page"].is_string()||!sx::start_page::valid(j["start_page"].get_ref<const std::string&>()))) {error="Invalid start page.";return false;}

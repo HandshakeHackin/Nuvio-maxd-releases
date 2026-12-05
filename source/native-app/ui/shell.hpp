@@ -62,6 +62,9 @@ class Shell
     void route_page(const hui::InputFrame &input, float dt);
     void route_search(const hui::InputFrame &input, float dt);
     bool route_top_navigation(const hui::InputFrame&);
+    bool route_search_focus(const hui::InputFrame&);
+    bool search_edge() const;
+    bool search_focused_=false,search_from_top_=false;
     bool top_focused_=false;
     int top_page_=0;
     void route_detail(const hui::InputFrame &input, float dt);

@@ -1,3 +1,11 @@
+# Update status — 1.0.1.8
+
+- **Remote-friendly Search:** press Up at the top of a page, then OK on Search. Down or Back returns to the same place. Works with the side menu and top tabs.
+- **Controller button mapping:** Settings > Controls lets each profile change ten shortcuts and reset them. Button hints follow the assignments. Navigation, Select, Back, dialogs and keyboards keep working normally.
+- **Retained features:** Pick for Me, Sports Game details, optional video downloads, live TV and the previous playback/dependency updates.
+
+No dependency versions change. Build/package/CI verification is pending. Physical PS5 testing remains outstanding.
+
 # Update status — 1.0.1.7
 
 **Pick for Me** helps choose a movie when you do not know what to watch.

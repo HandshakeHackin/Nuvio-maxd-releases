@@ -4,8 +4,17 @@
 
 <h1 align="center">Nuvio Max'd</h1>
 
-Development build **1.0.1.7** adds **Pick for Me**, alongside the live Game panel and optional
-video downloads, while keeping the recent playback and reliability updates.
+Development build **1.0.1.8** adds easier remote navigation and controller button mapping,
+alongside **Pick for Me**, the live Game panel and optional video downloads.
+
+**Using a Media Remote?** Press **Up** from the top of a page to highlight Search,
+then press **OK**. Press **Down** or **Back** to return. With top navigation, press
+Up from the tabs.
+
+**Want different controller shortcuts?** Open **Settings → Controls → Controller
+button mapping**. Choose a button and its action. Each profile saves its own
+choices, and **Reset controller mappings** restores the defaults. Select, Back,
+navigation, dialogs and keyboards keep their normal controls.
 
 **Can’t decide what to watch?** Open **Pick for Me**, choose Discover, your movie
 library or an addon list, and press **Pick a movie**. Set a genre, era or maximum

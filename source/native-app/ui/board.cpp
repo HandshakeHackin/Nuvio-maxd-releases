@@ -313,7 +313,7 @@ void Board::draw_row(hui::gfx::DrawList &list, int row, float top) const
         text(list, env_.fonts.regular, sx::i18n::tr("See all"), theme::kRight - 6.0f, top + 34.0f, theme::kLabel + 2.0f,
              current ? theme::ink_2 : theme::ink_3, Align::right);
         if (current)
-            hui::ui::draw_button(list, env_.fonts, hui::ui::GlyphStyle::dark(), hui::ui::Button::square,
+            hui::ui::draw_button(list, env_.fonts, hui::ui::GlyphStyle::dark(), control_button(env_,hui::ui::Button::square),
                                  theme::kRight - 6.0f - see_w - 44.0f, top + 26.0f, 32.0f);
     }
     // On Continue Watching, Options takes the card off the row.
@@ -322,7 +322,7 @@ void Board::draw_row(hui::gfx::DrawList &list, int row, float top) const
         const float lw = env_.fonts.regular.measure(sx::i18n::tr("Options"), theme::kLabel + 2.0f);
         const float right = theme::kRight - 6.0f;
         text(list, env_.fonts.regular, sx::i18n::tr("Options"), right, top + 34.0f, theme::kLabel + 2.0f, theme::ink_2, Align::right);
-        hui::ui::draw_button(list, env_.fonts, hui::ui::GlyphStyle::dark(), hui::ui::Button::options,
+        hui::ui::draw_button(list, env_.fonts, hui::ui::GlyphStyle::dark(), control_button(env_,hui::ui::Button::options),
                              right - lw - 52.0f, top + 26.0f, 32.0f);
     }
     list.pop_opacity();

@@ -185,7 +185,7 @@ void PlayerUi::draw_controls(hui::gfx::DrawList &list, float amount) const
                                    {hui::ui::Button::dpad, "10 s"},
                                    {hui::ui::Button::l1, "1 min", hui::ui::Button::r1},
                                    {hui::ui::Button::circle, sx::i18n::tr("Stop")}};
-    hui::ui::draw_hints(list, env_.fonts, hui::ui::GlyphStyle::dark(), hints, 4, x + w, true, layout);
+    draw_control_hints(list, env_, hints, 4, x + w, true, layout);
     list.pop_transform();
     list.pop_opacity();
 }
@@ -326,7 +326,7 @@ void PlayerUi::draw(hui::gfx::DrawList &list) const
                 const hui::ui::Hint actions[] = {
                     {hui::ui::Button::cross, action == 0 ? sx::i18n::tr("Skip") : sx::i18n::tr("Play")},
                     {hui::ui::Button::circle, state.next_label.empty() ? sx::i18n::tr("Back") : sx::i18n::tr("Cancel next")}};
-                hui::ui::draw_hints(list, env_.fonts, hui::ui::GlyphStyle::dark(), actions, 2,
+                draw_control_hints(list, env_, actions, 2,
                                     x + 25, false, hints);
             }
             else

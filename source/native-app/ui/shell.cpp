@@ -63,6 +63,7 @@ Session::Cursor Shell::cursor() const
 
 void Shell::go_page(int page)
 {
+    search_focused_=false;
     history_.clear();s_.person_leave();
     page_ = std::clamp(page, 0, kPageCount - 1);
     if(page_==6 && !s_.iptv_visible)page_=0;
@@ -144,7 +145,7 @@ void Shell::leave_title()
 // What the session changed since the last frame, passed on to the screens that show it.
 void Shell::apply_changes()
 {
-    if(nav_epoch_!=s_.profile_epoch()) {nav_epoch_=s_.profile_epoch();history_.scope(nav_epoch_);if(screen_==Screen::person||screen_==Screen::detail)go_page(page_);}
+    if(nav_epoch_!=s_.profile_epoch()) {search_focused_=false;nav_epoch_=s_.profile_epoch();history_.scope(nav_epoch_);if(screen_==Screen::person||screen_==Screen::detail)go_page(page_);}
     const unsigned c = s_.take_changed();
     if (c & Session::kBoard)
         board_.refresh();
@@ -471,6 +472,45 @@ void Shell::route_page(const hui::InputFrame &input, float dt)
     }
 }
 
+bool Shell::search_edge() const {
+    if(screen_==Screen::search)return search_board_.search_edge();
+    switch(page_){
+    case 0:return board_.search_edge();
+    case 1:return discover_.search_edge();
+    case 2:return library_.search_edge();
+    case 3:return addons_.search_edge();
+    case 5:return live_tv_.search_edge();
+    case 6:return iptv_library_.search_edge();
+    case 7:return media_library_.search_edge();
+    case 8:return torrents_page_.search_edge();
+    case 9:return sports_page_.search_edge();
+    case 11:return downloads_page_.search_edge();
+    case 12:return picker_page_.search_edge();
+    default:return settings_.search_edge();
+    }
+}
+
+bool Shell::route_search_focus(const hui::InputFrame& input) {
+    if(s_.watching || (screen_!=Screen::page && screen_!=Screen::search)){
+        search_focused_=false;return false;
+    }
+    if(search_focused_){
+        if(input.is_pressed(Action::confirm)){
+            search_focused_=false;s_.begin_search();
+        }else if(input.nav==Direction::down || input.is_pressed(Action::back)){
+            search_focused_=false;top_focused_=search_from_top_ && s_.top_navigation;
+        }
+        return true;
+    }
+    // A fresh Up press reaches the field. Holding Up through a list must not
+    // accidentally leave it when the repeat arrives at its first row.
+    if(input.nav==Direction::up && !input.nav_repeat &&
+       (top_focused_ || (!s_.top_navigation && search_edge()))){
+        search_from_top_=top_focused_;top_focused_=false;search_focused_=true;return true;
+    }
+    return false;
+}
+
 bool Shell::route_top_navigation(const hui::InputFrame& input) {
     if(!s_.top_navigation){top_focused_=false;return false;}
     if(screen_!=Screen::page&&screen_!=Screen::search)return false;
@@ -519,6 +559,7 @@ unsigned Shell::focus_signature()
     mix(c.search_row);
     mix(c.search_col);
     mix(board_.rail_focused());
+    mix(search_focused_);
     mix(board_.rail_cursor());
     mix(discover_.rail_focused());
     mix(discover_.rail_cursor());
@@ -634,6 +675,7 @@ void Shell::update(const hui::InputFrame &input, float dt)
 
     if (s_.watching)
     {
+        search_focused_=false;
         if (!was_watching_)
             watch_t_ = 0.0f;
         watch_t_ += dt;
@@ -641,6 +683,7 @@ void Shell::update(const hui::InputFrame &input, float dt)
         player_ui_.state = s_.playing;
         player_ui_.update(dt);
     }
+    else if(!held&&route_search_focus(in)) {}
     else if(!held&&route_top_navigation(in)) {}
     else if (screen_ == Screen::detail)
     {
@@ -772,12 +815,17 @@ void Shell::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) con
             break;
         }
     }
-    if(s_.top_navigation&&!s_.watching&&(screen_==Screen::page||screen_==Screen::search)){
+    if(s_.top_navigation&&!search_focused_&&!s_.watching&&(screen_==Screen::page||screen_==Screen::search)){
         const auto tabs=top_navigation::tabs(s_.iptv_visible,s_.media_visible,s_.torrents_visible,s_.sports_visible,s_.downloads_visible);
         const auto active=screen_==Screen::search?Page::search:static_cast<Page>(page_);
         draw_top_navigation(list,env_,active,top_navigation::index(tabs,top_focused_?static_cast<Page>(top_page_):active),top_focused_);
         if(screen_==Screen::search&&!s_.search_query.empty())
             text(list,env_.fonts.semibold,env_.fonts.semibold.font->fit(i18n::tr("Search: ")+s_.search_query,26,1550),theme::kLeft,156,26,theme::ink_2);
+    }
+    if(search_focused_&&!s_.watching&&(screen_==Screen::page||screen_==Screen::search)) {
+        list.rounded_rect({0,112,1920,968},0,hui::gfx::Color::rgb(0x000000,0.35f));
+        list.rounded_rect({0,0,1920,112},0,theme::ground);
+        draw_topbar(list,env_,true,1.0f,screen_==Screen::search?&s_.search_query:nullptr,clock_,i18n::tr("Search · press OK"));
     }
     draw_game_panel(list,env_,s_.game_panel);
     if(s_.search_keyboard_open)draw_search_keyboard(list,env_,s_.search_entry);

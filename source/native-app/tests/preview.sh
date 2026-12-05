@@ -6,6 +6,7 @@ B="$ROOT/test-output"
 read -r -a bidi_cflags <<< "$(pkg-config --cflags fribidi)"
 read -r -a bidi_libs <<< "$(pkg-config --libs fribidi)"
 mkdir -p "$B"
+if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *controller-* ]]; then bash "$ROOT/tests/controller_bindings.sh"; fi
 if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *cloudstream-* ]]; then bash "$ROOT/tests/addon_sources.sh"; fi
 if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" =~ title-actions|watched-confirm ]]; then bash "$ROOT/tests/title_actions.sh"; fi
 if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *remote-* ]]; then bash "$ROOT/tests/remote_session.sh"; fi
@@ -39,6 +40,8 @@ if [ -z "${PREVIEW_MODES:-}" ]; then
         done
     done
     modes+=(watched-movie watched-movie-unmarked watched-home watched-person)
+    modes+=(search-field-focus controller-mapping controller-actions controller-mapped-hints)
+    for language in de es fr ar zh-Hans ja ko;do modes+=("$language-search-field-focus" "$language-controller-mapping" "$language-controller-actions");done
     modes+=(game-panel game-panel-stats game-panel-hidden downloads download-confirm pick-for-me pick-for-me-result pick-for-me-busy pick-for-me-empty pick-for-me-all-nav pick-for-me-sports ar-pick-for-me-all-nav ja-pick-for-me-all-nav ko-pick-for-me-all-nav)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-pick-for-me" "$language-pick-for-me-result");done
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-game-panel" "$language-downloads" "$language-download-confirm");done

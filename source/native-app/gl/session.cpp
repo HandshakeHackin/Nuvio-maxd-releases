@@ -95,6 +95,7 @@ enum SettingIndex
     kTopNavigation,
     kLiveRefresh,
     kDownloadsEnable,kDownloadsOpen,kDownloadsLimit,
+    kControllerButtons,
     kSettingCount
 };
 
@@ -927,7 +928,8 @@ void Session::refresh_settings()
     set(kDownloadsLimit,Kind::action,i18n::tr("Download storage limit"),downloads::size_label(download_quota_),i18n::tr("Limits this profile's saved videos. Existing downloads are never removed automatically."));
     group("Downloads",{kDownloadsEnable,kDownloadsOpen,kDownloadsLimit});
     group("Torrents",{kTorrents,kTorrentOptions});
-    group("Controls",{kRemoteButtons});
+    set(kControllerButtons,Kind::action,i18n::tr("Controller button mapping"),std::to_string(controller::count(controller_bindings_))+i18n::tr(" changed"),i18n::tr("Change controller shortcuts for this profile. Select, Back and navigation stay available. Dialogs and keyboards use standard controls. You can reset the mappings at any time."));
+    group("Controls",{kControllerButtons,kRemoteButtons});
     set(kTvdb,Kind::action,i18n::tr("TheTVDB episode ordering"),"",i18n::tr("Use your TVDB API key, then choose an episode order from a series title menu."));
     set(kConfigBackup,Kind::action,i18n::tr("Configuration backup and sync"),"",i18n::tr("Encrypted profile configuration backups. Account sessions and playback history are excluded."));
     group("App & Updates", {kStartPage,kTopNavigation,kTvdb,kConfigBackup,kUiLanguage,kBuildIntegrity,kReleaseNotes,kDiagnostics,kMetadataCredits,kDonation,kInstallSource,kUpdates,kExit});
@@ -1025,6 +1027,7 @@ void Session::settings_activate(int row)
         }
         break;
     case kRemoteButtons:remote_menu();break;
+    case kControllerButtons:controller_menu();break;
     case kSourceOptions: source_options();break;
     case kTorrentOptions: torrent_menu(true);break;
     case kTorrents:

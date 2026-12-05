@@ -1,5 +1,5 @@
 {
-  "candidate": "1.0.1.7",
+  "candidate": "1.0.1.8",
   "auditBaseline": "2026-11-30 component review of published 1.0.1.4",
   "scope": [
     "FFmpeg 9.1",
@@ -551,7 +551,7 @@
       "reviewedAgainst": "2026-12-02 feature review"
     }
   ],
-  "acceptance": "Full host/CI/native build and ZIP/native-image/matching-source verification are required for1.0.1.7. Physical PS5 acceptance remains outstanding.",
+  "acceptance": "Full host/CI/native build and ZIP/native-image/matching-source verification are required for1.0.1.8. Physical PS5 acceptance remains outstanding.",
   "publication": "Development candidate; the published 1.0.1.4 release and assets remain unchanged.",
   "additionalBuildFixes": [
     {
@@ -667,5 +667,25 @@
     ],
     "tests": "26 core cases and19 productionSession flows added; final verification pending",
     "source": "Original native implementation using the existing app services; user screenshot informed the flow. No screenshot/logo assets copied."
+  },
+  "controllerMapping": {
+    "issue": 30,
+    "status": "Implemented; verification pending",
+    "profileLocal": true,
+    "buttons": 10,
+    "protectedSelectBackAndNavigation": true,
+    "standardDialogsAndKeyboards": true,
+    "independentRemoteMappings": true,
+    "mappedGlyphs": true,
+    "resetAndPersistenceRollback": true
+  },
+  "dpadSearch": {
+    "issue": 30,
+    "status": "Implemented; verification pending",
+    "upToFocus": true,
+    "okToSearch": true,
+    "downBackRestoresFocus": true,
+    "sidebarAndTopNavigation": true,
+    "heldUpDoesNotLeaveList": true
   }
 }

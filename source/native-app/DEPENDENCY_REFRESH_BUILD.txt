@@ -1,3 +1,9 @@
+1.0.1.8 controller/Search candidate
+
+No dependency versions change. Verify the pinned SDK and sources before building.
+Keep the SDK read-only and use a new private VLC copy, quarantined copied build
+caches, and fresh app/output directories. Preserve previous builds and assets.
+
 1.0.1.7 Pick for Me candidate
 
 No library dependency versions change. Reuse the verified SDK read-only, copy the

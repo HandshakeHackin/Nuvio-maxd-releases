@@ -7,6 +7,7 @@ public:
   explicit PickForMe(const Env &e) : PageBase(e, Page::pick_for_me) {}
   void set_content(const PickContent *c) { content_ = c; }
   int cursor_index() const { return cursor_; }
+  bool search_edge() const { return rail_.focused() ? rail_.cursor()==0 : cursor_==0; }
   const Title *focused_title() const {
     return content_ && content_->has_pick && !content_->busy &&
                    !rail_focused() && cursor_ == 6

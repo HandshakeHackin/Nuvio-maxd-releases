@@ -20,6 +20,7 @@
 #include "sports_game.hpp"
 #include "video_downloads.hpp"
 #include "movie_picker.hpp"
+#include "controller_bindings.hpp"
 #include "connected_services.h"
 #include "connected_preparer.h"
 #include "overlays.hpp"
@@ -372,6 +373,8 @@ class Session
     const std::vector<RemoteBinding>& remote_bindings()const{return prefs_.remote_bindings;}
     bool remote_learning()const{return remote_capture_until_>now_seconds()&&dropdown_open&&remote_capture_generation_==profile_generation_;}
     void remote_receive(const RemoteButton& button);
+    hui::InputFrame controller_input(const hui::InputFrame&);
+    const ControlHints& controller_hints() const { return controller_hints_; }
     // Asks for a search with the console's keyboard.
     void begin_search();
     void start_search(const std::string &query); // searches for a text already typed
@@ -391,6 +394,11 @@ class Session
     void save_profile_settings();
     void sync_source(const std::string& url, bool plugin, bool remove, bool automatic = false);
     void remote_menu();
+    void controller_menu();
+    bool controller_save(const controller::Bindings& before);
+    controller::Bindings controller_bindings_=controller::defaults();
+    controller::Mapper controller_mapper_;
+    ControlHints controller_hints_;
     void remote_learn(int action);
     void remote_capture_tick();
     double remote_capture_until_=0;

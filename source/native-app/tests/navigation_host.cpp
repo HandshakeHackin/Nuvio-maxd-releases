@@ -4,6 +4,7 @@
 #include "addons.hpp"
 #include "pick_for_me.hpp"
 #include "library.hpp"
+#include "discover.hpp"
 #include <cstdio>
 #include <stdexcept>
 
@@ -188,9 +189,23 @@ void sports_navigation_combinations() {
     content.items.insert(content.items.begin(),a);page.refresh();expect(page.cursor_index()==2,"schedule refresh changed focused event");
 }
 
+void search_field_boundaries() {
+    Fixture f;sx::Board board(f.env);sx::BoardContent home;sx::Row row;row.items.resize(1);home.rows={row,row};board.set_content(&home);board.enter();
+    expect(board.search_edge(),"Home top row cannot reach Search");move(board,hui::Direction::down);expect(!board.search_edge(),"Home lower row exits to Search");move(board,hui::Direction::up);expect(board.search_edge(),"Home first row not restored");
+    move(board,hui::Direction::left);expect(board.search_edge(),"Home rail top cannot reach Search");move(board,hui::Direction::down);expect(!board.search_edge(),"rail lower row exits to Search");
+    sx::Library library(f.env);sx::LibraryContent lib;lib.items.resize(13);lib.filters={{"Type","Movies"}};library.set_content(&lib);library.enter();
+    expect(!library.search_edge(),"Library bypasses its filters");move(library,hui::Direction::up);expect(library.search_edge(),"Library filters cannot reach Search");move(library,hui::Direction::down);expect(!library.search_edge(),"Library filters retain Search edge");
+    lib.filters.clear();library.set_content(&lib);expect(library.search_edge(),"unfiltered Library top row cannot reach Search");move(library,hui::Direction::down);expect(!library.search_edge(),"Library second row exits to Search");
+    sx::Discover discover(f.env);sx::DiscoverContent disc;disc.items.resize(8);disc.filters={{"Type","Movies"}};discover.set_content(&disc);discover.enter();move(discover,hui::Direction::up);expect(discover.search_edge(),"Discover filters cannot reach Search");move(discover,hui::Direction::down);expect(!discover.search_edge(),"Discover cards bypass filters");
+    disc.items.clear();discover.set_content(&disc);expect(discover.search_edge(),"empty Discover traps Search");
+    sx::Addons addons(f.env);sx::AddonsContent list;list.items.resize(7);addons.set_content(&list);addons.enter();expect(addons.search_edge(),"Addons first row cannot reach Search");move(addons,hui::Direction::down);expect(!addons.search_edge(),"Addons second row exits to Search");
+    list.guide_grid=true;addons.set_content(&list);expect(addons.search_edge(),"Guide first row cannot reach Search");move(addons,hui::Direction::down);expect(!addons.search_edge(),"Guide second channel exits to Search");
+    sx::PickForMe picker(f.env);sx::PickContent pick;picker.set_content(&pick);picker.enter();expect(!picker.search_edge(),"picker action exits to Search");for(int i=0;i<5;++i)move(picker,hui::Direction::up);expect(picker.search_edge(),"picker top filter cannot reach Search");
+}
 }
 int main() {
     const struct { const char* name; void (*run)(); } tests[] = {
+        {"search_field_boundaries",search_field_boundaries},
         {"sports_navigation_combinations",sports_navigation_combinations},
         {"picker_controls",picker_controls},
         {"library_search_controls",library_search_controls},

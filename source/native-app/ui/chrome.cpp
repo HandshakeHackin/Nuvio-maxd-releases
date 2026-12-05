@@ -194,6 +194,16 @@ void draw_logo(hui::gfx::DrawList &list, const Env &env)
                    Color::rgb(0xffffff, 0.92f));
 }
 
+hui::ui::Button control_button(const Env& env,hui::ui::Button b) {
+    const auto i=static_cast<size_t>(b);
+    return env.control_hints&&env.control_hints->active&&i<env.control_hints->buttons.size()?env.control_hints->buttons[i]:b;
+}
+float draw_control_hints(hui::gfx::DrawList& list,const Env& env,const hui::ui::Hint* hints,int count,float x,bool right,const hui::ui::HintLayout& layout) {
+    std::vector<hui::ui::Hint> mapped;
+    for(int i=0;i<count&&i<32;++i){auto h=hints[i];h.button=control_button(env,h.button);h.second=control_button(env,h.second);mapped.push_back(h);}
+    return hui::ui::draw_hints(list,env.fonts,hui::ui::GlyphStyle::dark(),mapped.data(),int(mapped.size()),x,right,layout);
+}
+
 void draw_topbar(hui::gfx::DrawList &list, const Env &env, bool search_focused, float age, const std::string *query,
                  float clock, const char* hint)
 {
@@ -226,7 +236,8 @@ void draw_topbar(hui::gfx::DrawList &list, const Env &env, bool search_focused, 
         text(list, env.fonts.regular, hint?hint:sx::i18n::tr("Search movies, series and more"), pill.x + 70.0f, pill.cy() + 8.0f, theme::kBody,
              search_focused ? theme::ink_2 : theme::ink_3);
     }
-    hui::ui::draw_button(list, env.fonts, hui::ui::GlyphStyle::dark(), hui::ui::Button::triangle,
+    const auto search_button=control_button(env,hui::ui::Button::triangle);
+    hui::ui::draw_button(list, env.fonts, hui::ui::GlyphStyle::dark(), search_focused?hui::ui::Button::cross:(search_button==hui::ui::Button::none?hui::ui::Button::dpad:search_button),
                          pill.x + pill.w - 54.0f, pill.cy(), 34.0f);
 
     // The clock, at the right edge of the page (Nuvio has no profile picture to show).
@@ -250,7 +261,7 @@ float draw_chip(hui::gfx::DrawList &list, const Env &env, hui::ui::Button button
         list.rounded_rect(r, h * 0.5f, Color::rgb(0xffffff, 0.94f));
     else
         list.rounded_rect(r, h * 0.5f, theme::surface_hi);
-    hui::ui::draw_button(list, env.fonts, hui::ui::GlyphStyle::dark(), button, x + 12.0f, cy, glyph);
+    hui::ui::draw_button(list, env.fonts, hui::ui::GlyphStyle::dark(), control_button(env,button), x + 12.0f, cy, glyph);
     text(list, env.fonts.semibold, label, x + 12.0f + glyph + 12.0f, cy + 8.0f, theme::kBody,
          strong ? Color::rgb(0x0c0b11) : theme::ink);
     return w;

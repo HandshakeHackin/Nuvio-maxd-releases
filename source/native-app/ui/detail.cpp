@@ -593,7 +593,7 @@ void Detail::draw_hints_row(hui::gfx::DrawList &list) const
                                        {hui::ui::Button::triangle, sx::i18n::tr("Mark watched / unwatched")},
                                        {hui::ui::Button::options, sx::i18n::tr("Title actions")},
                                        {hui::ui::Button::circle, sx::i18n::tr("Back")}};
-        hui::ui::draw_hints(list, env_.fonts, hui::ui::GlyphStyle::dark(), hints, 5, theme::kRight, true, layout);
+        draw_control_hints(list, env_, hints, 5, theme::kRight, true, layout);
     }
     else
     {
@@ -602,7 +602,7 @@ void Detail::draw_hints_row(hui::gfx::DrawList &list) const
                                        {hui::ui::Button::triangle, sx::i18n::tr("Reload")},
                                        {hui::ui::Button::options, sx::i18n::tr("Title actions")},
                                        {hui::ui::Button::circle, sx::i18n::tr("Back")}};
-        hui::ui::draw_hints(list, env_.fonts, hui::ui::GlyphStyle::dark(), hints, 5, theme::kRight, true, layout);
+        draw_control_hints(list, env_, hints, 5, theme::kRight, true, layout);
     }
 }
 
@@ -626,7 +626,7 @@ void Detail::draw_people(hui::gfx::DrawList& list)const {
     hui::ui::HintLayout layout;layout.size=36;layout.text_size=22;layout.cy=1020;layout.item_gap=24;layout.font=&env_.fonts.regular;
     const hui::ui::Hint hints[]={{hui::ui::Button::dpad,i18n::tr("Browse")},{hui::ui::Button::cross,i18n::tr("Person details")},
         {hui::ui::Button::triangle,i18n::tr("Retry")},{hui::ui::Button::circle,i18n::tr("Back"),hui::ui::Button::r2}};
-    hui::ui::draw_hints(list,env_.fonts,hui::ui::GlyphStyle::dark(),hints,4,theme::kRight,true,layout);
+    draw_control_hints(list,env_,hints,4,theme::kRight,true,layout);
 }
 
 void Detail::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) const

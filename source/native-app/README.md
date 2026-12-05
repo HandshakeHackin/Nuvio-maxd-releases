@@ -1,3 +1,13 @@
+# Current feature candidate — 1.0.1.8
+
+Issue #30: use Up at the top of a browsing page to focus Search, then OK. Down or
+Back restores the prior focus. Top-navigation users can press Up from the tabs.
+Settings > Controls > Controller button mapping changes ten controller shortcuts
+per profile. Logical actions retain their usual meaning on each screen. Native
+button glyphs follow assignments. Select/Back/navigation and dialog/keyboard input
+stay standard; remote mappings remain separate. Reset and failed-save rollback
+are included. Physical console acceptance remains outstanding.
+
 # Native Nuvio Max'd for PS5
 
 ## Dependency refresh — 1.0.1.4 candidate

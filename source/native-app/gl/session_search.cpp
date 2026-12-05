@@ -60,7 +60,7 @@ void Session::begin_search()
 
 void Session::open_search_page() {
     search_open=true;
-    if(search.rows.empty()&&search_pending_==0)search.status=i18n::tr("Press Triangle to search your configured catalogs.");
+    if(search.rows.empty()&&search_pending_==0)search.status=i18n::tr("Press Up, then OK on Search, or use Triangle.");
     changed_|=kSearch|kSearchNew;
 }
 
