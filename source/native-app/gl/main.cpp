@@ -252,16 +252,17 @@ int main()
         dt = std::min(dt, 0.05f); // a hitch must not teleport the animations
 
         const std::size_t count = pad.read(samples);
-        InputFrame input = tracker.update(std::span<const PadSample>(samples, count), static_cast<std::uint64_t>(now));
-        input = session.controller_input(input); // Only controller input; remote mappings stay independent.
+        const InputFrame controller_frame = tracker.update(std::span<const PadSample>(samples, count), static_cast<std::uint64_t>(now));
         media_remote.configure(session.remote_bindings());
         const auto remote = media_remote.poll(static_cast<std::uint64_t>(now),session.remote_learning());
         session.remote_receive(remote.observed);
-        input = sx::merge_remote(
-            input, remote_tracker.update(std::span<const PadSample>(&remote.pad, 1), static_cast<std::uint64_t>(now)));
+        const InputFrame remote_frame = remote_tracker.update(std::span<const PadSample>(&remote.pad, 1), static_cast<std::uint64_t>(now));
         session.media_transport(remote.transport, remote.seek);
         session.poll_presentation_timing();
         session.update(dt, shell.cursor());
+        // Queued callbacks may change the profile or open a dialog this frame.
+        // Map only the controller, using the updated scope, before merging remotes.
+        const InputFrame input = sx::merge_remote(session.controller_input(controller_frame),remote_frame);
         env.clock = session.clock;
         shell.update(input, dt);
         const auto light = shell.logo_light_bar();

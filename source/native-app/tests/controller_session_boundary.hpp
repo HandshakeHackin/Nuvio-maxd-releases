@@ -4,6 +4,7 @@
 #include "chrome.hpp"
 #include "controller_bindings.hpp"
 #include "i18n.hpp"
+#include "remote_bindings.hpp"
 #include <functional>
 #include <map>
 namespace sx {
@@ -34,6 +35,20 @@ struct Session {
   } dropdown;
   std::function<void(int)> chosen;
   std::vector<std::string> messages;
+  std::string clock = "21:45";
+  std::vector<RemoteBinding> frame_remote_bindings;
+  std::function<void()> frame_update;
+  const auto &remote_bindings() const { return frame_remote_bindings; }
+  bool remote_learning() const { return false; }
+  void remote_receive(const RemoteButton &) {}
+  void media_transport(int, int) {}
+  void poll_presentation_timing() {}
+  void update(float, int) {
+    auto fn = std::move(frame_update);
+    frame_update = nullptr;
+    if (fn)
+      fn();
+  }
   bool system_typing() const { return typing; }
   hui::InputFrame controller_input(const hui::InputFrame &);
   bool controller_save(const controller::Bindings &);

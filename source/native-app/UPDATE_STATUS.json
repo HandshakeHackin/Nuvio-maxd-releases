@@ -679,7 +679,8 @@
     "mappedGlyphs": true,
     "resetAndPersistenceRollback": true,
     "bufferedSampleEdgesPreserved": true,
-    "protectedInputEdgesUnchanged": true
+    "protectedInputEdgesUnchanged": true,
+    "postUpdateProfileScope": true
   },
   "dpadSearch": {
     "issue": 30,
