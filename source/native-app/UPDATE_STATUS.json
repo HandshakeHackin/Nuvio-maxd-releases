@@ -677,7 +677,9 @@
     "standardDialogsAndKeyboards": true,
     "independentRemoteMappings": true,
     "mappedGlyphs": true,
-    "resetAndPersistenceRollback": true
+    "resetAndPersistenceRollback": true,
+    "bufferedSampleEdgesPreserved": true,
+    "protectedInputEdgesUnchanged": true
   },
   "dpadSearch": {
     "issue": 30,

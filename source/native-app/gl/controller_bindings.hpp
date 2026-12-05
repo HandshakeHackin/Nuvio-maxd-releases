@@ -135,19 +135,37 @@ public:
     const auto suppress = blocked_ | (changed ? raw.pressed & mask : 0);
     blocked_ &= raw.held;
     auto out = raw;
+    const auto target_for = [&](size_t i) {
+      return active && valid(b[i]) ? b[i] : buttons[i].action;
+    };
+    // Unique targets preserve every buffered edge, including release/repress
+    // within one frame. Only aliases sharing a target need held-state folding.
+    std::uint32_t seen = ((1u << unsigned(Action::count)) - 1) & ~mask,
+                  duplicates = 0;
+    for (size_t i = 0; i < b.size(); ++i) {
+      const auto target = target_for(i);
+      if (target == Action::count)
+        continue;
+      const auto target_bit = bit(target);
+      duplicates |= seen & target_bit;
+      seen |= target_bit;
+    }
+    const auto unique = seen & ~duplicates;
     const auto map = [&](std::uint32_t value) {
       std::uint32_t result = value & ~mask;
       for (size_t i = 0; i < b.size(); ++i)
         if ((value & ~suppress & bit(buttons[i].action)) != 0) {
-          const auto target = active && valid(b[i]) ? b[i] : buttons[i].action;
+          const auto target = target_for(i);
           if (target != Action::count)
             result |= bit(target);
         }
       return result;
     };
     out.held = map(raw.held);
-    out.pressed = map(raw.pressed) & ~previous_;
-    out.released = (map(raw.released) | previous_) & ~out.held;
+    out.pressed =
+        (map(raw.pressed) & (unique | ~previous_)) | (raw.pressed & ~mask);
+    out.released = (map(raw.released) & (unique | ~out.held)) |
+                   (raw.released & ~mask) | (previous_ & ~out.held);
     previous_ = out.held;
     return out;
   }

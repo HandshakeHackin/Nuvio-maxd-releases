@@ -95,6 +95,13 @@ int main(int argc, char** argv) {
         sx::ControlHints hints;hints.active=true;for(size_t n=0;n<hints.buttons.size();++n)hints.buttons[n]=hui::ui::Button(n);
         hints.buttons[size_t(hui::ui::Button::triangle)]=hui::ui::Button::square;hints.buttons[size_t(hui::ui::Button::square)]=hui::ui::Button::triangle;
         env.control_hints=&hints;sx::PlayerUi player(env);player.state.title="Sample movie";player.snap();player.draw(list);env.control_hints=nullptr;
+    }else if(mode=="controller-top-nav"){
+        sx::ControlHints hints;hints.active=true;for(size_t n=0;n<hints.buttons.size();++n)hints.buttons[n]=hui::ui::Button(n);
+        hints.buttons[size_t(hui::ui::Button::triangle)]=hui::ui::Button::l1;hints.buttons[size_t(hui::ui::Button::l1)]=hui::ui::Button::triangle;
+        bool top=true;env.top_navigation=&top;env.control_hints=&hints;
+        sx::BoardContent content;sx::Row row;row.key="sample";row.title=sx::i18n::tr("Movies");sx::Title movie;movie.name="Sample movie";movie.poster=poster_texture;row.items.push_back(movie);content.rows.push_back(row);
+        sx::Board page(env);page.set_content(&content);page.enter();hui::InputFrame idle;for(int n=0;n<90;++n)page.update(idle,1.f/60);hui::gfx::BackdropSpec backdrop;page.draw(list,backdrop);
+        sx::draw_top_navigation(list,env,sx::Page::board,0,true);env.top_navigation=nullptr;env.control_hints=nullptr;
     }else if(mode=="search-field-focus"){
         sx::BoardContent content;sx::Row row;row.key="sample";row.title=sx::i18n::tr("Movies");sx::Title movie;movie.name="Sample movie";movie.poster=poster_texture;row.items.push_back(movie);content.rows.push_back(row);
         sx::Board page(env);page.set_content(&content);page.enter();hui::InputFrame idle;for(int n=0;n<90;++n)page.update(idle,1.f/60);hui::gfx::BackdropSpec backdrop;page.draw(list,backdrop);

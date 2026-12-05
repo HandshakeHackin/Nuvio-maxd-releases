@@ -40,7 +40,7 @@ if [ -z "${PREVIEW_MODES:-}" ]; then
         done
     done
     modes+=(watched-movie watched-movie-unmarked watched-home watched-person)
-    modes+=(search-field-focus controller-mapping controller-actions controller-mapped-hints)
+    modes+=(search-field-focus controller-mapping controller-actions controller-mapped-hints controller-top-nav)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-search-field-focus" "$language-controller-mapping" "$language-controller-actions");done
     modes+=(game-panel game-panel-stats game-panel-hidden downloads download-confirm pick-for-me pick-for-me-result pick-for-me-busy pick-for-me-empty pick-for-me-all-nav pick-for-me-sports ar-pick-for-me-all-nav ja-pick-for-me-all-nav ko-pick-for-me-all-nav)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-pick-for-me" "$language-pick-for-me-result");done

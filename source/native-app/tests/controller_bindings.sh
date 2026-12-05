@@ -3,7 +3,7 @@ set -euo pipefail
 R=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 B="$R/test-output/controller-mappings"
 mkdir -p "$B"
-${HOST_CXX:-g++} -std=c++20 -O1 -Wall -Wextra -Werror -I"$R/gl" -I"$R/third_party" -I"$R/third_party/hui/src" "$R/tests/controller_bindings_host.cpp" -o "$B/core"
+${HOST_CXX:-g++} -std=c++20 -O1 -Wall -Wextra -Werror -I"$R/gl" -I"$R/third_party" -I"$R/third_party/hui/src" "$R/tests/controller_bindings_host.cpp" "$R/third_party/hui/src/core/input.cpp" -o "$B/core"
 "$B/core"
 python3 - "$R" "$B" <<'PY'
 from pathlib import Path

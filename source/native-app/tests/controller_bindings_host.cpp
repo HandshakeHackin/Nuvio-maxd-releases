@@ -14,6 +14,27 @@ static hui::InputFrame frame(std::uint32_t pressed = 0, std::uint32_t held = 0,
   f.released = released;
   return f;
 }
+static void buffered_repress(const Bindings &bindings, bool active,
+                             std::uint32_t physical, Action expected) {
+  hui::InputTracker tracker;
+  Mapper mapper;
+  hui::PadSample down;
+  down.connected = true;
+  down.buttons = physical;
+  auto raw = tracker.update(std::span<const hui::PadSample>(&down, 1), 1000);
+  mapper.update(raw, bindings, active, 1);
+  hui::PadSample released = down;
+  released.buttons = 0;
+  std::array<hui::PadSample, 2> samples = {released, down};
+  raw = tracker.update(samples, 2000);
+  // This is a real producer frame: both edges occurred, with the button down
+  // at the end. Neither edge may be reduced to only the final held state.
+  assert(raw.pressed && raw.released && raw.held);
+  auto mapped = mapper.update(raw, bindings, active, 1);
+  const auto bit = action_bit(expected);
+  assert(mapped.pressed == bit && mapped.released == bit && mapped.held == bit);
+  ++cases;
+}
 int main() {
   const auto normal = defaults();
   assert(count(normal) == 0);
@@ -61,6 +82,25 @@ int main() {
     assert(f.released == bit && f.held == 0);
     ++cases;
   }
+  using namespace hui::pad_bits;
+  const struct {
+    std::uint32_t physical;
+    Action action;
+  } probes[] = {{kCross, Action::confirm},  {kCircle, Action::back},
+                {kUp, Action::up},          {kDown, Action::down},
+                {kLeft, Action::left},      {kRight, Action::right},
+                {kTriangle, Action::north}, {kSquare, Action::west},
+                {kOptions, Action::menu},   {kTouchpad, Action::touch},
+                {kL1, Action::page_prev},   {kR1, Action::page_next},
+                {kL2, Action::jump_prev},   {kR2, Action::jump_next},
+                {kL3, Action::l3},          {kR3, Action::r3}};
+  for (const auto &probe : probes)
+    buffered_repress(normal, true, probe.physical, probe.action);
+  buffered_repress(b, true, kSquare, Action::north);
+  auto protected_alias = normal;
+  protected_alias[1] = Action::confirm;
+  buffered_repress(protected_alias, true, kCross, Action::confirm);
+  buffered_repress(b, false, kTriangle, Action::north);
   Mapper swap;
   auto swapped = normal;
   swapped[0] = Action::west;

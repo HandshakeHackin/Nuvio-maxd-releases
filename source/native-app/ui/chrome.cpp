@@ -171,7 +171,7 @@ void draw_top_navigation(hui::gfx::DrawList& list,const Env& env,Page active,int
     const auto visible=top_navigation::window(int(tabs.size()),cursor);
     list.rounded_rect({0,0,1920,112},0,theme::ground);
     draw_logo(list,env);
-    text(list,env.fonts.semibold,"L1",178,72,24,theme::ink_3);
+    hui::ui::draw_button(list,env.fonts,hui::ui::GlyphStyle::dark(),control_button(env,hui::ui::Button::l1),178,60,28);
     for(int n=0;n<visible.count;++n){
         const int index=visible.first+n;const auto& tab=tabs[index];
         const Rect r{228+n*211.0f,28,201,60};
@@ -182,7 +182,7 @@ void draw_top_navigation(hui::gfx::DrawList& list,const Env& env,Page active,int
     }
     if(visible.first>0)text(list,env.fonts.regular,"‹",205,72,27,theme::ink_2);
     if(visible.first+visible.count<int(tabs.size()))text(list,env.fonts.regular,"›",1718,72,27,theme::ink_2);
-    text(list,env.fonts.semibold,"R1",1750,72,24,theme::ink_3);
+    hui::ui::draw_button(list,env.fonts,hui::ui::GlyphStyle::dark(),control_button(env,hui::ui::Button::r1),1750,60,28);
     text(list,env.fonts.regular,env.clock,1880,72,24,theme::ink_3,Align::right);
 }
 
