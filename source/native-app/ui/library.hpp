@@ -27,7 +27,7 @@ class Library : public PageBase
     }
     bool search_edge() const {
         return rail_.focused() ? rail_.cursor()==0 : in_filters_ || !content_ ||
-            content_->items.empty() || (content_->filters.empty() && grid_.index()<6);
+            (content_->filters.empty() && grid_.index()<6);
     }
     int filter_cursor() const
     {

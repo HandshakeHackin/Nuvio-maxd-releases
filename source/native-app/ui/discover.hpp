@@ -28,7 +28,7 @@ class Discover : public PageBase
     }
     bool search_edge() const {
         return rail_.focused() ? rail_.cursor()==0 : in_filters_ || !content_ ||
-            content_->items.empty() || (content_->filters.empty() && grid_.index()<4);
+            (content_->filters.empty() && grid_.index()<4);
     }
     // The filter under the cursor, or -1 while it is on the posters or the rail.
     int filter_cursor() const
