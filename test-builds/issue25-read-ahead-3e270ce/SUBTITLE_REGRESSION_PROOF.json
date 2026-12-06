@@ -1,0 +1,25 @@
+{
+  "originalRendererCommit": "3e2f124e7542011b208a64054ad4c96a48b86778",
+  "fixedRendererCommit": "3e270ce6b9a45884799d3979cffe53e13744855e",
+  "baselineFailureReproduced": true,
+  "failure": "event bound permanently discarded later dialogue",
+  "newRealRendererCasesPassed": [
+    "ASS read-ahead at the event bound retains later dialogue",
+    "multi-rectangle captions defer intact near the event bound and seek clears pending work",
+    "subtitle queue overflow preserves the imminent caption"
+  ],
+  "fixtureType": "Synthetic timed ASS and FFmpeg-decoded rectangle packets rendered by the production renderer and pinned libass",
+  "reporterMediaAssetReproduced": false,
+  "rootCauseConfirmedOnConsole": false,
+  "openSubtitlesDownloadTransportChanged": false,
+  "libassSource": {
+    "version": "0.17.5",
+    "archive": "libass-0.17.5.tar.xz",
+    "url": "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz",
+    "sha256": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc"
+  },
+  "logSha256": {
+    "ass-read-ahead-before.log": "57d3377067fe2ed8fb8c2bb3b1e75169524da13e39da2372f6f525c2fbae098c",
+    "ass-read-ahead-expanded.log": "d23a72075682831ce635cddeacf6c98d2fab9af466b834c8d1ac20226bad243c"
+  }
+}

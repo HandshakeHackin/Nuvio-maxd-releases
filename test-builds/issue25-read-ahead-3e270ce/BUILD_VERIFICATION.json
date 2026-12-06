@@ -1,0 +1,39 @@
+{
+  "version": "1.0.1.9-native-experimental",
+  "sourceCommit": "3e270ce6b9a45884799d3979cffe53e13744855e",
+  "sourceDirty": false,
+  "signedRelease": false,
+  "publishedRelease": false,
+  "hardwareVerified": false,
+  "files": 198,
+  "sourceFiles": 1259,
+  "zipAllFilesMatch": true,
+  "nativeImageDeepExtractionMatches": true,
+  "sourceArchiveMatchesCommit": true,
+  "providerBundlesVerified": 20,
+  "hostChecksPassed": true,
+  "hostSuiteStartCommit": "3e270ce6b9a45884799d3979cffe53e13744855e",
+  "subtitleReadAheadRegressionsPassed": 3,
+  "subtitleBaselineRegressionReproduced": true,
+  "reporterMediaAssetReproduced": false,
+  "rootCauseConfirmedOnConsole": false,
+  "hostSuiteResumedAfterLocalSocketPermissionFailure": true,
+  "openSubtitlesTimeoutChanged": false,
+  "trackedComponents": 47,
+  "menuPreviewsWithoutGlErrors": 63,
+  "nativeDependencyOutputs": 768,
+  "artifacts": {
+    "PPSA99288.zip": {
+      "bytes": 48224645,
+      "sha256": "12934090a8bb11678a29099e5eb64c5b5213818409658aae2ca552638226f969"
+    },
+    "PPSA99288.ffpfsc": {
+      "bytes": 50659328,
+      "sha256": "4ea2a2b24b57182805988fcb4a3166bbf9911fabcd22c49e52ab7bb0df5d0f54"
+    },
+    "NuvioMaxd-1.0.1.9-source.tar.gz": {
+      "bytes": 48058159,
+      "sha256": "d96717c7717783dafcdb470d00cb8d1017a68f81efa4cc3a276a46a7f4f6f8ed"
+    }
+  }
+}
