@@ -1,0 +1,85 @@
+# Update status — 1.0.1.8
+
+- **Remote-friendly Search:** press Up at the top of a page, then OK on Search. Down or Back returns to the same place. Works with the side menu and top tabs.
+- **Controller button mapping:** Settings > Controls lets each profile change ten shortcuts and reset them. Button hints follow the assignments. Navigation, Select, Back, dialogs and keyboards keep working normally.
+- **Retained features:** Pick for Me, Sports Game details, optional video downloads, live TV and the previous playback/dependency updates.
+
+No dependency versions change. Host, CI, complete native build and package/source verification passed. Physical PS5 testing remains outstanding.
+
+# Update status — 1.0.1.7
+
+**Pick for Me** helps choose a movie when you do not know what to watch.
+Use Discover, your movie library or an installed addon list. Choose a genre,
+era or maximum US age rating, skip known watched movies, then pick or reroll.
+The result opens the normal title and source menu. Filters stay with each profile.
+
+The picker resolves IMDb/TMDB history aliases, cancels stale profile/page/filter
+requests and uses bounded requests and catalogue samples. Genre, era and age
+filters stay strict when score/vote limits are broadened. Unrated titles are
+excluded when an age limit is selected. Menus and new release notes are translated
+into all eight interface languages. Physical PS5 testing remains outstanding.
+
+No dependency versions change. The Game panel, optional video downloads,
+FFmpeg 9.1, and the previous progress/playback fixes are retained. The
+[component tracker](UPDATE_STATUS.json) still records all
+47 components and deferred upgrades. Host, CI, complete native build and package/source verification passed. Physical PS5 testing remains outstanding.
+
+# Update status — 1.0.1.6
+
+This development build adds the Game panel and optional offline video downloads.
+It retains the verified FFmpeg 9.1, EVO timing and typed progress changes from
+1.0.1.5. Host/CI/build/package checks passed; physical PS5 acceptance remains
+outstanding for this candidate. Earlier workspaces and published assets are preserved.
+
+| New work | Status | Scope |
+| --- | --- | --- |
+| Live Game panel | Host/CI/build/package verified; PS5 test pending | Events, stats, line-ups, top players and official standings for supported ESPN competitions. Open Game details from Sports Hub, or R3 / Game during a channel started there. |
+| Offline video downloads | Host/CI/build/package verified; PS5 test pending | Opt-in, per-profile PS5 storage; source-size confirmation, quota, progress, cancel, offline playback/resume and confirmed deletion. Complete direct files and cached debrid links. |
+| Menu languages | Implemented | 48 feature controls and core messages in all eight menu languages; advanced help/diagnostics may fall back to English. |
+| Updater identity | Fixed; regression added | The updater had still used 1.0.1.3. Runtime, build revision and package now agree on 1.0.1.6; a build check rejects mismatches. |
+
+The reference is [NuvioPlusIPTV 1.2.0-beta.4.3](https://github.com/homelessbrian/NuvioPlusIPTV/releases/tag/1.2.0-beta.4.3),
+pinned to commit `1335624c611f61bcb67cf7ca9b2152db7f96dd50`.
+These flows are implemented in native PS5 code. Coverage varies by competition;
+o new channel subscription or source of playable sports streams is bundled.
+
+USB download storage, live recording/HLS/DASH offline export, projected live
+tables and goal pop-ups are separate work. Finished downloads survive restart;
+unfinished downloads require selecting a source again. Existing videos are
+never automatically deleted when reaching the storage limit.
+
+| Work | Status | Detail |
+| --- | --- | --- |
+| FFmpeg 9.1 | Retained verified 1.0.1.5 baseline | One shared version for Native, EVO and VLC. Sources are pinned to the upstream tag commit and archive hash. |
+| EVO AVI timing | Implemented | Forward packet DTS as well as PTS. Preserve the existing fallback for a delayed frame without a timestamp. The 0.13.7 source baseline and HEVC patch remain recorded. |
+| Isolated VLC build paths | Implemented | Normalize dependency metadata from a relocated SDK into the private VLC view, with a production-path regression test. |
+| Movie/series identity | Implemented | Keep content type in library progress, sync snapshots and resume overlays when two titles share an ID. The server's progress-key format is retained. |
+| Pending library edits | Existing safeguard; regression extended | Keep unsent additions and removals when a cloud pull succeeds, including after restart. |
+| Malformed/unavailable addons | Existing safeguard; regression extended | A failed source retains its placeholder while healthy sources stay available. |
+| Account handoff | Existing safeguard | Serialized account operations, cancelled-pairing checks and profile/auth generations already guard this path. |
+| Catalogue freshness | Existing native behavior | Home reload and Discover fetch fresh pages; there is no persistent catalogue-page response cache to expire. |
+
+## Deferred work
+
+| Component or feature | Kept | Available/reference | Why it is deferred |
+| --- | --- | --- | --- |
+| PS5 SDK | 0.45 | 0.50 | Separate SDK compatibility build and console checks. |
+| Mesa | Custom 26.2.0 | 26.3.1; 26.2.8 maintenance | Reapply and test Max'd's HDR/scanout changes. |
+| utf8cpp | 4.2.1 | 5.0.0 | Major-version compatibility review with VLC's Matroska modules. |
+| ReSeq feature adaptations | Current native features | rc.5.1 | Stage-specific source ordering and autoplay require a separate native feature port. |
+| Launcher feature adaptations | Current native TV controls | 1.2.4 | HTTPS entry and lighter artwork handling need comparison with the existing UI and cache. Profile isolation stays intact. |
+| NuvioTV adaptations | Current native behavior | 1.1.1 | Review source-switch/resume behavior separately from Android lifecycle code. |
+| Stremio Plus TrueHD/Atmos | Existing PCM and compressed-audio modes | 0.6.00 reference | Separate HDMI framing, receiver compatibility and hardware tests. |
+| EVO AI upscaling | Current OpenGL renderer | Upstream FSRCNNX work | Requires an OpenGL port and performance/quality testing. |
+| Shared catalogue requests | Bounded per-view workers | Smart 1.5.2 request coalescing | Shared cancellation, profile ownership and benefit need a dedicated native design and measurement. |
+| Smart changes after 1.5.2 | This pinned release review | Later development commits | Recheck release status and applicability in the next component review. |
+| Issue #25 | Open | Reporter thread | Subtitles still fail on Native/EVO according to the latest tester. This feature batch is not a confirmed fix. |
+| Issue #29 | Closed by reporter | 2026-12-01 | Changing to the provider maintainer's new repository URL resolved the report. No Max'd regression was established. |
+
+The remaining networking, text, image, compression, provider and build-tool pins
+are retained from the verified 1.0.1.4 baseline. Free-TV catalogue data continues
+to refresh at the selected interval while Max'd is open, deferring during playback.
+
+The [machine-readable status](UPDATE_STATUS.json) records all
+47 reviewed components, source links and the disposition of each Smart reliability
+item. Recheck upstream versions when taking an item off this list.

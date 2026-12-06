@@ -1,0 +1,40 @@
+{
+  "sourceCommit": "3e2f124e7542011b208a64054ad4c96a48b86778",
+  "runId": 47541817101,
+  "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/47541817101",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 145741546723,
+      "name": "account-and-transport",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/47541817101/job/145741546723",
+      "startedAt": "2026-12-05T16:24:17Z",
+      "completedAt": "2026-12-05T17:09:36Z"
+    },
+    {
+      "id": 145741547024,
+      "name": "vlc-playback",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/47541817101/job/145741547024",
+      "startedAt": "2026-12-05T16:24:18Z",
+      "completedAt": "2026-12-05T16:27:07Z"
+    }
+  ],
+  "menuPreviewsWithoutGlErrors": 386,
+  "accountTransportTests": 97,
+  "downloadRegressions": 20,
+  "controllerCoreRegressions": 51,
+  "productionMainFrameIntegrationPassed": true,
+  "controllerProductionSessionPassed": true,
+  "dpadSearchRoutes": 13,
+  "uiNavigationRegressions": 14,
+  "moviePickerCoreRegressions": 26,
+  "moviePickerProductionSessionFlows": 19,
+  "liveGameSessionRegressions": true,
+  "vlcPlaybackAndPackingPassed": true,
+  "metadataSource": "Direct GitHub CLI metadata and completed job logs retrieved through GitHub connector."
+}

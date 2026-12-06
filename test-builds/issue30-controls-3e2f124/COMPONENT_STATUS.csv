@@ -1,0 +1,48 @@
+Category,Component,In build,Latest checked,Status,Recommendation,Source
+Native library,OpenSSL,4.1.0,4.1.0,Current release/tag,Already current on the checked release line.,https://github.com/openssl/openssl/releases/tag/openssl-4.1.0
+Native library,libass,0.17.5 + seven pinned upstream patches,0.17.5,Current release/tag,Current released version plus the recorded local patch set.,https://github.com/libass/libass/releases/tag/0.17.5
+Native library,curl,8.23.0,8.23.0,Current release/tag,Already current on the checked release line.,https://github.com/curl/curl/releases/tag/curl-8_23_0
+Native library,expat,2.11.0,2.11.0,Current release/tag,Already current on the checked release line.,https://github.com/libexpat/libexpat/releases/tag/R_2_11_0
+Native library,freetype,2.15.0,2.15.0,Current release/tag,Already current on the checked release line.,https://github.com/freetype/freetype/tree/VER-2-15-0
+Native library,libpng,1.6.59,1.6.59,Current release/tag,Already current on the checked release line.,https://github.com/pnggroup/libpng/tree/v1.6.59
+Native library,fribidi,1.0.18,1.0.18,Current release/tag,Already current on the checked release line.,https://github.com/fribidi/fribidi/releases/tag/v1.0.18
+Native library,ffmpeg,9.1,9.1,Implemented in 1.0.1.5,Complete all player and packaging verification; physical PS5 acceptance remains outstanding.,https://ffmpeg.org/download.html
+Native library,harfbuzz,15.2.0,15.2.0,Current release/tag,Already current on the checked release line.,https://github.com/harfbuzz/harfbuzz/releases/tag/15.2.0
+Native library,libxml2,2.15.4,2.15.4,Current release/tag,Already current on the checked release line.,https://download.gnome.org/sources/libxml2/2.15/
+Native library,libwebp,1.6.0,1.6.0,Current release/tag,Already current on the checked release line.,https://github.com/webmproject/libwebp/tree/v1.6.0
+Native library,zlib,1.4,1.4,Current release/tag,Already current on the checked release line.,https://github.com/madler/zlib/releases/tag/v1.4
+Native library,zstd,1.6.0,1.6.0,Current release/tag,Already current on the checked release line.,https://github.com/meta/zstd/releases/tag/v1.6.0
+Native library,xz,5.8.4,5.8.4,Current release/tag,Already current on the checked release line.,https://github.com/tukaani-project/xz/releases/tag/v5.8.4
+Native library,libpsl,0.23.3,0.23.3,Current release/tag,Already current on the checked release line.,https://github.com/rockdaboot/libpsl/releases/tag/0.23.3
+Native library,fontconfig,2.18.4,2.18.4,Current release/tag,Already current on the checked release line.,https://github.com/fontconfig/fontconfig/tree/2.18.4
+Native library,libiconv,1.19.1,1.19.1,Current release/tag,Already current on the checked release line.,https://ftp.gnu.org/pub/gnu/libiconv/
+Native library,miniupnpc,2.3.5,2.3.5,Current release/tag,Already current on the checked release line.,https://github.com/miniupnp/miniupnp/releases/tag/miniupnpc_2_3_5
+Native library,dht,0.28,0.28,Current release/tag,Already current on the checked release line.,https://github.com/jech/dht/tree/dht-0.28
+Playback,EVO,0.13.7 + HEVC and upstream DTS patches,0.13.7 released; newer development fixes,Implemented in 1.0.1.5,DTS baseline and seek replay fixture added; native hardware decoder retained.,https://github.com/sainsaji/EVO-PLAYER-PS5/commit/9495870a8a3f4f6ae57e641d84d1c41fa53d97d0
+Playback,VLC,3.0.24 + selected PS5 patches,3.0.24; PS5 app 0.6.1 already reviewed,Current release,Retain local integration; standalone frontend updates do not replace decoder modules.,https://github.com/ZiZc3/VLC/releases/tag/v0.6.1
+Feature reference,NuvioTV Smart,1.5.2 behavior review; native typed progress fix and preservation regressions,1.5.2,Relevant fixes implemented or already covered,See detailed reliability review; optional cross-view catalogue coalescing deferred.,https://github.com/NuvioMedia/NuvioTVSmart/releases/tag/1.5.2
+Feature reference,Nuvio ReSeq,Selected Sports Hub/TVDB/Stalker/Drive adaptations,1.0.0-rc.5.1,Review adaptations,Review source-stage ordering and autoplay settings; feature comparison required.,https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/v1.0.0-rc.5.1
+Feature reference,NuvioTV Launcher,Native start page and TV/channel controls,1.2.4,Review adaptations,Review HTTPS entry and lighter artwork handling; preserve Maxd profile isolation.,https://github.com/Br0ck25/NuvioTVLauncher/releases/tag/1.2.4
+Feature reference,NuvioTV,Selected native C++ behavior adaptations,1.1.1,Review adaptations,Review source-switch resume behavior; Android plugin lifecycle code needs platform-specific adaptation.,https://github.com/NuvioMedia/NuvioTV/releases/tag/1.1.1
+Feature reference,Stremio Plus,Selected patches/references through 0.6.00 review,0.6.00,Previously reviewed,TrueHD/Atmos would be separate HDMI-audio integration; it is not included merely through these references.,https://github.com/LoZazaMastro/Stremio-Plus/releases/tag/0.6.00
+Providers,German provider ports,1.0.16 + declared host build-lock patch,1.0.16,Current port bundle,No new port release found; issue #29 remains open.,https://github.com/dw98-git/nuvio-german-providers/tree/ab054659edcdfee0599a50af0e219509d835415c
+Live TV data,Free TV feed,Multi-country live catalogue with selectable refresh,Data branch updated 2026-11-30,Existing selectable data refresh retained,Configured refresh while Maxd is open can fetch updated lists; playback deferral remains.,https://github.com/jyotiprakash101/nuvio-livetv/tree/data
+Graphics/toolchain,PS5 Payload SDK,0.45,0.50,Separate compatibility upgrade,Build and test SDK migration independently of player fixes.,https://github.com/ps5-payload-dev/sdk/releases/tag/v0.50
+Graphics/toolchain,OpenGL SDK,1.0.2,1.0.2,Current release,Retain custom runtime/driver integration.,https://github.com/LedyBacer/ps5-opengl/releases/tag/v1.0.2
+Graphics/toolchain,Mesa,26.2.0 with Maxd HDR driver changes,26.3.1; maintenance 26.2.8,Separate renderer upgrade,Reapply and test Maxd scanout/HDR changes; a new upstream archive is not a complete PS5 integration.,https://archive.mesa3d.org/
+Build tool,LLVM,23.1.6,23.1.6,Current release,Already upgraded in 1.0.1.4.,https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.6
+Build tool,FontTools,4.69.1,4.69.1,Current release,Already upgraded.,https://github.com/fonttools/fonttools/releases/tag/4.69.1
+Build tool,NumPy,2.5.5,2.5.5,Current release,Already upgraded.,https://github.com/numpy/numpy/releases/tag/v2.5.5
+Build tool,MkPFS,1.1.0,1.1.0,Current release,Used to verify native image and deep extraction.,https://github.com/PSBrew/MkPFS/releases/tag/1.1.0
+Provider runtime,QuickJS,2026-06-04,2026-06-04,Current release,Keep pinned JS engine and compatibility adapters.,https://bellard.org/quickjs/
+Provider runtime,Cheerio,1.2.0,1.2.0,Current release,Runtime bundle compatibility remains separately tested.,https://registry.npmjs.org/cheerio/latest
+Provider runtime,Undici,8.14.0,8.14.0,Current release,Already upgraded; host-build lock also has its separately maintained 7.x pin.,https://registry.npmjs.org/undici/latest
+Provider runtime,string_decoder,1.4.0,1.4.0,Current release,Already upgraded.,https://registry.npmjs.org/string_decoder/latest
+Image headers,stb_image,2.34,2.34,Current source version,Already upgraded; immutable source pin preserved.,https://github.com/nothings/stb/blob/master/stb_image.h
+Image headers,stb_image_write,1.19,1.19,Current source version,Already upgraded; immutable source pin preserved.,https://github.com/nothings/stb/blob/master/stb_image_write.h
+Data headers,nlohmann/json,3.12.0,3.12.0,Current release,Retain current pin.,https://github.com/nlohmann/json/releases/tag/v3.12.0
+Matroska,libebml,1.4.7,1.4.7,Current tag,Retain current pin.,https://github.com/Matroska-Org/libebml/tree/release-1.4.7
+Matroska,libmatroska,1.7.2,1.7.2,Current tag,Retain current pin.,https://github.com/Matroska-Org/libmatroska/tree/release-1.7.2
+Matroska/text,utf8cpp,4.2.1,5.0.0,Major-version review,Test VLC/Matroska source compatibility before migrating.,https://github.com/nemtrif/utfcpp/releases/tag/v5.0.0
+Certificate data,Mozilla/curl CA bundle,2026-11-05,2026-11-05,Current data,Current published CA bundle date verified.,https://curl.se/docs/caextract.html
+Feature reference,NuvioPlusIPTV,Native Game panel and complete-file download flow adaptations,1.2.0-beta.4.3,Implemented in 1.0.1.6; host/CI/build/package verified; PS5 test pending,See featureReview for implemented scope and explicit deferred work,https://github.com/homelessbrian/NuvioPlusIPTV/releases/tag/1.2.0-beta.4.3

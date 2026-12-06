@@ -1,0 +1,41 @@
+Nuvio Max'd 1.0.1.8 experimental test candidate
+Source: 3e2f124e7542011b208a64054ad4c96a48b86778
+
+Close Max'd before updating. Preserve saved data and the previous installer.
+Install the PPSA99288 ZIP folder or the matching FFPFSC image.
+This unsigned candidate retains the dismissible Unverified build notice.
+
+Issue #30: D-pad Search
+- On Home, press Up from the first content row. Search should highlight.
+- Press OK/Select to open the keyboard. Search a title and open a result.
+- Down or Back from the focused Search field should return to the same place.
+- In Discover/Library, move Up through the filter row to reach Search.
+- Check empty/loading pages, installed sources, live TV and Settings.
+- With top navigation enabled, press Up from the tabs to reach Search.
+- Holding Up through a long list should stop at its top, without opening Search.
+- Test with the PS5 Media Remote using Up, OK and Back, without Triangle.
+
+Controller button mapping
+- Open Settings > Controls > Controller button mapping.
+- Select Square, choose Triangle action, then close the menus. Square should
+  perform Triangle's usual action on the current screen, including Search on Home.
+- Try a swap: Triangle to Square action and Square to Triangle action. Button
+  hints should follow the available controls. Check quick double taps, short taps and held buttons.
+- Test Options, touchpad, L1/R1, L2/R2 and L3/R3 assignments during browsing and
+  playback. Actions retain the chosen default button's meaning on each screen.
+- Select, Back and navigation must keep working, even with every shortcut disabled.
+- Dialogs, profile PINs, the search keyboard and system typing use standard controls.
+- Try Do nothing, Default action and Reset controller mappings. Cancel a reset.
+- Switch profiles and immediately check that the new shortcuts apply.
+- Restart and switch profiles: each profile must retain only its own mappings.
+- Existing Remote buttons settings should remain independent of controller changes.
+- PlayStation/TV buttons that never reach Nuvio cannot be mapped inside the app.
+
+Retained features
+- Check Pick for Me, the Sports Game panel, optional offline video downloads,
+  Native/EVO/VLC playback, subtitles, seeking, IPTV/free TV and USB import.
+- Check controls and release notes in your preferred menu language.
+
+Physical PS5 testing remains outstanding. This candidate does not establish a
+fix for subtitle issue #25. Dependency versions are unchanged from 1.0.1.7.
+Preview images use sample test data.

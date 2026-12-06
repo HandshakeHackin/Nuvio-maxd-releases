@@ -1,0 +1,50 @@
+{
+  "version": "1.0.1.8-native-experimental",
+  "sourceCommit": "3e2f124e7542011b208a64054ad4c96a48b86778",
+  "sourceDirty": false,
+  "signedRelease": false,
+  "publishedRelease": false,
+  "hardwareVerified": false,
+  "hostSuiteResumedAfterTestGuardUpdate": false,
+  "hostSuiteStartCommit": "ed40c804c46eaff0a62b7f9996e9febed36aa432",
+  "finalHeaderNavigationRecheckPassed": true,
+  "finalBufferedControllerEdgesRecheckPassed": true,
+  "productionMainFrameIntegrationPassed": true,
+  "files": 198,
+  "sourceFiles": 1258,
+  "zipAllFilesMatch": true,
+  "nativeImageDeepExtractionMatches": true,
+  "sourceArchiveMatchesCommit": true,
+  "providerBundlesVerified": 20,
+  "hostChecksPassed": true,
+  "accountTransportTestsPassed": 97,
+  "downloadRegressionsPassed": 20,
+  "liveGameSessionRegressionsPassed": true,
+  "controllerCoreRegressionsPassed": 51,
+  "controllerProductionSessionPassed": true,
+  "dpadSearchPageAndResultRoutesPassed": 13,
+  "profileControllerBackupRoundtripPassed": true,
+  "moviePickerCoreRegressionsPassed": 26,
+  "moviePickerSessionFlowsPassed": 19,
+  "nativeStorageAbiAndSymbolGuardsPassed": true,
+  "updaterVersionRegressionsPassed": 3,
+  "evoTimestampRegressionPassed": true,
+  "relocatedVlcDependencyViewPassed": true,
+  "trackedComponents": 47,
+  "menuPreviewsWithoutGlErrors": 63,
+  "nativeDependencyOutputs": 768,
+  "artifacts": {
+    "PPSA99288.zip": {
+      "bytes": 48217673,
+      "sha256": "662afb68e9b730d7743e354ed7b6ce37ca158eb43a3c642c0ce109cf48d1ec7e"
+    },
+    "PPSA99288.ffpfsc": {
+      "bytes": 50659328,
+      "sha256": "a5822880265568e76cd349844778d496f7474648602f24ea2ff5cf954a3349fe"
+    },
+    "NuvioMaxd-1.0.1.8-source.tar.gz": {
+      "bytes": 48052118,
+      "sha256": "f4591bcdf34e257791b6cfd81a1778329ef2357c517c6600f728dd9a52e4f581"
+    }
+  }
+}
