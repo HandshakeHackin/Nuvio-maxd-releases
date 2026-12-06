@@ -16,6 +16,7 @@ extern "C" {
 #include <cstring>
 #include <deque>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <mutex>
 
@@ -27,6 +28,7 @@ constexpr size_t kBitmapBudget=32u<<20;
 // byte budget; 256 packets across all languages discarded current captions.
 constexpr size_t kPendingPacketLimit=4096;
 constexpr int kTrackEventLimit=10000;
+constexpr unsigned kPacketRectLimit=256;
 struct Tile { int x=0,y=0,w=0,h=0; std::vector<uint8_t> rgba; };
 struct Event { double start=0,end=0; std::vector<Tile> tiles; size_t bytes=0; };
 struct SubtitlePacket {
@@ -75,6 +77,18 @@ struct SubtitleRenderer::Impl {
     std::mutex mutex, pending_mutex;
     std::deque<SubtitlePacket> pending;
     size_t pending_bytes=0;
+    size_t dropped_packets=0;
+    // Called with pending_mutex held. Keep the earliest queued cues when the
+    // bounded read-ahead window is full; dropping its front loses dialogue
+    // which is about to become visible, especially after dense ASS signs.
+    void enqueue(SubtitlePacket&& job) {
+        if(pending.size()>=kPendingPacketLimit || job.bytes>kBitmapBudget-pending_bytes) {
+            if(++dropped_packets==1)
+                dlog("subtitles: pending capacity reached; preserving earlier cues (packets=%zu bytes=%zu)",pending.size(),pending_bytes);
+            return;
+        }
+        pending_bytes+=job.bytes;pending.push_back(std::move(job));
+    }
     void discard_pending() {std::lock_guard<std::mutex> lock(pending_mutex);pending.clear();pending_bytes=0;}
     void drain_pending(double seconds) {
         std::deque<SubtitlePacket> jobs;
@@ -84,14 +98,24 @@ struct SubtitleRenderer::Impl {
         // once per render; keep active/nearer buffered events at the hard cap.
         if(std::isfinite(seconds)) for(auto& [id,t]:tracks) {
             // External files retain their full timeline for backward seeks.
-            if(id>=0 && t.ass && t.ass->n_events>=kTrackEventLimit)
+            // A multi-rectangle decoded packet must fit as a whole, so reclaim
+            // space near the cap too, not only when it is exactly full.
+            if(id>=0 && t.ass && t.ass->n_events>=kTrackEventLimit-int(kPacketRectLimit))
                 ass_prune_events(t.ass,llround(std::max(0.0,seconds)*1000));
         }
+        std::deque<SubtitlePacket> deferred;
         for(auto& job:jobs) {
             auto found=tracks.find(job.id);if(found==tracks.end())continue;
             auto& t=found->second;
             if(t.ass) {
-                if(t.ass->n_events>=kTrackEventLimit)continue;
+                // A full track is temporary. Discarding read-ahead here made
+                // the dialogue after a busy sign vanish even after that sign
+                // expired. Keep whole decoded packets (including multi-rect
+                // text) so none of their lines is lost at the boundary.
+                const auto required=t.authored?size_t(1):job.chunks.size();
+                if(required>size_t(std::max(0,kTrackEventLimit-t.ass->n_events))) {
+                    deferred.push_back(std::move(job));continue;
+                }
                 if(t.authored)ass_process_chunk(t.ass,job.authored.data(),int(job.authored.size()),llround(job.pts*1000),llround(std::max(.001,job.duration)*1000));
                 else for(auto& chunk:job.chunks) {
                     if(t.ass->n_events>=kTrackEventLimit)break;
@@ -106,6 +130,14 @@ struct SubtitleRenderer::Impl {
                 }
             }
             ++generation;
+        }
+        if(!deferred.empty()) {
+            std::lock_guard<std::mutex> lock(pending_mutex);
+            // The reader may have queued more packets while libass drained.
+            // Restore older deferred work first, still under both hard bounds.
+            deferred.insert(deferred.end(),std::make_move_iterator(pending.begin()),std::make_move_iterator(pending.end()));
+            pending.clear();pending_bytes=0;
+            for(auto& job:deferred)enqueue(std::move(job));
         }
     }
     ASS_Library* library=nullptr;
@@ -171,7 +203,7 @@ void SubtitleRenderer::packet(int id,const AVPacket* p,double pts,double duratio
     SubtitlePacket job;job.decoded=sub!=nullptr;job.id=id;job.pts=pts;job.duration=duration;
     if(p->data && p->size)job.authored.assign(reinterpret_cast<const char*>(p->data),size_t(p->size));
     job.bytes=job.authored.size();
-    if(sub)for(unsigned i=0;i<std::min<unsigned>(sub->num_rects,256);++i) {
+    if(sub)for(unsigned i=0;i<std::min(sub->num_rects,kPacketRectLimit);++i) {
         const auto* rect=sub->rects[i];if(!rect)continue;
         const char* text=rect->ass?rect->ass:rect->text;
         if(!text)continue;
@@ -184,7 +216,7 @@ void SubtitleRenderer::packet(int id,const AVPacket* p,double pts,double duratio
     if(sub) {
     Event e; e.start=pts+sub->start_display_time/1000.0;
     e.end=sub->end_display_time>sub->start_display_time ? pts+sub->end_display_time/1000.0 : INFINITY;
-    for(unsigned i=0;i<std::min<unsigned>(sub->num_rects,256);++i) {
+    for(unsigned i=0;i<std::min(sub->num_rects,kPacketRectLimit);++i) {
         const auto* r=sub->rects[i];
         if(!r || r->type!=SUBTITLE_BITMAP || !r->data[0] || !r->data[1] || r->w<=0 || r->h<=0 ||
            r->w>4096 || r->h>4096 || r->linesize[0]<r->w) continue;
@@ -208,10 +240,7 @@ void SubtitleRenderer::packet(int id,const AVPacket* p,double pts,double duratio
     job.bytes+=sizeof(SubtitlePacket)+job.chunks.capacity()*sizeof(decltype(job.chunks)::value_type)+job.bitmap.tiles.capacity()*sizeof(Tile);
     if(job.bytes>kBitmapBudget)return;
     std::lock_guard<std::mutex> lock(d_->pending_mutex);
-    while(!d_->pending.empty() && (d_->pending.size()>=kPendingPacketLimit || d_->pending_bytes+job.bytes>kBitmapBudget)) {
-        d_->pending_bytes-=d_->pending.front().bytes;d_->pending.pop_front();
-    }
-    d_->pending_bytes+=job.bytes;d_->pending.push_back(std::move(job));
+    d_->enqueue(std::move(job));
 }
 bool SubtitleRenderer::external(int id,const std::string& utf8,const std::string& lang) {
     if(utf8.size()>8u<<20) return false;

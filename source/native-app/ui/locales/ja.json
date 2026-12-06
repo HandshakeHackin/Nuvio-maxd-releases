@@ -753,6 +753,8 @@
     "Change controller shortcuts in Settings > Controls > Controller button mapping.": "設定 > 操作 > コントローラーのボタン割り当てでショートカットを変更できます。",
     "Controller mappings stay with each profile. Select, Back, dialogs and keyboards keep standard controls.": "割り当てはプロフィールごとに保存されます。選択、戻る、ダイアログとキーボードは標準の操作です。",
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.": "おまかせ、試合パネル、任意のダウンロード、最近の再生改善を維持しています。",
-    "Press Up, then OK on Search, or use Triangle.": "上を押して検索でOK、または三角を使ってください。"
+    "Press Up, then OK on Search, or use Triangle.": "上を押して検索でOK、または三角を使ってください。",
+    "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "Native と EVO で、複雑な看板や画面内の文字の後に字幕が消える問題の修正を試みています。",
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "字幕バッファは現在のメモリ制限内で、この後のセリフを保持します。"
   }
 }

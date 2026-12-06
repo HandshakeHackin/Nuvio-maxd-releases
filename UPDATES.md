@@ -1,3 +1,15 @@
+# 1.0.1.9 — subtitle read-ahead test (#25)
+
+A reproduced ASS event-limit bug discarded future dialogue after dense sign
+subtitles. Whole packets now wait in the bounded pending queue until expired
+events free space. Queue overflow preserves earlier cues. Seeking clears deferred
+work, and a full track does not block the other languages.
+
+The renderer regression fails on 1.0.1.8 and passes with this change. The candidate
+also covers multi-rectangle packets, overflow and seeking. Physical confirmation
+of #25 remains outstanding; this does not claim to fix OpenSubtitles timeouts.
+No dependencies change. Existing features, downloads and profiles are retained.
+
 # Update status — 1.0.1.8
 
 - **Remote-friendly Search:** press Up at the top of a page, then OK on Search. Down or Back returns to the same place. Works with the side menu and top tabs.

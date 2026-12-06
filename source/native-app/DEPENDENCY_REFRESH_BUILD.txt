@@ -1,3 +1,9 @@
+1.0.1.9 subtitle read-ahead candidate
+
+No dependency versions change. Recheck all pinned sources and native outputs.
+Use a new private VLC workspace and fresh app/output directories; preserve the
+read-only SDK, original workspaces, downloads, earlier builds and release assets.
+
 1.0.1.8 controller/Search candidate
 
 No dependency versions change. Verify the pinned SDK and sources before building.

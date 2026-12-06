@@ -1,5 +1,5 @@
 {
-  "candidate": "1.0.1.8",
+  "candidate": "1.0.1.9",
   "auditBaseline": "2026-11-30 component review of published 1.0.1.4",
   "scope": [
     "FFmpeg 9.1",
@@ -8,7 +8,8 @@
     "Sports Hub live-game panel",
     "Optional offline video downloads",
     "Updater/package version consistency",
-    "Pick for Me random movie tab with profile-local filters and bounded discovery/list sampling"
+    "Pick for Me random movie tab with profile-local filters and bounded discovery/list sampling",
+    "Issue #25: defer subtitle read-ahead at ASS event cap instead of discarding future dialogue"
   ],
   "upstreamSmart": {
     "version": "1.5.2",
@@ -551,7 +552,7 @@
       "reviewedAgainst": "2026-12-02 feature review"
     }
   ],
-  "acceptance": "Full host/CI/native build and ZIP/native-image/matching-source verification are required for1.0.1.8. Physical PS5 acceptance remains outstanding.",
+  "acceptance": "Full host/CI/native build and ZIP/native-image/matching-source verification are required for 1.0.1.9. Physical PS5 acceptance remains outstanding.",
   "publication": "Development candidate; the published 1.0.1.4 release and assets remain unchanged.",
   "additionalBuildFixes": [
     {
@@ -631,7 +632,7 @@
     ]
   },
   "issues": {
-    "25": "Open; subtitle failure reported on Native and EVO; dependency/features batch is not confirmed to fix it",
+    "25": "Open; new reproduced ASS read-ahead loss fix in 1.0.1.9 needs Native/EVO tester confirmation. OpenSubtitles timeouts remain unresolved.",
     "29": "Closed by reporter on 2026-12-01; new upstream provider repository URL resolved the report"
   },
   "moviePicker": {
@@ -690,5 +691,21 @@
     "downBackRestoresFocus": true,
     "sidebarAndTopNavigation": true,
     "heldUpDoesNotLeaveList": true
+  },
+  "subtitleReadAhead": {
+    "issue": 25,
+    "status": "unconfirmed test candidate",
+    "reproduced": "Future dialogue discarded when dense signs fill embedded ASS event cap",
+    "fix": "Defer whole packets; prune expired events near cap; preserve earliest pending cues on overflow",
+    "limits": {
+      "assEventsPerTrack": 10000,
+      "pendingPackets": 4096,
+      "pendingBytes": 33554432
+    },
+    "externalTimelineRetained": true,
+    "seekClearsDeferred": true,
+    "otherTracksContinue": true,
+    "openSubtitlesTimeoutChanged": false,
+    "hardwareVerified": false
   }
 }

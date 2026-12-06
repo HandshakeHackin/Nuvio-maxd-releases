@@ -1,3 +1,13 @@
+# Subtitle test candidate — 1.0.1.9
+
+This build tries another fix for #25: subtitles disappearing after busy signs or
+on-screen text in Native and EVO. It keeps upcoming dialogue while older subtitle
+events expire, within the existing memory limits. Select the same affected stream
+and retest both engines, including a seek back through the scene.
+
+This is an unconfirmed test. The separate OpenSubtitles timeout is still being
+investigated. See [test details](source/native-app/TESTING-ISSUE25-READAHEAD.md).
+
 <p align="center">
   <img src="sce_sys/icon0.png" alt="Nuvio Max'd app icon" width="176" height="176">
 </p>

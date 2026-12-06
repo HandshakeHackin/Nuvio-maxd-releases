@@ -753,6 +753,8 @@
     "Change controller shortcuts in Settings > Controls > Controller button mapping.": "غير الاختصارات من الإعدادات > التحكم > تعيين أزرار وحدة التحكم.",
     "Controller mappings stay with each profile. Select, Back, dialogs and keyboards keep standard controls.": "تحفظ التعيينات لكل ملف شخصي. يظل الاختيار والرجوع والحوارات ولوحات المفاتيح بالأزرار الافتراضية.",
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.": "يحتفظ باختر لي ولوحة المباراة والتنزيلات الاختيارية وتحسينات التشغيل الأخيرة.",
-    "Press Up, then OK on Search, or use Triangle.": "اضغط أعلى ثم OK في البحث، أو استخدم المثلث."
+    "Press Up, then OK on Search, or use Triangle.": "اضغط أعلى ثم OK في البحث، أو استخدم المثلث.",
+    "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "إصلاح محتمل لاختفاء الترجمة بعد اللافتات الكثيفة أو النصوص على الشاشة في Native وEVO.",
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "يحتفظ مخزن الترجمة بالحوارات القادمة ضمن حدود الذاكرة الحالية."
   }
 }

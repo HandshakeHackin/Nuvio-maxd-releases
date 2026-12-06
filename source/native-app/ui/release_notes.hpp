@@ -7,9 +7,9 @@ inline bool should_show_release_notes(std::string_view seen, std::string_view cu
     return !current.empty() && seen != current;
 }
 inline constexpr std::array<const char*,4> release_note_items = {
-    "Search with your remote: press Up from the top of a page, then OK on the Search field.",
+    "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.",
     "Change controller shortcuts in Settings > Controls > Controller button mapping.",
-    "Controller mappings stay with each profile. Select, Back, dialogs and keyboards keep standard controls.",
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.",
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.",
 };
 }

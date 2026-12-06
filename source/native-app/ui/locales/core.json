@@ -730,6 +730,8 @@
     "and enter this code",
     "for Me",
     "or open this address on any device",
-    "{count} countries selected"
+    "{count} countries selected",
+    "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.",
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits."
   ]
 }
