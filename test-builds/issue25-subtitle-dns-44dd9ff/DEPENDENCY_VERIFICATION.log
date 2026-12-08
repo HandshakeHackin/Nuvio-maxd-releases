@@ -1,0 +1,2 @@
+Maintenance libraries verified: OpenSSL 4.1.0, libass 0.17.5, curl 8.23.0, expat 2.11.0, freetype 2.15.0, libpng 1.6.59, fribidi 1.0.18, ffmpeg 9.1, harfbuzz 15.2.0, libxml2 2.15.4, libwebp 1.6.0, zlib 1.4, zstd 1.6.0, xz 5.8.4, libpsl 0.23.3, fontconfig 2.18.4, libiconv 1.19.1, miniupnpc 2.3.5, dht 0.28; JSON 3.12.0
+Build dependencies: OpenGL 1.0.2 and Payload SDK 0.45 verified

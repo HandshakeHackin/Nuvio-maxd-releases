@@ -1,0 +1,30 @@
+{
+  "baselineSourceCommit": "3e270ce6b9a45884799d3979cffe53e13744855e",
+  "baselineHttpSha256": "bf001b540becfb32b01c66b314a3ee915db26ed4336f9b1df282ba77d4c5ed92",
+  "baselineFailure": "Real pinned curl resolver pthread creation denied; legacy subtitle transfer still blocked beyond a 10-second observation window",
+  "pinnedCurlVersion": "8.23.0",
+  "curlArchiveSha256": "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5",
+  "nativeHttpsCasesPassed": 17,
+  "parallelPlaybackTransfersPassed": 6,
+  "hostAndPs5CompiledBridgeTestsPassed": true,
+  "reporterConsoleConditionsReproduced": false,
+  "hardwareVerified": false,
+  "logsSha256": {
+    "native-subtitle-before-final.log": "2ee90460567558545b754fb119bcb71852277dbea739c3beaedb837c0675f6fc",
+    "native-subtitle-final.log": "72d43c9f9d4d6b88ed46fc09040a9810f8cc828aca9edc920db3b2da2bf48f0c",
+    "native-dns-bridge-final.log": "6c6ad7d92fe89b9f72c203b0389e04ef29d838b23910c76cb743231afffb1ad8",
+    "subtitle-generic-regression.log": "8247196bf2e469fb5626206fcbdd0be2ecb0e93bdd0b30aa1404ba17eef3857a",
+    "full-host-checks.log": "3f110b4e75e323afba78f3daed9b891b23b1ff8f90a4b9b98a8b2939c24ec547",
+    "native-app-build.log": "7c141150d43f47f017e78a82433467a427f3bc99f47e8021fc726afaa3efad36",
+    "post-build-dependency-verification.log": "7eb847f186054e102545800fae8bae159f03628d800f2a0901339ee43b03427a"
+  },
+  "fixedSourceCommit": "44dd9ff29de10a452ff7fc33e8823554a6effaa9",
+  "completeFrozenSourceHostSuitePassed": true,
+  "nativeLinkedCallPathVerified": true,
+  "maxRedirectsPerAttempt": 8,
+  "maxAttempts": 2,
+  "totalDeadlineMs": 60000,
+  "maxLookupMs": 5000,
+  "maxDecodedFileBytes": 8388608,
+  "retainedCaptionRegressionsPassed": 3
+}

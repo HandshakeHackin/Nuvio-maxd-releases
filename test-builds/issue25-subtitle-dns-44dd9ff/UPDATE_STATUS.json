@@ -1,0 +1,728 @@
+{
+  "candidate": "1.0.1.10",
+  "auditBaseline": "2026-11-30 component review of published 1.0.1.4",
+  "scope": [
+    "FFmpeg 9.1",
+    "EVO DTS backport",
+    "Applicable NuvioTVSmart 1.5.2 reliability behavior",
+    "Sports Hub live-game panel",
+    "Optional offline video downloads",
+    "Updater/package version consistency",
+    "Pick for Me random movie tab with profile-local filters and bounded discovery/list sampling",
+    "Issue #25: defer subtitle read-ahead at ASS event cap instead of discarding future dialogue",
+    "Issue #25: console DNS on the subtitle worker, including redirects, to avoid curl resolver-thread starvation"
+  ],
+  "upstreamSmart": {
+    "version": "1.5.2",
+    "commit": "441c6fe290b32f90bd42ad260b7f95e2b9300e52",
+    "repository": "https://github.com/NuvioMedia/NuvioTVSmart"
+  },
+  "reliabilityReview": [
+    {
+      "item": "Movie/series identity",
+      "upstreamCommit": "919ba87b854b6641308ca0ac160a459df44c8198",
+      "status": "implemented",
+      "result": "Library progress writes, typed sync snapshots/pending entries and local/tracker presentation overlays distinguish content type plus ID; server progress-key strings remain compatible.",
+      "tests": [
+        "test_movie_and_series_with_same_id_keep_separate_progress",
+        "test_tracker_outage_same_id_movie_series_progress_is_isolated",
+        "test_remote_progress_same_id_content_types_do_not_cross",
+        "test_progress_removal_keeps_other_content_type_with_same_id"
+      ]
+    },
+    {
+      "item": "Unsynced bookmarks and removals",
+      "upstreamCommit": "7a232f711db758f68e49b0fb71e55d4c5b7b3834",
+      "status": "already covered; regression extended",
+      "result": "Existing profile-local durable intent queue overlays successful remote snapshots until push succeeds. New test separately fails pushes while reads succeed, including restart.",
+      "tests": [
+        "test_pending_bookmarks_survive_successful_cloud_snapshot_and_restart"
+      ]
+    },
+    {
+      "item": "Malformed addon isolation",
+      "upstreamCommit": "25a74043a52e6067e7bc16fc8219e9e1b6b83634",
+      "status": "already covered; regression extended",
+      "result": "Typed/nonthrowing manifest parsing fails only that source; healthy sources remain available and the failed source retains its placeholder.",
+      "tests": [
+        "test_malformed_manifest_isolated_and_retained_beside_healthy_source"
+      ]
+    },
+    {
+      "item": "Unresolved installed addon retention",
+      "upstreamCommit": "2bc49a4234917f3defefc229020a34c4e028a476",
+      "status": "already covered",
+      "result": "Account and local source placeholders survive reload/save; source removal requires explicit user action.",
+      "tests": [
+        "test_missing_manifest_stays_visible_and_recovers",
+        "tests/addon_sources.sh"
+      ]
+    },
+    {
+      "item": "Authentication handoff",
+      "upstreamCommit": "505047d8b1397ac47c224a9a46fbd3600e39c520",
+      "status": "already covered",
+      "result": "Account APIs serialize session installation/refresh; pairing generation checks reject cancelled exchange results; profile/auth keys bind pending work.",
+      "tests": [
+        "test_cancelled_pairing_cannot_exchange_or_persist",
+        "tests/account_test.py"
+      ]
+    },
+    {
+      "item": "Catalogue response-cache expiry",
+      "upstreamCommit": "391c11ce72a8ef7820ae323f7947992162d72095",
+      "status": "not applicable to current native path",
+      "result": "Home reload and Discover request fresh network pages; Maxd has no persistent catalogue-page response cache to expire."
+    },
+    {
+      "item": "Cross-view in-flight catalogue request sharing",
+      "upstreamCommit": "391c11ce72a8ef7820ae323f7947992162d72095",
+      "status": "deferred optimization",
+      "result": "Retain current bounded workers and per-view/profile generation guards. Shared cancellation and request ownership need a dedicated native design and measurement."
+    }
+  ],
+  "components": [
+    {
+      "Category": "Native library",
+      "Component": "OpenSSL",
+      "In build": "4.1.0",
+      "Latest checked": "4.1.0",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/openssl/openssl/releases/tag/openssl-4.1.0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "libass",
+      "In build": "0.17.5 + seven pinned upstream patches",
+      "Latest checked": "0.17.5",
+      "Status": "Current release/tag",
+      "Recommendation": "Current released version plus the recorded local patch set.",
+      "Source": "https://github.com/libass/libass/releases/tag/0.17.5",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "curl",
+      "In build": "8.23.0",
+      "Latest checked": "8.23.0",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/curl/curl/releases/tag/curl-8_23_0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "expat",
+      "In build": "2.11.0",
+      "Latest checked": "2.11.0",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/libexpat/libexpat/releases/tag/R_2_11_0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "freetype",
+      "In build": "2.15.0",
+      "Latest checked": "2.15.0",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/freetype/freetype/tree/VER-2-15-0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "libpng",
+      "In build": "1.6.59",
+      "Latest checked": "1.6.59",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/pnggroup/libpng/tree/v1.6.59",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "fribidi",
+      "In build": "1.0.18",
+      "Latest checked": "1.0.18",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/fribidi/fribidi/releases/tag/v1.0.18",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "ffmpeg",
+      "In build": "9.1",
+      "Latest checked": "9.1",
+      "Status": "Implemented in 1.0.1.5",
+      "Recommendation": "Complete all player and packaging verification; physical PS5 acceptance remains outstanding.",
+      "Source": "https://ffmpeg.org/download.html",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "harfbuzz",
+      "In build": "15.2.0",
+      "Latest checked": "15.2.0",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/harfbuzz/harfbuzz/releases/tag/15.2.0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "libxml2",
+      "In build": "2.15.4",
+      "Latest checked": "2.15.4",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://download.gnome.org/sources/libxml2/2.15/",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "libwebp",
+      "In build": "1.6.0",
+      "Latest checked": "1.6.0",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/webmproject/libwebp/tree/v1.6.0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "zlib",
+      "In build": "1.4",
+      "Latest checked": "1.4",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/madler/zlib/releases/tag/v1.4",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "zstd",
+      "In build": "1.6.0",
+      "Latest checked": "1.6.0",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/meta/zstd/releases/tag/v1.6.0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "xz",
+      "In build": "5.8.4",
+      "Latest checked": "5.8.4",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/tukaani-project/xz/releases/tag/v5.8.4",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "libpsl",
+      "In build": "0.23.3",
+      "Latest checked": "0.23.3",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/rockdaboot/libpsl/releases/tag/0.23.3",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "fontconfig",
+      "In build": "2.18.4",
+      "Latest checked": "2.18.4",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/fontconfig/fontconfig/tree/2.18.4",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "libiconv",
+      "In build": "1.19.1",
+      "Latest checked": "1.19.1",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://ftp.gnu.org/pub/gnu/libiconv/",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "miniupnpc",
+      "In build": "2.3.5",
+      "Latest checked": "2.3.5",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/miniupnp/miniupnp/releases/tag/miniupnpc_2_3_5",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Native library",
+      "Component": "dht",
+      "In build": "0.28",
+      "Latest checked": "0.28",
+      "Status": "Current release/tag",
+      "Recommendation": "Already current on the checked release line.",
+      "Source": "https://github.com/jech/dht/tree/dht-0.28",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Playback",
+      "Component": "EVO",
+      "In build": "0.13.7 + HEVC and upstream DTS patches",
+      "Latest checked": "0.13.7 released; newer development fixes",
+      "Status": "Implemented in 1.0.1.5",
+      "Recommendation": "DTS baseline and seek replay fixture added; native hardware decoder retained.",
+      "Source": "https://github.com/sainsaji/EVO-PLAYER-PS5/commit/9495870a8a3f4f6ae57e641d84d1c41fa53d97d0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Playback",
+      "Component": "VLC",
+      "In build": "3.0.24 + selected PS5 patches",
+      "Latest checked": "3.0.24; PS5 app 0.6.1 already reviewed",
+      "Status": "Current release",
+      "Recommendation": "Retain local integration; standalone frontend updates do not replace decoder modules.",
+      "Source": "https://github.com/ZiZc3/VLC/releases/tag/v0.6.1",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Feature reference",
+      "Component": "NuvioTV Smart",
+      "In build": "1.5.2 behavior review; native typed progress fix and preservation regressions",
+      "Latest checked": "1.5.2",
+      "Status": "Relevant fixes implemented or already covered",
+      "Recommendation": "See detailed reliability review; optional cross-view catalogue coalescing deferred.",
+      "Source": "https://github.com/NuvioMedia/NuvioTVSmart/releases/tag/1.5.2",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Feature reference",
+      "Component": "Nuvio ReSeq",
+      "In build": "Selected Sports Hub/TVDB/Stalker/Drive adaptations",
+      "Latest checked": "1.0.0-rc.5.1",
+      "Status": "Review adaptations",
+      "Recommendation": "Review source-stage ordering and autoplay settings; feature comparison required.",
+      "Source": "https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/v1.0.0-rc.5.1",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Feature reference",
+      "Component": "NuvioTV Launcher",
+      "In build": "Native start page and TV/channel controls",
+      "Latest checked": "1.2.4",
+      "Status": "Review adaptations",
+      "Recommendation": "Review HTTPS entry and lighter artwork handling; preserve Maxd profile isolation.",
+      "Source": "https://github.com/Br0ck25/NuvioTVLauncher/releases/tag/1.2.4",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Feature reference",
+      "Component": "NuvioTV",
+      "In build": "Selected native C++ behavior adaptations",
+      "Latest checked": "1.1.1",
+      "Status": "Review adaptations",
+      "Recommendation": "Review source-switch resume behavior; Android plugin lifecycle code needs platform-specific adaptation.",
+      "Source": "https://github.com/NuvioMedia/NuvioTV/releases/tag/1.1.1",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Feature reference",
+      "Component": "Stremio Plus",
+      "In build": "Selected patches/references through 0.6.00 review",
+      "Latest checked": "0.6.00",
+      "Status": "Previously reviewed",
+      "Recommendation": "TrueHD/Atmos would be separate HDMI-audio integration; it is not included merely through these references.",
+      "Source": "https://github.com/LoZazaMastro/Stremio-Plus/releases/tag/0.6.00",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Providers",
+      "Component": "German provider ports",
+      "In build": "1.0.16 + declared host build-lock patch",
+      "Latest checked": "1.0.16",
+      "Status": "Current port bundle",
+      "Recommendation": "No new port release found; issue #29 remains open.",
+      "Source": "https://github.com/dw98-git/nuvio-german-providers/tree/ab054659edcdfee0599a50af0e219509d835415c",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Live TV data",
+      "Component": "Free TV feed",
+      "In build": "Multi-country live catalogue with selectable refresh",
+      "Latest checked": "Data branch updated 2026-11-30",
+      "Status": "Existing selectable data refresh retained",
+      "Recommendation": "Configured refresh while Maxd is open can fetch updated lists; playback deferral remains.",
+      "Source": "https://github.com/jyotiprakash101/nuvio-livetv/tree/data",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Graphics/toolchain",
+      "Component": "PS5 Payload SDK",
+      "In build": "0.45",
+      "Latest checked": "0.50",
+      "Status": "Separate compatibility upgrade",
+      "Recommendation": "Build and test SDK migration independently of player fixes.",
+      "Source": "https://github.com/ps5-payload-dev/sdk/releases/tag/v0.50",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Graphics/toolchain",
+      "Component": "OpenGL SDK",
+      "In build": "1.0.2",
+      "Latest checked": "1.0.2",
+      "Status": "Current release",
+      "Recommendation": "Retain custom runtime/driver integration.",
+      "Source": "https://github.com/LedyBacer/ps5-opengl/releases/tag/v1.0.2",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Graphics/toolchain",
+      "Component": "Mesa",
+      "In build": "26.2.0 with Maxd HDR driver changes",
+      "Latest checked": "26.3.1; maintenance 26.2.8",
+      "Status": "Separate renderer upgrade",
+      "Recommendation": "Reapply and test Maxd scanout/HDR changes; a new upstream archive is not a complete PS5 integration.",
+      "Source": "https://archive.mesa3d.org/",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Build tool",
+      "Component": "LLVM",
+      "In build": "23.1.6",
+      "Latest checked": "23.1.6",
+      "Status": "Current release",
+      "Recommendation": "Already upgraded in 1.0.1.4.",
+      "Source": "https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.6",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Build tool",
+      "Component": "FontTools",
+      "In build": "4.69.1",
+      "Latest checked": "4.69.1",
+      "Status": "Current release",
+      "Recommendation": "Already upgraded.",
+      "Source": "https://github.com/fonttools/fonttools/releases/tag/4.69.1",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Build tool",
+      "Component": "NumPy",
+      "In build": "2.5.5",
+      "Latest checked": "2.5.5",
+      "Status": "Current release",
+      "Recommendation": "Already upgraded.",
+      "Source": "https://github.com/numpy/numpy/releases/tag/v2.5.5",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Build tool",
+      "Component": "MkPFS",
+      "In build": "1.1.0",
+      "Latest checked": "1.1.0",
+      "Status": "Current release",
+      "Recommendation": "Used to verify native image and deep extraction.",
+      "Source": "https://github.com/PSBrew/MkPFS/releases/tag/1.1.0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Provider runtime",
+      "Component": "QuickJS",
+      "In build": "2026-06-04",
+      "Latest checked": "2026-06-04",
+      "Status": "Current release",
+      "Recommendation": "Keep pinned JS engine and compatibility adapters.",
+      "Source": "https://bellard.org/quickjs/",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Provider runtime",
+      "Component": "Cheerio",
+      "In build": "1.2.0",
+      "Latest checked": "1.2.0",
+      "Status": "Current release",
+      "Recommendation": "Runtime bundle compatibility remains separately tested.",
+      "Source": "https://registry.npmjs.org/cheerio/latest",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Provider runtime",
+      "Component": "Undici",
+      "In build": "8.14.0",
+      "Latest checked": "8.14.0",
+      "Status": "Current release",
+      "Recommendation": "Already upgraded; host-build lock also has its separately maintained 7.x pin.",
+      "Source": "https://registry.npmjs.org/undici/latest",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Provider runtime",
+      "Component": "string_decoder",
+      "In build": "1.4.0",
+      "Latest checked": "1.4.0",
+      "Status": "Current release",
+      "Recommendation": "Already upgraded.",
+      "Source": "https://registry.npmjs.org/string_decoder/latest",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Image headers",
+      "Component": "stb_image",
+      "In build": "2.34",
+      "Latest checked": "2.34",
+      "Status": "Current source version",
+      "Recommendation": "Already upgraded; immutable source pin preserved.",
+      "Source": "https://github.com/nothings/stb/blob/master/stb_image.h",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Image headers",
+      "Component": "stb_image_write",
+      "In build": "1.19",
+      "Latest checked": "1.19",
+      "Status": "Current source version",
+      "Recommendation": "Already upgraded; immutable source pin preserved.",
+      "Source": "https://github.com/nothings/stb/blob/master/stb_image_write.h",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Data headers",
+      "Component": "nlohmann/json",
+      "In build": "3.12.0",
+      "Latest checked": "3.12.0",
+      "Status": "Current release",
+      "Recommendation": "Retain current pin.",
+      "Source": "https://github.com/nlohmann/json/releases/tag/v3.12.0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Matroska",
+      "Component": "libebml",
+      "In build": "1.4.7",
+      "Latest checked": "1.4.7",
+      "Status": "Current tag",
+      "Recommendation": "Retain current pin.",
+      "Source": "https://github.com/Matroska-Org/libebml/tree/release-1.4.7",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Matroska",
+      "Component": "libmatroska",
+      "In build": "1.7.2",
+      "Latest checked": "1.7.2",
+      "Status": "Current tag",
+      "Recommendation": "Retain current pin.",
+      "Source": "https://github.com/Matroska-Org/libmatroska/tree/release-1.7.2",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Matroska/text",
+      "Component": "utf8cpp",
+      "In build": "4.2.1",
+      "Latest checked": "5.0.0",
+      "Status": "Major-version review",
+      "Recommendation": "Test VLC/Matroska source compatibility before migrating.",
+      "Source": "https://github.com/nemtrif/utfcpp/releases/tag/v5.0.0",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Certificate data",
+      "Component": "Mozilla/curl CA bundle",
+      "In build": "2026-11-05",
+      "Latest checked": "2026-11-05",
+      "Status": "Current data",
+      "Recommendation": "Current published CA bundle date verified.",
+      "Source": "https://curl.se/docs/caextract.html",
+      "reviewedAgainst": "1.0.1.4 published component audit"
+    },
+    {
+      "Category": "Feature reference",
+      "Component": "NuvioPlusIPTV",
+      "In build": "Native Game panel and complete-file download flow adaptations",
+      "Latest checked": "1.2.0-beta.4.3",
+      "Status": "Implemented in 1.0.1.6; verification pending",
+      "Recommendation": "See featureReview for implemented scope and explicit deferred work",
+      "Source": "https://github.com/homelessbrian/NuvioPlusIPTV/releases/tag/1.2.0-beta.4.3",
+      "reviewedAgainst": "2026-12-02 feature review"
+    }
+  ],
+  "acceptance": "Complete host/CI/native build and ZIP/native-image/matching-source verification are required for 1.0.1.10. Physical PS5 acceptance remains outstanding.",
+  "publication": "Development candidate; the published 1.0.1.4 release and assets remain unchanged.",
+  "additionalBuildFixes": [
+    {
+      "item": "Relocated SDK dependency metadata",
+      "status": "implemented",
+      "files": [
+        "tools/build_vlc.sh",
+        "tests/vlc_dependency_view.py"
+      ],
+      "result": "Private dependency view rewrites recorded SDK prefixes before bare cross-prefix replacement. Production fixture reproduces old failure and verifies new output without changing SDK metadata."
+    }
+  ],
+  "featureReview": {
+    "date": "2026-12-02",
+    "repository": "https://github.com/homelessbrian/NuvioPlusIPTV",
+    "tag": "1.2.0-beta.4.3",
+    "commit": "1335624c611f61bcb67cf7ca9b2152db7f96dd50",
+    "license": "GPL-3.0",
+    "approach": "Native PS5 implementations of the reference flows; no Android app/bytecode bundled",
+    "sportsGamePanel": {
+      "status": "implemented; final verification pending",
+      "sections": [
+        "Events",
+        "Stats",
+        "Line-ups",
+        "Top Players",
+        "Table"
+      ],
+      "playbackAccess": "R3 Game for channels opened from Sports Hub",
+      "browserAccess": "Game details in a Sports Hub event menu",
+      "data": "Public ESPN summaries and official standings where available",
+      "limits": {
+        "summaryBytes": 2097152,
+        "sectionRows": 160,
+        "liveRefreshSeconds": 30,
+        "otherRefreshSeconds": 300,
+        "standingsRefreshSeconds": 600
+      },
+      "spoilerControls": "Hide Scores hides panel score/stat data and prevents new detail requests"
+    },
+    "videoDownloads": {
+      "status": "implemented; final verification pending",
+      "storage": "Profile-local PS5 saved storage",
+      "enabledByDefault": false,
+      "sources": "Complete direct HTTP(S) files and cached debrid file links",
+      "controls": [
+        "File-size confirmation",
+        "Progress",
+        "Cancel",
+        "Offline playback",
+        "Delete with confirmation",
+        "Per-profile storage quota"
+      ],
+      "limits": {
+        "entries": 128,
+        "oneFileBytes": 107374182400,
+        "defaultQuotaBytes": 21474836480,
+        "freeSpaceReserveBytes": 268435456
+      },
+      "restart": "Completed files stay available; incomplete downloads require selecting a source again",
+      "privacy": "Download request URLs and HTTP headers stay in memory; private library and atomic file publication"
+    },
+    "translations": "48 core feature strings in English, German, Spanish, French, Arabic, Simplified Chinese, Japanese and Korean. Advanced help/diagnostics may use English fallback.",
+    "deferred": [
+      {
+        "item": "USB download destination",
+        "reason": "Existing USB helper is a temporary torrent cache. Persistent offline media needs a separate storage/reader protocol and console testing."
+      },
+      {
+        "item": "Live recording and HLS/DASH offline export",
+        "reason": "This complete-file downloader does not implement those separate media pipelines."
+      },
+      {
+        "item": "Projected live standings and goal pop-up",
+        "reason": "This candidate shows official periodically refreshed standings and manual Game panels; no estimated table or background goal notifications."
+      }
+    ]
+  },
+  "issues": {
+    "25": "Open; unconfirmed console-DNS subtitle download workaround added to the 1.0.1.9 caption fix. Retest both during Native/EVO playback.",
+    "29": "Closed by reporter on 2026-12-01; new upstream provider repository URL resolved the report"
+  },
+  "moviePicker": {
+    "date": "2026-12-04",
+    "status": "Implemented; verification pending",
+    "name": "Pick for Me",
+    "sources": [
+      "TMDB discovery using existing provider registration",
+      "Profile movie library",
+      "Configured movie addon catalogues"
+    ],
+    "filters": [
+      "genre",
+      "era",
+      "maximum US MPAA rating",
+      "skip known watched movies"
+    ],
+    "limits": {
+      "requests": 12,
+      "deadlineSeconds": 25,
+      "responseBytes": 1048576,
+      "candidatePool": 200,
+      "metadataCandidates": 6,
+      "libraryEntriesInspected": 10000
+    },
+    "guarantees": [
+      "Profile/page/request cancellation guards",
+      "Recheck current watched history on completion and before opening a title",
+      "Known IMDb/TMDB aliases and recent picks excluded",
+      "Strict genre/era/US rating limits; unknown US rating excluded when limited",
+      "Normal title/source flow; no auto playback or bundled movie streams",
+      "Seeded sampling across up to10000 loaded library entries, rather than always using the first200 movies"
+    ],
+    "tests": "26 core cases and19 productionSession flows added; final verification pending",
+    "source": "Original native implementation using the existing app services; user screenshot informed the flow. No screenshot/logo assets copied."
+  },
+  "controllerMapping": {
+    "issue": 30,
+    "status": "Implemented; verification pending",
+    "profileLocal": true,
+    "buttons": 10,
+    "protectedSelectBackAndNavigation": true,
+    "standardDialogsAndKeyboards": true,
+    "independentRemoteMappings": true,
+    "mappedGlyphs": true,
+    "resetAndPersistenceRollback": true,
+    "bufferedSampleEdgesPreserved": true,
+    "protectedInputEdgesUnchanged": true,
+    "postUpdateProfileScope": true
+  },
+  "dpadSearch": {
+    "issue": 30,
+    "status": "Implemented; verification pending",
+    "upToFocus": true,
+    "okToSearch": true,
+    "downBackRestoresFocus": true,
+    "sidebarAndTopNavigation": true,
+    "heldUpDoesNotLeaveList": true
+  },
+  "subtitleReadAhead": {
+    "issue": 25,
+    "status": "unconfirmed test candidate",
+    "reproduced": "Future dialogue discarded when dense signs fill embedded ASS event cap",
+    "fix": "Defer whole packets; prune expired events near cap; preserve earliest pending cues on overflow",
+    "limits": {
+      "assEventsPerTrack": 10000,
+      "pendingPackets": 4096,
+      "pendingBytes": 33554432
+    },
+    "externalTimelineRetained": true,
+    "seekClearsDeferred": true,
+    "otherTracksContinue": true,
+    "openSubtitlesTimeoutChanged": true,
+    "hardwareVerified": false
+  },
+  "subtitleDns": {
+    "issue": 25,
+    "status": "unconfirmed test candidate",
+    "reproducedClass": "Pinned curl 8.23.0 subtitle transfer remains blocked when resolver pthread creation fails",
+    "route": "Console IPv4 DNS on the existing subtitle background worker, for every new redirect host",
+    "curlDnsWorkerRequired": false,
+    "maxLookupMs": 5000,
+    "maxAttempts": 2,
+    "maxRedirects": 8,
+    "totalDeadlineMs": 60000,
+    "maxDecodedBytes": 8388608,
+    "privatePerRequestDns": true,
+    "tlsHostnameRetained": true,
+    "accountAndAddonTransportUnchanged": true,
+    "hardwareVerified": false
+  }
+}

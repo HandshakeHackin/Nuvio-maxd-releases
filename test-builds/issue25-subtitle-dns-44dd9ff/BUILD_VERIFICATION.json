@@ -1,0 +1,43 @@
+{
+  "version": "1.0.1.10-native-experimental",
+  "sourceCommit": "44dd9ff29de10a452ff7fc33e8823554a6effaa9",
+  "sourceDirty": false,
+  "signedRelease": false,
+  "publishedRelease": false,
+  "hardwareVerified": false,
+  "files": 198,
+  "sourceFiles": 1267,
+  "zipAllFilesMatch": true,
+  "nativeImageDeepExtractionMatches": true,
+  "sourceArchiveMatchesCommit": true,
+  "providerBundlesVerified": 20,
+  "hostChecksPassed": true,
+  "hostSuiteStartCommit": "44dd9ff29de10a452ff7fc33e8823554a6effaa9",
+  "subtitleReadAheadRegressionsPassed": 3,
+  "subtitleBaselineRegressionReproduced": true,
+  "reporterMediaAssetReproduced": false,
+  "rootCauseConfirmedOnConsole": false,
+  "hostSuiteResumedAfterLocalSocketPermissionFailure": false,
+  "openSubtitlesTimeoutChanged": true,
+  "subtitleNativeTransportRegressionsPassed": 17,
+  "subtitleParallelPlaybackTransfersPassed": 6,
+  "subtitleHostAndTargetAbiBridgePassed": true,
+  "nativeConsoleDnsCallPathVerified": true,
+  "trackedComponents": 47,
+  "menuPreviewsWithoutGlErrors": 63,
+  "nativeDependencyOutputs": 768,
+  "artifacts": {
+    "PPSA99288.zip": {
+      "bytes": 48230071,
+      "sha256": "53358a1a63ef2b8dc2dc46e3fffd706c15240a0ddf31393847f69f24f9b7065d"
+    },
+    "PPSA99288.ffpfsc": {
+      "bytes": 50724864,
+      "sha256": "c4beda1937f2a3e51cf096d19f2e015293a39e162fdd95f09352a03fd6c98905"
+    },
+    "NuvioMaxd-1.0.1.10-source.tar.gz": {
+      "bytes": 48075974,
+      "sha256": "0feffbe0fdd1300a265dd0dbad286f272fa14659f27b41e21f38711f15ca9047"
+    }
+  }
+}
