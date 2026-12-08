@@ -1,4 +1,14 @@
-# Subtitle test candidate — 1.0.1.9
+# Subtitle download test — 1.0.1.10
+
+This build tries a fix for OpenSubtitles downloads timing out during playback.
+Subtitle downloads now use the console's DNS lookup on the existing background
+worker, including redirected downloads. HTTPS verification, retry and size limits
+remain in place. It also includes the earlier caption fix from 1.0.1.9.
+
+Please retest OpenSubtitles while the same affected source is playing in Native
+and EVO. This is an unconfirmed test; see [test details](TESTING-ISSUE25-SUBTITLE-DNS.md).
+
+# Earlier caption update — 1.0.1.9
 
 This build tries another fix for #25: subtitles disappearing after busy signs or
 on-screen text in Native and EVO. It keeps upcoming dialogue while older subtitle
@@ -8,7 +18,7 @@ and retest both engines, including a seek back through the scene.
 This is an unconfirmed test. The separate OpenSubtitles timeout is still being
 investigated. See [test details](TESTING-ISSUE25-READAHEAD.md).
 
-# Current feature candidate — 1.0.1.8
+# Controller and Search updates — 1.0.1.8
 
 Issue #30: use Up at the top of a browsing page to focus Search, then OK. Down or
 Back restores the prior focus. Top-navigation users can press Up from the tabs.

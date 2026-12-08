@@ -1,3 +1,19 @@
+# 1.0.1.10 — subtitle download timeout test (#25)
+
+Subtitle downloads resolve each new host through console DNS on the existing
+background worker. Every redirect keeps its original hostname for TLS and uses
+private address overrides. One request-wide 60-second deadline, at most eight
+redirects, one fresh DNS/connect retry and the 8 MiB decoded-body limit remain.
+No new resolver service or dependency version is introduced. Account and add-on
+transport remains unchanged. Diagnostics include phases and counts without URLs,
+credentials or subtitle content.
+
+The previous transport stalls with resolver-thread creation denied in real pinned
+curl 8.23.0. The new route passes that fixture plus cold-CDN redirects, six parallel
+playback transfers, strict TLS, cancellation, retries and bounds. Both host and
+PS5-compiled bridge tests verify resource cleanup, budgets and concurrent pools.
+The 1.0.1.9 caption fix is retained. Physical confirmation remains outstanding.
+
 # 1.0.1.9 — subtitle read-ahead test (#25)
 
 A reproduced ASS event-limit bug discarded future dialogue after dense sign

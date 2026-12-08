@@ -755,6 +755,8 @@
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.": "おまかせ、試合パネル、任意のダウンロード、最近の再生改善を維持しています。",
     "Press Up, then OK on Search, or use Triangle.": "上を押して検索でOK、または三角を使ってください。",
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "Native と EVO で、複雑な看板や画面内の文字の後に字幕が消える問題の修正を試みています。",
-    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "字幕バッファは現在のメモリ制限内で、この後のセリフを保持します。"
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "字幕バッファは現在のメモリ制限内で、この後のセリフを保持します。",
+    "Possible fix for subtitle download timeouts while a video is playing.": "動画の再生中に字幕のダウンロードがタイムアウトする問題の修正を試みています。",
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "字幕のダウンロードでは本体の DNS でリダイレクトを処理し、既存のサイズと再試行の制限を維持します。"
   }
 }

@@ -40,6 +40,13 @@ extern "C"
     /* Sets SO_NBIO on a socket. 0 on success. */
     int console_curl_nonblocking(int socket);
 
+    /* Subtitle-only synchronous lookup, on the caller's existing background
+     * thread. No curl resolver worker is needed. Uses the console's configured
+     * DNS, never an external resolver service. timeout_ms is a total lookup
+     * budget (1..5000 ms); returns 0 or an EAI_* error. */
+    int console_curl_resolve_ipv4(const char *name, char *address, size_t address_size,
+                                 int timeout_ms);
+
     /* The console's certificate authorities as a PEM file OpenSSL reads, for
      * CURLOPT_CAINFO: /system/common/cert/CA_LIST.cer with filesystem access
      * (elevated), /<sandbox word>/common/cert/CA_LIST.cer in the sandbox.

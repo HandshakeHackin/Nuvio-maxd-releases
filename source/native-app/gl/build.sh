@@ -122,7 +122,7 @@ sed '/^-Wl,--start-group$/d; /^-Wl,--end-group$/d; s/^-Wl,//' "$VLC_STATIC/link.
 for o in "${objs[@]}"; do [ -f "$o" ] || { echo "compile failed ($o)"; exit 1; }; done
 
 "$CXX" -std=c++20 -O2 -fno-exceptions -fno-rtti -c "$BP/tooling/native/app_crt.cpp" -o "$B/app_crt.o"
-for f in shims console_curl ps5_modules heap posix_fixes kernel_mem hui_runtime_shims; do
+for f in shims console_curl subtitle_dns ps5_modules heap posix_fixes kernel_mem hui_runtime_shims; do
 	"$CC" -O2 -w -I"$SDK/target/user/homebrew/include" -c "$NATIVE/$f.c" -o "$B/$f.o"
 done
 "$CC" -shared -nostdlib -fPIC -Wl,-soname,libSceVideodec2.sprx "$NATIVE/stubs/videodec2.c" -o "$B/stubs/libSceVideodec2.so"
@@ -148,7 +148,7 @@ read -r -a DEPS <<< "$("$SDK/bin/prospero-pkg-config" --static --libs libcurl li
 	--allow-multiple-definition --exclude-libs=ALL --defsym=__isthreaded=vlc_ps5_isthreaded \
 	--defsym=__cxa_thread_atexit_impl=0 --defsym=__syscall=0 \
 	-u ps5_agc_gate2_run \
-	"$B/app_crt.o" "$B/shims.o" "$B/console_curl.o" "$B/ps5_modules.o" "$B/heap.o" "$B/posix_fixes.o" "$B/kernel_mem.o" "$B/hui_runtime_shims.o" \
+	"$B/app_crt.o" "$B/shims.o" "$B/console_curl.o" "$B/subtitle_dns.o" "$B/ps5_modules.o" "$B/heap.o" "$B/posix_fixes.o" "$B/kernel_mem.o" "$B/hui_runtime_shims.o" \
 	"${objs[@]}" \
 	--start-group \
 	@"$B/vlc-link.rsp" "$HB/quickjs/libquickjs.a" "$GL/lib/libPS5OpenGL.a" "$HB/libdht.a" "$HB/libminiupnpc.a" "$HB/libfribidi.a" "${DEPS[@]}" \
@@ -157,7 +157,7 @@ read -r -a DEPS <<< "$("$SDK/bin/prospero-pkg-config" --static --libs libcurl li
 	--end-group \
 	--as-needed "$SDK"/target/lib/*.so "$B"/stubs/*.so "$GL/lib/libSceAgc.so" "$GL/lib/libSceAgcDriver.so"
 
-python3 "$ROOT/tools/verify_curl_socket.py" "$B/pie.elf"
+python3 "$ROOT/tools/verify_curl_socket.py" "$B/pie.elf" "$B/subtitle_dns.o"
 python3 "$ROOT/tools/verify_vlc_picture_hooks.py" "$B/pie.elf"
 
 python3 "$NATIVE/check_imports.py" "$B/pie.elf" "$SDK/target/lib" "$B/stubs" "$GL/lib"

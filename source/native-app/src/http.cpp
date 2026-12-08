@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <chrono>
 #include <limits>
+#include <map>
 #include <mutex>
 
 #include "util.h"
@@ -58,7 +59,7 @@ void http_init(const std::string& ca_bundle_path) {
 const std::string& http_ca_bundle() { return g_ca_bundle; }
 
 #ifdef PLATFORM_PS5_NATIVE
-extern "C" int console_curl_nonblocking(int socket);  // native/console_curl.c
+#include "../native/console_curl.h"
 
 static int on_socket(void*, curl_socket_t s, curlsocktype) {
 	console_curl_nonblocking(s);  // without it a finished request can hang
@@ -114,10 +115,20 @@ static int progress_cb(void* clientp, curl_off_t, curl_off_t, curl_off_t, curl_o
 	return (cancel && cancel->load()) ? 1 : 0;
 }
 
+// A subtitle hop supplies a private, already resolved address. The URL keeps
+// its hostname for SNI, certificate verification and HTTP Host. Neither the
+// override nor a connection/cookie jar is shared with other requests.
+struct SubtitleRoute {
+    std::string address;
+    std::chrono::steady_clock::time_point deadline;
+    std::string redirect;
+    CURLcode result=CURLE_FAILED_INIT;
+};
+
 static HttpResponse perform(const std::string& url, const std::string* post_body, long timeout_s,
                             const std::atomic<bool>* cancel, const std::vector<std::string>& headers, bool https_only = false,
                             const std::string& content_type = "application/json", bool redirects = true,
-                            bool subtitle = false, size_t body_limit = 0) {
+                            bool subtitle = false, size_t body_limit = 0, SubtitleRoute* route = nullptr) {
 	HttpResponse r;
 	if (cancel && cancel->load()) { r.error="cancelled"; return r; }
 	CURL* c = curl_easy_init();
@@ -126,6 +137,11 @@ static HttpResponse perform(const std::string& url, const std::string* post_body
 		return r;
 	}
 	char errbuf[CURL_ERROR_SIZE] = {0};
+	struct curl_slist* resolved = route ? curl_slist_append(nullptr,route->address.c_str()) : nullptr;
+	if(route && !resolved) {
+		route->result=CURLE_OUT_OF_MEMORY;r.error=curl_easy_strerror(route->result);
+		curl_easy_cleanup(c);return r;
+	}
 	BodySink sink{&r.body, body_limit ? body_limit : subtitle ? 8u * 1024 * 1024 : 64u * 1024 * 1024};
 	struct curl_slist* hdrs = nullptr;
 	for (auto& h : headers) hdrs = curl_slist_append(hdrs, h.c_str());
@@ -148,7 +164,8 @@ static HttpResponse perform(const std::string& url, const std::string* post_body
 	curl_easy_setopt(c, CURLOPT_HEADERDATA, &r);
 	if (!g_ca_bundle.empty() && file_exists(g_ca_bundle)) curl_easy_setopt(c, CURLOPT_CAINFO, g_ca_bundle.c_str());
 	http_setup_handle(c);
-    if(subtitle)http_share_playback_dns(c);
+    if(subtitle && !route)http_share_playback_dns(c);
+    if(route)curl_easy_setopt(c,CURLOPT_RESOLVE,resolved);
 	if (cancel) {
 		curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
 		curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, progress_cb);
@@ -162,8 +179,8 @@ static HttpResponse perform(const std::string& url, const std::string* post_body
 	}
 
 	CURLcode rc = CURLE_OK;
-	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeout_s);
-	for (int attempt=0; attempt<(subtitle ? 2 : 1); ++attempt) {
+	const auto deadline = route ? route->deadline : std::chrono::steady_clock::now() + std::chrono::seconds(timeout_s);
+	for (int attempt=0; attempt<(subtitle && !route ? 2 : 1); ++attempt) {
 		if (cancel && cancel->load()) { rc=CURLE_ABORTED_BY_CALLBACK; break; }
 		if (subtitle) {
 			const auto remaining=std::chrono::duration_cast<std::chrono::milliseconds>(deadline-std::chrono::steady_clock::now()).count();
@@ -195,10 +212,108 @@ static HttpResponse perform(const std::string& url, const std::string* post_body
 	curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &r.status);
 	char* ct = nullptr;
 	if (curl_easy_getinfo(c, CURLINFO_CONTENT_TYPE, &ct) == CURLE_OK && ct) r.content_type = ct;
+	if(route) {
+		char* next=nullptr;
+		curl_easy_getinfo(c,CURLINFO_REDIRECT_URL,&next);
+		if(next) {
+			const size_t length=strnlen(next,8193);
+			if(length>8192) {rc=CURLE_URL_MALFORMAT;r.error=curl_easy_strerror(rc);}
+			else route->redirect.assign(next,length);
+		}
+		route->result=rc;
+	}
 	if (hdrs) curl_slist_free_all(hdrs);
 	curl_easy_cleanup(c);
+	if(resolved)curl_slist_free_all(resolved);
 	return r;
 }
+
+#ifdef PLATFORM_PS5_NATIVE
+namespace {
+CURLcode subtitle_target(const std::string& url,std::string& host,std::string& port) {
+    if(url.empty() || url.size()>8192)return CURLE_URL_MALFORMAT;
+    CURLU* parsed=curl_url();
+    if(!parsed)return CURLE_OUT_OF_MEMORY;
+    const auto part=[&](CURLUPart which,std::string& out,unsigned flags=0) {
+        char* value=nullptr;const auto rc=curl_url_get(parsed,which,&value,flags);
+        if(rc==CURLUE_OK && value)out=value;
+        curl_free(value);return rc==CURLUE_OK;
+    };
+    std::string scheme;
+    CURLcode result=CURLE_URL_MALFORMAT;
+    if(curl_url_set(parsed,CURLUPART_URL,url.c_str(),CURLU_NON_SUPPORT_SCHEME)==CURLUE_OK &&
+       part(CURLUPART_SCHEME,scheme)) {
+        if(scheme!="http" && scheme!="https")result=CURLE_UNSUPPORTED_PROTOCOL;
+        else if(part(CURLUPART_HOST,host) && part(CURLUPART_PORT,port,CURLU_DEFAULT_PORT))
+            result=host.size()<=253 && host.find(':')==std::string::npos ? CURLE_OK : CURLE_COULDNT_RESOLVE_HOST;
+    }
+    curl_url_cleanup(parsed);return result;
+}
+
+HttpResponse console_subtitle(const std::string& url,const std::atomic<bool>* cancel) {
+    const auto begin=std::chrono::steady_clock::now();
+    const auto deadline=begin+std::chrono::seconds(60);
+    const auto remaining=[&] {return std::chrono::duration_cast<std::chrono::milliseconds>(deadline-std::chrono::steady_clock::now()).count();};
+    HttpResponse response;
+    CURLcode code=CURLE_OK;
+    const char* stage="dns";
+    int attempts=0,redirects=0,native_error=0;
+    // One fresh retry for a resolver/connect timeout before a final response.
+    // All hops and both attempts share this single 60-second deadline.
+    for(int attempt=0;attempt<2;++attempt) {
+        ++attempts;
+        bool final_response=false;
+        std::map<std::string,std::string> addresses;
+        std::string target=url;
+        for(int hop=0;hop<=8;++hop) {
+            response=HttpResponse{};
+            if(cancel && cancel->load()) {code=CURLE_ABORTED_BY_CALLBACK;break;}
+            if(remaining()<=0) {code=CURLE_OPERATION_TIMEDOUT;break;}
+            std::string host,port;
+            stage="url";code=subtitle_target(target,host,port);
+            if(code!=CURLE_OK)break;
+            stage="dns";native_error=0;
+            auto found=addresses.find(host);
+            if(found==addresses.end()) {
+                char address[16]={0};
+                const auto budget=std::min<int64_t>(5000,remaining());
+                if(budget<=0) {code=CURLE_OPERATION_TIMEDOUT;break;}
+                native_error=console_curl_resolve_ipv4(host.c_str(),address,sizeof(address),int(budget));
+                if(cancel && cancel->load()) {code=CURLE_ABORTED_BY_CALLBACK;break;}
+                if(remaining()<=0) {code=CURLE_OPERATION_TIMEDOUT;break;}
+                if(native_error || !address[0]) {code=CURLE_COULDNT_RESOLVE_HOST;break;}
+                found=addresses.emplace(host,address).first;
+            }
+            SubtitleRoute route{host+":"+port+":"+found->second,deadline,{},CURLE_FAILED_INIT};
+            stage="transfer";
+            response=perform(target,nullptr,60,cancel,{},false,"application/json",false,true,0,&route);
+            code=route.result;
+            if(code!=CURLE_OK)break;
+            if(response.status>=300 && response.status<400 && !route.redirect.empty()) {
+                if(hop==8) {code=CURLE_TOO_MANY_REDIRECTS;break;}
+                target=std::move(route.redirect);++redirects;
+                continue;
+            }
+            // A final HTTP response (including 4xx/5xx) is never retried as DNS.
+            stage="http";
+            final_response=true;break;
+        }
+        if(final_response)break;
+        if(cancel && cancel->load())break;
+        const bool transient=code==CURLE_COULDNT_RESOLVE_HOST || code==CURLE_COULDNT_CONNECT || code==CURLE_OPERATION_TIMEDOUT;
+        const bool no_final_response=response.status==0 || (response.status>=300 && response.status<400);
+        if(!transient || !no_final_response || !response.body.empty())break;
+    }
+    if(cancel && cancel->load())response.error="cancelled";
+    else if(code!=CURLE_OK && response.error.empty())response.error=curl_easy_strerror(code);
+    const auto elapsed=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-begin).count();
+    // Counts and phases only: no hostname, URL, credentials or subtitle text.
+    dlog("subtitles: console DNS route stage=%s attempts=%d redirects=%d curl=%d native_dns=%d http=%ld bytes=%zu elapsed_ms=%lld",
+         stage,attempts,redirects,int(code),native_error,response.status,response.body.size(),static_cast<long long>(elapsed));
+    return response;
+}
+} // namespace
+#endif
 
 HttpResponse http_get(const std::string& url, long timeout_s, const std::atomic<bool>* cancel,
                       const std::vector<std::string>& headers) {
@@ -206,7 +321,11 @@ HttpResponse http_get(const std::string& url, long timeout_s, const std::atomic<
 }
 
 HttpResponse http_get_subtitle(const std::string& url, const std::atomic<bool>* cancel) {
+#ifdef PLATFORM_PS5_NATIVE
+	return console_subtitle(url,cancel);
+#else
 	return perform(url, nullptr, 60, cancel, {}, false, "application/json", true, true);
+#endif
 }
 
 HttpResponse http_post_json(const std::string& url, const std::string& body, long timeout_s,

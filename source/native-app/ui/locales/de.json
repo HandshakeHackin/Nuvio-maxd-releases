@@ -1663,6 +1663,8 @@
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.": "Behält Pick for Me, Spielinfos, optionale Downloads und die letzten Wiedergabe-Updates bei.",
     "Press Up, then OK on Search, or use Triangle.": "Nach oben und dann bei Suche OK drücken oder Dreieck verwenden.",
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "Mögliche Korrektur für verschwindende Untertitel nach dichten Schildern oder Bildschirmtext in Native und EVO.",
-    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "Der Untertitelpuffer behält kommende Dialoge innerhalb der bisherigen Speichergrenzen."
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "Der Untertitelpuffer behält kommende Dialoge innerhalb der bisherigen Speichergrenzen.",
+    "Possible fix for subtitle download timeouts while a video is playing.": "Mögliche Korrektur für Zeitüberschreitungen beim Untertitel-Download während der Videowiedergabe.",
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "Untertitel-Downloads nutzen Konsolen-DNS für Weiterleitungen; Größen- und Wiederholungsgrenzen bleiben erhalten."
   }
 }

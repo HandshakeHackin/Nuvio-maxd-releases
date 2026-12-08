@@ -755,6 +755,8 @@
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.": "Conserve Choisir pour moi, le panneau du match, les téléchargements optionnels et les améliorations de lecture.",
     "Press Up, then OK on Search, or use Triangle.": "Appuyez sur Haut puis OK dans Recherche, ou utilisez Triangle.",
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "Correction possible des sous-titres qui disparaissent après des panneaux chargés ou du texte à l’écran dans Native et EVO.",
-    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "Le tampon des sous-titres conserve les prochains dialogues dans les limites de mémoire existantes."
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "Le tampon des sous-titres conserve les prochains dialogues dans les limites de mémoire existantes.",
+    "Possible fix for subtitle download timeouts while a video is playing.": "Correction possible des délais d’attente lors du téléchargement des sous-titres pendant la lecture.",
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "Les téléchargements de sous-titres utilisent le DNS de la console pour les redirections, avec les limites de taille et de tentatives existantes."
   }
 }

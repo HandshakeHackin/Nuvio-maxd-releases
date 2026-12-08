@@ -755,6 +755,8 @@
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.": "يحتفظ باختر لي ولوحة المباراة والتنزيلات الاختيارية وتحسينات التشغيل الأخيرة.",
     "Press Up, then OK on Search, or use Triangle.": "اضغط أعلى ثم OK في البحث، أو استخدم المثلث.",
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "إصلاح محتمل لاختفاء الترجمة بعد اللافتات الكثيفة أو النصوص على الشاشة في Native وEVO.",
-    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "يحتفظ مخزن الترجمة بالحوارات القادمة ضمن حدود الذاكرة الحالية."
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "يحتفظ مخزن الترجمة بالحوارات القادمة ضمن حدود الذاكرة الحالية.",
+    "Possible fix for subtitle download timeouts while a video is playing.": "إصلاح محتمل لانتهاء مهلة تنزيل الترجمة أثناء تشغيل الفيديو.",
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "تستخدم تنزيلات الترجمة DNS الجهاز لإعادة التوجيه، مع الحفاظ على حدود الحجم وإعادة المحاولة الحالية."
   }
 }

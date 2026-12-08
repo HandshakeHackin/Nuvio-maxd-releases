@@ -755,6 +755,8 @@
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.": "保留帮我选、比赛面板、可选下载和最近的播放更新。",
     "Press Up, then OK on Search, or use Triangle.": "按向上，然后在搜索中按 OK，或使用三角键。",
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "尝试修复 Native 和 EVO 中密集标牌或屏幕文字之后字幕消失的问题。",
-    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "字幕缓冲在现有内存限制内保留即将显示的对话。"
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "字幕缓冲在现有内存限制内保留即将显示的对话。",
+    "Possible fix for subtitle download timeouts while a video is playing.": "尝试修复视频播放期间下载字幕超时的问题。",
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "字幕下载通过主机 DNS 处理重定向，并保留现有的文件大小和重试限制。"
   }
 }

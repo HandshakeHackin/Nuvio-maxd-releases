@@ -755,6 +755,8 @@
     "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.": "골라 주세요, 경기 패널, 선택적 다운로드 및 최근 재생 업데이트를 유지합니다.",
     "Press Up, then OK on Search, or use Triangle.": "위쪽을 누른 뒤 검색에서 OK를 누르거나 세모를 사용하세요.",
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "Native와 EVO에서 복잡한 간판이나 화면 속 글자 이후 자막이 사라지는 문제의 수정을 시도합니다.",
-    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "자막 버퍼가 기존 메모리 한도 내에서 다음 대사를 보관합니다."
+    "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "자막 버퍼가 기존 메모리 한도 내에서 다음 대사를 보관합니다.",
+    "Possible fix for subtitle download timeouts while a video is playing.": "동영상 재생 중 자막 다운로드 시간이 초과되는 문제의 수정을 시도합니다.",
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "자막 다운로드는 콘솔 DNS로 리디렉션을 처리하며 기존 크기 및 재시도 제한을 유지합니다."
   }
 }

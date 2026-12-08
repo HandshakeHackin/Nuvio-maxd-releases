@@ -1,3 +1,10 @@
+1.0.1.10 subtitle DNS candidate
+
+No dependency versions change. Strictly recheck pinned sources and native outputs.
+Use a new private VLC copy, retained configured caches and fresh app/output roots.
+The threaded host curl fixture uses the app's existing verified curl 8.23.0 pin.
+Preserve previous workspaces, toolchains, downloads, builds, tags and assets.
+
 1.0.1.9 subtitle read-ahead candidate
 
 No dependency versions change. Recheck all pinned sources and native outputs.

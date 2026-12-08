@@ -1,4 +1,14 @@
-# Subtitle test candidate — 1.0.1.9
+# Subtitle download test — 1.0.1.10
+
+This build tries a fix for OpenSubtitles downloads timing out during playback.
+Subtitle downloads now use the console's DNS lookup on the existing background
+worker, including redirected downloads. HTTPS verification, retry and size limits
+remain in place. It also includes the earlier caption fix from 1.0.1.9.
+
+Please retest OpenSubtitles while the same affected source is playing in Native
+and EVO. This is an unconfirmed test; see [test details](source/native-app/TESTING-ISSUE25-SUBTITLE-DNS.md).
+
+# Earlier caption update — 1.0.1.9
 
 This build tries another fix for #25: subtitles disappearing after busy signs or
 on-screen text in Native and EVO. It keeps upcoming dialogue while older subtitle
