@@ -38,7 +38,7 @@ struct Session {
  void watch_stop(bool){watching=false;++stops;live_recovery_channels_.clear();}
  void live_play(const live_tv::Channel& c,const std::optional<int>&,bool){if(watching)throw std::runtime_error("overlapping connections");watching=true;played.push_back(c);}
  void diagnostic_menu(){}
- template<class T,class W,class D>void bg(W work,D done){worker=[this,work,done]{auto result=std::make_shared<T>(work());ready=[result,done]{done(*result);};};}
+ template<class T>void bg(std::function<T()> work,std::function<void(T&)> done,bool=false){worker=[this,work=std::move(work),done=std::move(done)]{auto result=std::make_shared<T>(work());ready=[result,done]{done(*result);};};}
  void live_reliability_reset();bool live_try_recovery();void live_reliability_menu(bool);
  void connection_health_menu();void connection_health_check();std::string connection_health_summary() const;
 };
