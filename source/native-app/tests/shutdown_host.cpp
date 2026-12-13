@@ -10,11 +10,12 @@
 
 namespace sx {
 std::vector<std::string> events;
+std::weak_ptr<std::atomic<bool>> health_observer;
 struct Boundary {
     std::string name;
     void shutdown() { events.push_back(name); }
     void close() { events.push_back(name); }
-    void stop() { events.push_back(name); }
+    void stop() { if(name=="tasks")if(const auto cancel=health_observer.lock())assert(*cancel);events.push_back(name); }
     void cancel() { events.push_back(name); }
 };
 namespace bt {
@@ -78,6 +79,7 @@ int main() {
     }
     sx::events.clear();
     sx::Session session;
+    session.health_cancel_=std::make_shared<std::atomic<bool>>(false);sx::health_observer=session.health_cancel_;
     session.media_cancel_ = std::make_shared<std::atomic<bool>>(false);
     session.media_play_cancel_ = std::make_shared<std::atomic<bool>>(false);
     session.device_cancel_ = std::make_shared<std::atomic<bool>>(false);
@@ -94,7 +96,7 @@ int main() {
     session.updater_.closing = true;
     session.shutdown();
     assert(*session.live_usb_cancel_ && *session.live_guide_cancel_ && *session.series_updates_cancel_ && *session.iptv_cancel_ && *session.iptv_probe_cancel_ && *session.live_cancel_ && *episode_cancel && *session.device_cancel_ && *session.d_cancel_ && *session.d_stream_cancel_);
-    assert(*session.person_cancel_ && *session.cast_cancel_ && *session.picker_cancel_);
+    assert(*session.person_cancel_ && *session.cast_cancel_ && *session.picker_cancel_ && *session.health_cancel_);
     assert(!session.watching && *session.media_cancel_ && *session.media_play_cancel_ && !session.media_reporter_);
     session.updater_.finish_exit();
     assert(session.updater_.handed_off);

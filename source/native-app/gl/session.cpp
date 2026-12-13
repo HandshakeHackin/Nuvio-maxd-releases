@@ -235,6 +235,7 @@ bool Session::init(const std::string &base_dir, const std::string &data_dir, hui
 
 void Session::shutdown()
 {
+    if(health_cancel_)*health_cancel_=true;
     search_keyboard_cancel();
     ime_.cancel();text_done_=nullptr;
     if(integrity_cancel_)*integrity_cancel_=true;
