@@ -26,6 +26,7 @@ inline bool save_json(const std::string& path, const json& j) {
 
 struct Session {
     void diagnostic_menu();void diagnostic_qr();void watch_fail(const std::string&);
+    bool live_try_recovery(){return false;} // This fixture plays torrent/VOD items; live recovery has its own Session fixture.
     void watch_stop(bool){watching=false;++w_gen_;}
     void detail_load_streams(const std::string& video,const std::string&){requested_video=video;}
     std::string requested_video;

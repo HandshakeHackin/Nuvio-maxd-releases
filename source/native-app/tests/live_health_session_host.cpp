@@ -8,6 +8,9 @@ int main(int argc,char** argv) try {
  json scenes;
  const auto capture=[&](const char* key){scenes[key]={{"title",s.dropdown.title},{"message",s.dropdown.message},{"options",s.dropdown.options},{"wide",s.dropdown.wide}};};
  for(int n=0;n<3;++n){live_tv::Channel c;c.id=std::to_string(n);c.url="https://private.invalid/secret";c.headers={"Authorization: credential-secret"};s.live_recovery_channels_.push_back(c);}
+ s.w_item_.type="iptv-movie";require(!s.live_try_recovery(),"IPTV VOD is excluded from live recovery");s.w_item_.type="tv";
+ s.multiview_active=true;require(!s.live_try_recovery(),"multiview is excluded from automatic recovery");s.multiview_active=false;
+ s.profile_ready_=false;require(!s.live_try_recovery(),"recovery needs the active profile");s.profile_ready_=true;
  for(int n=0;n<3;++n)require(s.live_try_recovery(),"backup attempt starts");
  require(s.stops==3&&s.played.size()==3&&s.played[2].id=="2"&&!s.live_try_recovery(),"recovery budget remains consumed across switches");
  require(s.played[0].headers[0]=="Authorization: credential-secret","provider headers preserved only for selected backup");
