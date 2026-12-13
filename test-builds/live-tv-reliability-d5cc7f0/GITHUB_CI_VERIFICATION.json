@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "d5cc7f0ade4c720fc650b7d180561643c31004b8",
+  "runId": 49109813518,
+  "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/49109813518",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 151066726308,
+      "name": "vlc-playback",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/49109813518/job/151066726308"
+    },
+    {
+      "id": 151066726502,
+      "name": "account-and-transport",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/49109813518/job/151066726502"
+    }
+  ],
+  "newFeatureMarkersVerified": 7,
+  "menuScenesWithoutGlErrors": 390,
+  "physicalHardwareVerified": false
+}
+
