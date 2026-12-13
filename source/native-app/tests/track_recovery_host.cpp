@@ -18,14 +18,18 @@ struct Session {
     struct Track {int stream;std::string label,lang;bool is_default=false,forced=false,hearing_impaired=false;};
     struct PlayerBoundary {
         std::vector<Track> tracks;
+        std::vector<Track> audio;
+        bool rewind=false;
+        int selected_audio=-1;
         uint64_t generation=1;
         double target=-1,delay=0;
         bool paused=true;
         uint64_t revision()const{return generation;}
         std::vector<Track> subtitle_tracks()const{return tracks;}
-        std::vector<Track> audio_tracks()const{return {};}
+        std::vector<Track> audio_tracks()const{return audio;}
+        bool timeshift_active()const{return rewind;}
         void seek(double t){target=t;}
-        void select_audio(int){}
+        void select_audio(int stream){selected_audio=stream;}
         void set_audio_delay(double d){delay=d;}
         bool set_audio_gain(int){return true;}
     } player_;
@@ -84,5 +88,11 @@ int main() {
     assert(s.prefs_.subtitle_delay_ms==0 && s.manual_timing==2);
     in={};in.pressed=hui::action_bit(hui::Action::west);s.menu_input(in);
     assert(s.options_opened==1 && !s.playing.menu && s.prefs_.subtitle_delay_ms==0);
+    s.player_.audio={{5,"English","eng"}};s.playing.audio_tracks={"English"};
+    s.playing.menu=true;s.playing.menu_column=0;s.playing.menu_row=0;s.player_.rewind=true;
+    in={};in.pressed=hui::action_bit(hui::Action::confirm);s.menu_input(in);
+    assert(s.player_.selected_audio==-1);
+    s.player_.rewind=false;s.menu_input(in);assert(s.player_.selected_audio==5);
+    std::cout<<"Production Session: live rewind protects audio-track selection and ordinary playback still switches tracks passed\n";
     std::cout<<"Production Session: renumbered subtitles, explicit Off, external cues, missing/ambiguous tracks and chapter controller navigation passed\n";
 }
