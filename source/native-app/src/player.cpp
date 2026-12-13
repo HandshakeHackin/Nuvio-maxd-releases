@@ -174,6 +174,8 @@ void Player::open(const Options& opts) {
 		return;
 	}
 	opts_ = opts;
+    timeshift_active_=false;
+    timeshift_=(opts.live_tv && !opts.preview && opts.timeshift_bytes) ? std::make_unique<LiveTimeshift>(opts.timeshift_bytes) : nullptr;
     audio_delay_=std::isfinite(opts.audio_delay)?std::clamp(opts.audio_delay,-2.0,2.0):0;
     gain_percent_=std::clamp(opts.gain_percent,50,300);pcm_.set_gain(gain_percent_);pcm_.set_night_mode(opts.night_mode);
 	evo_presenter_ = opts.evo ? std::make_unique<EvoPresenter>() : nullptr;
@@ -234,6 +236,7 @@ void Player::close() {
 	aq_.abort();
 	fq_cv_.notify_all();
 	if (demux_.joinable()) demux_.join();  // joins the decoder threads too
+    timeshift_active_=false;timeshift_.reset();
 	evo_presenter_.reset();
 	pcm_.close();
 	vq_.flush(); aq_.flush(); packet_storage_.reset();
@@ -263,7 +266,7 @@ int Player::interrupt_cb(void* opaque) {
 	auto* p = static_cast<Player*>(opaque);
 	// Interrupt a packet read for a pending seek, not the seek operation itself.
 	// There is no wall deadline that cuts a slow stream off.
-	return p->abort_ || (p->demux_reading_ && p->seek_pending_) ? 1 : 0;
+	return p->abort_ || (!p->timeshift_active_ && p->demux_reading_ && p->seek_pending_) ? 1 : 0;
 }
 
 double Player::to_sec(int64_t ts, double tb) const {
@@ -351,7 +354,7 @@ void Player::demux_run() {
 	io_hooks_.http_only = opts_.live_tv || http_credentials::scoped(opts_.headers);
 	io_hooks_.headers = opts_.headers;
 	io_hooks_.abort = &abort_;
-	io_hooks_.read_interrupt = &seek_pending_;
+	io_hooks_.read_interrupt = opts_.timeshift_bytes ? nullptr : &seek_pending_;
 	NetStream::install(fmt_, &io_hooks_);
 	dlog("player: opening stream");
 	bool torrent = TorrentStream::is_url(opts_.url);
@@ -368,7 +371,7 @@ void Player::demux_run() {
 			return;
 		}
 		if (torrent) TorrentStream::set_read_interrupt(main_pb_, &seek_pending_);
-		else NetStream::set_read_interrupt(main_pb_, &seek_pending_);
+		else NetStream::set_read_interrupt(main_pb_, opts_.timeshift_bytes ? nullptr : &seek_pending_);
 		fmt_->pb = main_pb_;
 		fmt_->flags |= AVFMT_FLAG_CUSTOM_IO;
 		// Matroska keeps tags, attachments and its index at the end of the
@@ -584,9 +587,33 @@ void Player::demux_run() {
 	if (vs >= 0) video_ = std::thread([this] { video_thread(); });
 	if (as >= 0 && pcm_.is_open()) audio_ = std::thread([this] { audio_thread(); });
 
+    if(timeshift_ && duration_<=0) {
+        // Only the capture worker reads the live demuxer. Cached seeks never
+        // interrupt its HTTP connection or ask the provider for another stream.
+        io_hooks_.read_interrupt=nullptr;
+        NetStream::set_read_interrupt(main_pb_,nullptr);
+        std::vector<double> bases;
+        for(unsigned n=0;n<fmt_->nb_streams;++n)bases.push_back(av_q2d(fmt_->streams[n]->time_base));
+        audio_switch_=-1;timeshift_active_=true;
+        try { timeshift_->start([this,bases,vs,as](AVPacket* packet,LiveTimeshift::Stamp& stamp) {
+            const int result=av_read_frame(fmt_,packet);
+            if(result>=0 && packet->stream_index>=0 && size_t(packet->stream_index)<bases.size()) {
+                const auto tb=bases[size_t(packet->stream_index)];
+                stamp.pts=to_sec(packet->pts!=AV_NOPTS_VALUE?packet->pts:packet->dts,tb);
+                stamp.clock=to_sec(packet->dts!=AV_NOPTS_VALUE?packet->dts:packet->pts,tb);
+                stamp.anchor=packet->stream_index==(vs>=0?vs:as);
+                if(vs<0 && stamp.anchor)packet->flags|=AV_PKT_FLAG_KEY;
+            }
+            return result;
+        },&abort_); } catch(...) {
+            timeshift_active_=false;timeshift_.reset();
+            fail("Could not start live rewind. Disable live rewind and retry the channel.");
+        }
+    }
+
 	AVPacket* pkt = av_packet_alloc();
 	int errors = 0;
-	while (!abort_) {
+	while (!abort_ && state_!=State::Failed) {
 		double target = -1;
 		bool claimed_seek = false;
 		struct SeekCompletion {
@@ -671,7 +698,16 @@ void Player::demux_run() {
         }
 
 		demux_reading_ = true;
-		r = av_read_frame(fmt_, pkt);
+        if(timeshift_active_) {
+            const auto result=timeshift_->read(pkt);
+            if(result==LiveTimeshift::Read::expired) {
+                const auto window=timeshift_->snapshot();
+                if(window.ready)do_seek(window.first);
+                delay_ms(10);demux_reading_=false;continue;
+            }
+            if(result==LiveTimeshift::Read::waiting){delay_ms(10);demux_reading_=false;continue;}
+            r=result==LiveTimeshift::Read::packet?0:result==LiveTimeshift::Read::ended?AVERROR_EOF:AVERROR(EIO);
+        } else r = av_read_frame(fmt_, pkt);
 		demux_reading_ = false;
 		if (seek_pending_) { av_packet_unref(pkt); continue; }
 		if (r < 0) {
@@ -679,13 +715,14 @@ void Player::demux_run() {
 			// The download gave up (not the end of the video): say so,
 			// rather than ending playback as if the video were over.
 			std::string why;
-			if (NetStream* ns = main_pb_ ? NetStream::of(main_pb_) : nullptr) why = ns->failure();
+			if (!timeshift_active_)if (NetStream* ns = main_pb_ ? NetStream::of(main_pb_) : nullptr) why = ns->failure();
 			if (TorrentStream* ts = main_pb_ ? TorrentStream::of(main_pb_) : nullptr) why = ts->failure();
 			if (!why.empty()) {
 				fail("The stream stopped (" + why + ")");
 				break;
 			}
-			bool at_end = r == AVERROR_EOF || (fmt_->pb && avio_feof(fmt_->pb));
+			bool at_end = r == AVERROR_EOF || (!timeshift_active_ && fmt_->pb && avio_feof(fmt_->pb));
+            if(timeshift_active_ && !at_end){fail("The live stream or rewind buffer stopped. Retry the channel or disable pause and rewind.");break;}
 			if (!at_end && ++errors < 60) {
 				delay_ms(100);
 				continue;
@@ -717,6 +754,7 @@ void Player::demux_run() {
 		}
 	}
 	av_packet_free(&pkt);
+    if(timeshift_active_){abort_=true;timeshift_->join();}
 
 	vq_.abort();
 	aq_.abort();
@@ -744,6 +782,9 @@ void Player::demux_run() {
 }
 
 void Player::do_seek(double target, bool switching_audio) {
+    if(timeshift_active_) {
+        if(!timeshift_->seek(target)){seek_rejected_=true;seek_refill_=false;buffering_=false;apply_run_state();return;}
+    }
     const bool torrent = TorrentStream::is_url(opts_.url);
     const double anchor = position();
     struct DeadlineGuard {
@@ -756,7 +797,7 @@ void Player::do_seek(double target, bool switching_audio) {
 	// FFmpeg can load deferred cues here without discarding the decoders/tracks.
 	const bool was_quick = quick_.exchange(false);
 	if (was_quick && main_pb_) main_pb_->seekable = AVIO_SEEKABLE_NORMAL;
-	if (fmt_->pb) { fmt_->pb->error = 0; fmt_->pb->eof_reached = 0; }
+	if (!timeshift_active_ && fmt_->pb) { fmt_->pb->error = 0; fmt_->pb->eof_reached = 0; }
 	int64_t ts = int64_t((target + start_offset_) * AV_TIME_BASE);
 	// A playlist may begin its video a few milliseconds after its audio.
 	// HLS refuses timestamps before its first video packet, even for target 0.
@@ -764,7 +805,7 @@ void Player::do_seek(double target, bool switching_audio) {
 	if (index >= 0 && fmt_->streams[index]->start_time != AV_NOPTS_VALUE)
 		ts = std::max(ts, av_rescale_q(fmt_->streams[index]->start_time,
 		    fmt_->streams[index]->time_base, AV_TIME_BASE_Q));
-	int r = avformat_seek_file(fmt_, -1, INT64_MIN, ts, ts, 0);
+	int r = timeshift_active_ ? 0 : avformat_seek_file(fmt_, -1, INT64_MIN, ts, ts, 0);
 	if (r < 0) r = av_seek_frame(fmt_, -1, ts, AVSEEK_FLAG_BACKWARD);
 	if (r < 0) {
 		dlog("player: seek to %.1f failed: %s", target, av_err(r).c_str());
@@ -1520,6 +1561,7 @@ double Player::position() {
 
 void Player::seek(double t) {
 	if(vlc_) {vlc_->seek(t);return;}
+    if(timeshift_active_){const auto w=live_window();if(!w.ready)return;t=std::clamp(t,w.first,std::max(w.first,w.last-1));}
 	if (duration_ > 0) t = std::min(t, std::max(0.0, duration_ - 2));
 	t = std::max(0.0, t);
 	if (state_ != State::Playing && state_ != State::Ended) return;
@@ -1710,7 +1752,7 @@ std::vector<Player::Track> Player::subtitle_tracks() const {
 	return out;
 }
 
-void Player::select_audio(int stream) { if(vlc_) vlc_->select_audio(stream);else audio_switch_ = stream; }
+void Player::select_audio(int stream) { if(timeshift_active_)return;if(vlc_) vlc_->select_audio(stream);else audio_switch_ = stream; }
 
 std::vector<subtitle_sync::Timing> Player::embedded_timeline(int stream) {
     std::vector<subtitle_sync::Timing> out;

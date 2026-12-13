@@ -757,6 +757,18 @@
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "Correction possible des sous-titres qui disparaissent après des panneaux chargés ou du texte à l’écran dans Native et EVO.",
     "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "Le tampon des sous-titres conserve les prochains dialogues dans les limites de mémoire existantes.",
     "Possible fix for subtitle download timeouts while a video is playing.": "Correction possible des délais d’attente lors du téléchargement des sous-titres pendant la lecture.",
-    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "Les téléchargements de sous-titres utilisent le DNS de la console pour les redirections, avec les limites de taille et de tentatives existantes."
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "Les téléchargements de sous-titres utilisent le DNS de la console pour les redirections, avec les limites de taille et de tentatives existantes.",
+    "Connection health": "État des connexions",
+    "Smart channel recovery": "Récupération automatique des chaînes",
+    "Pause and rewind live TV": "Pause et retour du direct",
+    "Run connection checks": "Vérifier les connexions",
+    "Cancel connection checks": "Annuler les vérifications",
+    "Save connection health report": "Enregistrer le rapport de connexion",
+    "Live buffer": "Mémoire du direct",
+    "Go live": "Revenir au direct",
+    "Loaded channels": "Chaînes chargées",
+    "Cached listings available": "Programmes en cache disponibles",
+    "No cached listings": "Aucun programme en cache",
+    "Last playlist refresh failed": "Échec de la dernière actualisation des chaînes"
   }
 }

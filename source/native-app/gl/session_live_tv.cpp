@@ -7,6 +7,7 @@
 #include "stalker.h"
 #include "config_backup.h"
 #include "live_channel_prefs.hpp"
+#include "live_recovery.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <fcntl.h>
@@ -34,6 +35,7 @@ bool contains(const json &a, const std::string &s) {
 }
 } // namespace
 void Session::live_reset() {
+  live_reliability_reset();
   live_refresh_reset();
   if(free_tv_cancel_)*free_tv_cancel_=true;
   ++free_tv_generation_;free_tv_country_loading_=false;free_tv_countries_.clear();
@@ -71,6 +73,7 @@ void Session::live_load() {
     live_state_["recent"] = json::array();
   live_channel_prefs::normalise(live_state_);
   free_tv::normalise(live_state_);
+  if(!live_recovery::valid(live_state_)){live_state_.erase("smart_recovery");live_state_.erase("timeshift_mb");}
   live_refresh_load();
   live_source_ = jstr(live_state_, "selected");
   if(live_source_.empty()&&!free_tv::sources(live_state_).empty())live_source_=unified_tv::source_id;
@@ -200,6 +203,8 @@ void Session::live_build() {
   changed_ |= kLive;
 }
 void Session::live_reload() {
+  if(health_cancel_)*health_cancel_=true;
+  ++health_generation_;health_busy_=false;health_results_.clear();
   const bool automatic=live_refresh_begin();
   if (!automatic) {
     live_guide_reset();live_guide_auto_url_.clear();live_source_guides_.clear();
@@ -326,7 +331,9 @@ void Session::live_activate(int index, bool favorite) {
   }
   live_play(channel);
 }
-void Session::live_play(const live_tv::Channel& channel,const std::optional<sports::Event>& game) {
+void Session::live_play(const live_tv::Channel& channel,const std::optional<sports::Event>& game,bool recovering) {
+  if(!recovering)live_recovery_channels_=live_recovery::candidates(live_state_,live_source_,live_channels_,channel);
+  live_progress_at_=now_seconds();live_progress_position_=0;
   if(channel.url.rfind(stalker::marker,0)==0) {
     const auto source=unified_tv::source(live_state_,channel,live_source_);
     if(jstr(source,"type")!="stalker" || live_loading_)return;
@@ -336,7 +343,7 @@ void Session::live_play(const live_tv::Channel& channel,const std::optional<spor
       [this,channel=channel,generation,profile,game](auto& r)mutable{
         if(generation!=live_generation_ || profile!=profile_generation_ || !profile_ready_)return;
         live_loading_=false;live_build();if(!r.error.empty()){say(r.error,8,true);return;}
-        channel.url=r.url;channel.headers=r.headers;live_play(channel,game);
+        channel.url=r.url;channel.headers=r.headers;live_play(channel,game,true);
       });return;
   }
   const auto key=channel_key(live_source_,channel);

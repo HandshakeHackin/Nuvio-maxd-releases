@@ -56,6 +56,7 @@ if [ -z "${PREVIEW_MODES:-}" ]; then
     done
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-torrent-cache-location" "$language-torrent-cache-location-last");done
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-playlist-refresh" "$language-search-keyboard" "$language-top-navigation-last");done
+    modes+=(connection-health smart-channel-recovery live-timeshift-settings live-timeshift-player)
     modes+=(free-tv-settings free-tv-disclaimer free-tv-countries unified-guide)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-free-tv-settings" "$language-free-tv-disclaimer" "$language-free-tv-countries" "$language-unified-guide");done
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-start-page" "$language-channel-options" "$language-backup-channels" "$language-hidden-channels");done

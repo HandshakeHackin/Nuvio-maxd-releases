@@ -757,6 +757,18 @@
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "إصلاح محتمل لاختفاء الترجمة بعد اللافتات الكثيفة أو النصوص على الشاشة في Native وEVO.",
     "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "يحتفظ مخزن الترجمة بالحوارات القادمة ضمن حدود الذاكرة الحالية.",
     "Possible fix for subtitle download timeouts while a video is playing.": "إصلاح محتمل لانتهاء مهلة تنزيل الترجمة أثناء تشغيل الفيديو.",
-    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "تستخدم تنزيلات الترجمة DNS الجهاز لإعادة التوجيه، مع الحفاظ على حدود الحجم وإعادة المحاولة الحالية."
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "تستخدم تنزيلات الترجمة DNS الجهاز لإعادة التوجيه، مع الحفاظ على حدود الحجم وإعادة المحاولة الحالية.",
+    "Connection health": "حالة الاتصال",
+    "Smart channel recovery": "الاستعادة التلقائية للقنوات",
+    "Pause and rewind live TV": "إيقاف البث المباشر مؤقتًا وإرجاعه",
+    "Run connection checks": "فحص الاتصالات",
+    "Cancel connection checks": "إلغاء فحص الاتصالات",
+    "Save connection health report": "حفظ تقرير الاتصال",
+    "Live buffer": "ذاكرة البث المباشر",
+    "Go live": "العودة إلى البث المباشر",
+    "Loaded channels": "القنوات المحمّلة",
+    "Cached listings available": "دليل البرامج المخزّن متاح",
+    "No cached listings": "لا يوجد دليل برامج مخزّن",
+    "Last playlist refresh failed": "فشل آخر تحديث للقنوات"
   }
 }

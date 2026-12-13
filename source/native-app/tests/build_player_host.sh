@@ -13,7 +13,7 @@ flags=(-std=c++20 -O0 -g -Wall -Wextra -Werror -Wno-misleading-indentation -pthr
  -I"$ROOT/src" -I"$ROOT/third_party" -I"$EVO/media/include" -I"$EVO/pp/include" -I"$EVO/include" -I"$NUVIO_HOST_LIBASS_INCLUDE" "${cflags[@]}")
 key=$(printf '%s\0' "$CXX" "${flags[@]}" | sha256sum | cut -d' ' -f1)
 cache="$ROOT/test-output/player-host-objects/$key";mkdir -p "$cache"
-sources=("$ROOT/$main" "$ROOT/src/"{player,vlc_backend,pcm_out,bitstream,packet_storage,subtitle_renderer,subtitles,video_frame,yuv_convert,util,bidi}.cpp)
+sources=("$ROOT/$main" "$ROOT/src/"{player,vlc_backend,pcm_out,bitstream,live_timeshift,packet_storage,subtitle_renderer,subtitles,video_frame,yuv_convert,util,bidi}.cpp)
 case "$mode" in
  network|torrent) sources+=("$ROOT/src/netstream.cpp" "$ROOT/src/http.cpp");;
  file) ;;

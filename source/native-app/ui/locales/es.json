@@ -757,6 +757,18 @@
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "Posible solución para los subtítulos que desaparecen tras letreros densos o texto en pantalla en Native y EVO.",
     "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "El búfer de subtítulos conserva los próximos diálogos dentro de los límites de memoria existentes.",
     "Possible fix for subtitle download timeouts while a video is playing.": "Posible solución para los tiempos de espera al descargar subtítulos durante la reproducción.",
-    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "Las descargas de subtítulos usan el DNS de la consola para las redirecciones, con los límites de tamaño y reintentos existentes."
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "Las descargas de subtítulos usan el DNS de la consola para las redirecciones, con los límites de tamaño y reintentos existentes.",
+    "Connection health": "Estado de conexión",
+    "Smart channel recovery": "Recuperación automática de canales",
+    "Pause and rewind live TV": "Pausar y rebobinar TV en directo",
+    "Run connection checks": "Comprobar conexiones",
+    "Cancel connection checks": "Cancelar comprobaciones",
+    "Save connection health report": "Guardar informe de conexión",
+    "Live buffer": "Búfer en directo",
+    "Go live": "Volver al directo",
+    "Loaded channels": "Canales cargados",
+    "Cached listings available": "Programación disponible en caché",
+    "No cached listings": "Sin programación en caché",
+    "Last playlist refresh failed": "Falló la última actualización de canales"
   }
 }

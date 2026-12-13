@@ -89,7 +89,7 @@ Response perform(const Query &q, const std::atomic<bool> *cancel) {
   bad.error = "Invalid request";
   if (!safe_url(q.url, q.https_only) || q.limit > (128u << 20) ||
       q.body.size() > (32u << 20) ||
-      (q.method != "GET" && q.method != "POST" && q.method != "PUT" &&
+      (q.method != "HEAD" && q.method != "GET" && q.method != "POST" && q.method != "PUT" &&
        q.method != "PATCH" && q.method != "DELETE"))
     return bad;
   for (const auto &h : q.headers)
@@ -128,7 +128,8 @@ Response perform(const Query &q, const std::atomic<bool> *cancel) {
   curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, progress);
   curl_easy_setopt(c, CURLOPT_XFERINFODATA, &t);
   curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
-  if (q.method != "GET") {
+  if (q.method == "HEAD")curl_easy_setopt(c,CURLOPT_NOBODY,1L);
+  else if (q.method != "GET") {
     curl_easy_setopt(c, CURLOPT_CUSTOMREQUEST, q.method.c_str());
     curl_easy_setopt(c, CURLOPT_POSTFIELDS, q.body.data());
     curl_easy_setopt(c, CURLOPT_POSTFIELDSIZE_LARGE, curl_off_t(q.body.size()));
@@ -138,6 +139,7 @@ Response perform(const Query &q, const std::atomic<bool> *cancel) {
     headers = curl_slist_append(headers, h.c_str());
   curl_easy_setopt(c, CURLOPT_HTTPHEADER, headers);
   auto code = curl_easy_perform(c);
+  t.result.transport_code=int(code);
   curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &t.result.status);
   if (code != CURLE_OK) {
     t.result.body.clear();

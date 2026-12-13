@@ -194,6 +194,8 @@ struct PlayerState
     double position = 0.0;  // seconds
     double duration = 0.0;
     double buffered = 0.0;  // seconds, how far ahead is ready
+    bool live_buffer=false;
+    double live_start=0,live_edge=0;
     bool paused = false;
     std::string buffer_info;
     int buffering = -1;     // percent while stalled, negative when playing

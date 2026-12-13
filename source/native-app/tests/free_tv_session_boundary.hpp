@@ -52,6 +52,10 @@ struct Session {
  void multi_stop(){multiview_active=false;}
  void watch_stop(bool){watching=false;multiview_active=false;++stops;}
  void live_reset();void live_load();bool live_save();void live_reload();
+ void live_reliability_reset(){}
+ std::shared_ptr<std::atomic<bool>> health_cancel_;
+ unsigned health_generation_=0;bool health_busy_=false;
+ std::vector<int> health_results_;
  template<class T,class W,class D>void bg(W w,D d){g_tasks.run<T>(w,d);}
 };
 }

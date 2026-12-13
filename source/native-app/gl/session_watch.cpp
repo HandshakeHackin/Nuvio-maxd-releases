@@ -14,6 +14,7 @@
 #include "hdr_output.hpp"
 #include "stream_display.hpp"
 #include "playback_badges.hpp"
+#include "live_recovery.hpp"
 
 #include "http.h"
 #include "torrent/engine.h"
@@ -179,6 +180,7 @@ void Session::play_stream(const ::Stream &st, bool transcode, bool trailer)
     }
     if (watching && !resuming_)
         return;
+    if(health_cancel_)*health_cancel_=true;
     resuming_ = false;
     w_trailer_=trailer;w_transcode_=transcode;w_offline_=offline;
 
@@ -502,6 +504,8 @@ void Session::watch_start(const std::string &url, const std::vector<std::string>
     hdr_fallback_session_=false;
     o.evo = prefs_.evo_player && !TorrentStream::is_url(url);
     o.vlc = prefs_.vlc_player && !TorrentStream::is_url(url);
+    if(o.live_tv && !o.vlc)o.timeshift_bytes=size_t(live_recovery::buffer_mb(live_state_))<<20;
+    if(o.live_tv && o.vlc && live_recovery::buffer_mb(live_state_))say(sx::i18n::tr("Live TV rewind requires Native or EVO. VLC keeps normal live playback."),7);
     o.surround = prefs_.surround_audio;
     o.audio_mode=prefs_.audio_gain_percent==100 && prefs_.night_mode==0?prefs_.audio_output_mode:"pcm";
     o.night_mode=prefs_.night_mode;o.lfe_mix_percent=prefs_.lfe_mix_percent;
@@ -625,7 +629,7 @@ void Session::watch_update()
     if(multiview_active){multi_update();return;}
     const double now = now_seconds();
     const Player::State st = player_.state();
-    if(player_.take_seek_rejected()) say(sx::i18n::tr("That torrent position is not available yet. Playback returned to the previous position."),7.0);
+    if(player_.take_seek_rejected()) say(sx::i18n::tr(w_item_.type=="tv"?"That position is outside the retained live buffer.":"That torrent position is not available yet. Playback returned to the previous position."),7.0);
     player_.log_stats();
     media_tick();
     // The PlayStation's menu is over the app (the PS button), or the app is in the background: pause.
@@ -648,6 +652,7 @@ void Session::watch_update()
     }
     if (st == Player::State::Ended)
     {
+        if(live_try_recovery())return;
         if(!w_eof_recorded_) { watch_save_progress(true, true); w_eof_recorded_=true; }
         const bool next = !w_trailer_ && prefs_.autoplay_next && detail.series && w_next_.has_value() && !w_episode_.cancelled;
         if(next) {
@@ -705,6 +710,13 @@ void Session::watch_update()
 
     const double pos = player_.position();
     const double dur = player_.duration();
+    if(w_item_.type=="tv") {
+        if(player_.paused() || playing.menu || dropdown_open || std::abs(pos-live_progress_position_)>0.25) {
+            live_progress_at_=now;live_progress_position_=pos;
+        } else if(w_started_ && buffering && now-live_progress_at_>=30 && live_try_recovery())return;
+        const auto window=player_.live_window();
+        playing.live_buffer=window.ready;playing.live_start=window.first;playing.live_edge=window.last;
+    }
     if(st==Player::State::Playing && now>=w_chapters_at_) {
         w_chapters_at_=now+1;
         auto chapters=player_.chapters();
@@ -920,6 +932,7 @@ void Session::upload_video(bool reuse_picture)
 
 void Session::watch_stop(bool ended)
 {
+    live_recovery_channels_.clear();
     sports_game_reset();
     if(multiview_active){multi_stop();return;}
     media_tick(true);
@@ -1097,7 +1110,7 @@ void Session::media_transport(int action, int direction)
             watch_save_progress(false);
         watch_show_info();
     }
-    if (direction && w_item_.type != "tv")
+    if (direction && (w_item_.type != "tv" || player_.timeshift_active()))
     {
         player_.seek(player_.position() + direction * prefs_.seek_seconds);
         watch_show_info();
@@ -1142,6 +1155,7 @@ void Session::watch_input(const hui::InputFrame &in)
         {
             if (playing.menu_column == 0)
             {
+                if(player_.timeshift_active()){say(sx::i18n::tr("Disable live TV rewind before changing audio tracks."),6);return;}
                 const auto tracks = player_.audio_tracks();
                 if (playing.menu_row < static_cast<int>(tracks.size()))
                     player_.select_audio(tracks[static_cast<std::size_t>(playing.menu_row)].stream);
@@ -1208,14 +1222,14 @@ void Session::watch_input(const hui::InputFrame &in)
         playing.menu_column = tracks.size() > 1 ? 0 : 1;
         playing.menu_row = playing.menu_column == 0 ? playing.audio_active : playing.subtitle_active;
     }
-    else if(w_item_.type == "tv" && (in.is_pressed(Action::l3) || in.nav == Direction::left ||
+    else if(w_item_.type == "tv" && !player_.timeshift_active() && (in.is_pressed(Action::l3) || in.nav == Direction::left ||
             in.nav == Direction::right || in.is_pressed(Action::page_prev) || in.is_pressed(Action::page_next)))
     {
         say(sx::i18n::tr("Seeking is unavailable for live channels"),4);
     }
     else if (in.is_pressed(Action::l3))
     {
-        player_.seek(0);
+        if(player_.timeshift_active())player_.go_live();else player_.seek(0);
     }
     else if (in.nav == Direction::left)
     {
@@ -1263,6 +1277,7 @@ void Session::watch_input(const hui::InputFrame &in)
                 if (tracks[i].stream == player_.audio_stream())
                     cur = i;
             const auto &t = tracks[(cur + 1) % tracks.size()];
+            if(player_.timeshift_active()){say(sx::i18n::tr("Disable live TV rewind before changing audio tracks."),6);return;}
             player_.select_audio(t.stream);
             say(sx::i18n::tr("Audio: ") + t.label);
         }

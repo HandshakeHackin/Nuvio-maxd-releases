@@ -1,5 +1,5 @@
 {
-  "candidate": "1.0.1.10",
+  "candidate": "1.0.1.11",
   "auditBaseline": "2026-11-30 component review of published 1.0.1.4",
   "scope": [
     "FFmpeg 9.1",
@@ -553,7 +553,7 @@
       "reviewedAgainst": "2026-12-02 feature review"
     }
   ],
-  "acceptance": "Complete host/CI/native build and ZIP/native-image/matching-source verification are required for 1.0.1.10. Physical PS5 acceptance remains outstanding.",
+  "acceptance": "Complete host/CI/native build and ZIP/native-image/matching-source verification are required for 1.0.1.11. Physical PS5 acceptance remains outstanding.",
   "publication": "Development candidate; the published 1.0.1.4 release and assets remain unchanged.",
   "additionalBuildFixes": [
     {
@@ -723,6 +723,22 @@
     "privatePerRequestDns": true,
     "tlsHostnameRetained": true,
     "accountAndAddonTransportUnchanged": true,
+    "hardwareVerified": false
+  },
+  "liveReliability": {
+    "version": "1.0.1.11",
+    "implemented": [
+      "Anonymous metadata health screen and sanitized private report",
+      "Opt-in recovery from up to three matching visible loaded channels",
+      "Opt-in 128/256 MiB, 600-second maximum RAM history for Native/EVO",
+      "Single-connection capture during pause, keyframe rewind and go-live"
+    ],
+    "limits": [
+      "No live TV history before tuning; volatile buffer erased on stop/channel/profile change",
+      "No VLC/multiview rewind or audio-track changes with rewind enabled",
+      "Health HEAD requests do not validate playlists, playback or authentication",
+      "Provider catch-up, permanent recordings and USB rewind storage are deferred"
+    ],
     "hardwareVerified": false
   }
 }

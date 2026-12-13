@@ -1,3 +1,17 @@
+# Live TV reliability — 1.0.1.11 test build
+
+- **Connection health:** open Settings → Live TV → Connection health to check
+  metadata endpoints or save a report without private source details.
+- **Smart channel recovery:** optionally try up to three matching backup channels
+  when playback fails or stalls. The old connection closes before another opens.
+- **Pause and rewind live TV:** optionally keep a 128 or 256 MiB RAM buffer with
+  Native or EVO. Press Cross to pause, Left/Right to seek and L3 to return to live.
+  The buffer holds up to ten minutes, depending on bitrate, and clears on stop.
+
+Both playback features start **Off** and are saved per profile. Rewind is not
+available with VLC or multiview; turn it off before changing audio tracks.
+These additions need PS5 testing. [Details and test checklist](LIVE_RELIABILITY.md).
+
 # Subtitle download test — 1.0.1.10
 
 This build tries a fix for OpenSubtitles downloads timing out during playback.

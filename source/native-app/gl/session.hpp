@@ -33,6 +33,7 @@
 #include "stream_result_cache.hpp"
 #include "live_tv.h"
 #include "live_refresh.hpp"
+#include "connection_health.h"
 #include "free_tv.h"
 #include "unified_tv.h"
 #include "live_guide.h"
@@ -462,7 +463,19 @@ class Session
     void refresh_addons();
     void refresh_settings();
     void live_reset();
-    void live_play(const live_tv::Channel&,const std::optional<sports::Event>& game=std::nullopt);
+    void live_play(const live_tv::Channel&,const std::optional<sports::Event>& game=std::nullopt,bool recovering=false);
+    bool live_try_recovery();
+    void live_reliability_reset();
+    void live_reliability_menu(bool buffer);
+    void connection_health_menu();
+    void connection_health_check();
+    std::string connection_health_summary() const;
+    std::vector<connection_health::Item> health_results_;
+    std::shared_ptr<std::atomic<bool>> health_cancel_;
+    unsigned health_generation_=0;
+    bool health_busy_=false,health_open_=false;
+    std::vector<live_tv::Channel> live_recovery_channels_;
+    double live_progress_at_=0,live_progress_position_=0;
     void multi_choose(std::vector<live_tv::Channel> chosen={}, int replace=-1);
     void multi_start(const std::vector<live_tv::Channel>&);
     void multi_open(int tile, bool audio, const std::string& resolved = {}, const std::vector<std::string>& headers = {});

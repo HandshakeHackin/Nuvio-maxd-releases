@@ -757,6 +757,18 @@
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "尝试修复 Native 和 EVO 中密集标牌或屏幕文字之后字幕消失的问题。",
     "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "字幕缓冲在现有内存限制内保留即将显示的对话。",
     "Possible fix for subtitle download timeouts while a video is playing.": "尝试修复视频播放期间下载字幕超时的问题。",
-    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "字幕下载通过主机 DNS 处理重定向，并保留现有的文件大小和重试限制。"
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "字幕下载通过主机 DNS 处理重定向，并保留现有的文件大小和重试限制。",
+    "Connection health": "连接状态",
+    "Smart channel recovery": "智能频道恢复",
+    "Pause and rewind live TV": "暂停和回看直播",
+    "Run connection checks": "检查连接",
+    "Cancel connection checks": "取消连接检查",
+    "Save connection health report": "保存连接报告",
+    "Live buffer": "直播缓冲",
+    "Go live": "返回直播",
+    "Loaded channels": "已加载频道",
+    "Cached listings available": "有缓存节目单",
+    "No cached listings": "没有缓存节目单",
+    "Last playlist refresh failed": "上次频道更新失败"
   }
 }

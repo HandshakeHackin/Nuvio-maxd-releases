@@ -1,0 +1,16 @@
+{
+  "name": "Nuvio Max'd",
+  "short": "Native PS5 media player with add-ons, live TV and synced watch progress.",
+  "about": "Nuvio Max'd is an unofficial native PS5 adaptation maintained by HandshakeHackin, built on Nuvio and other open-source projects. Browse movies and series through configured add-ons, play personal IPTV or optional third-party free live TV, and use a unified TV guide with selectable channel-list refresh. Includes synced watch progress, continue watching, subtitle controls and multilingual menus. Free channels come from independent providers and availability varies. Release notes and matching source archives are available in the repository.",
+  "section": "media",
+  "kind": "app",
+  "asset": "PPSA99288.zip",
+  "highlights": [
+    "Movies and series through configured add-ons",
+    "Personal IPTV and optional third-party free live TV",
+    "Unified TV guide and selectable channel-list refresh",
+    "Synced watch progress and subtitle controls",
+    "Multilingual menus and controller-friendly search"
+  ],
+  "icon": "sce_sys/icon0.png"
+}

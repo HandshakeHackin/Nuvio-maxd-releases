@@ -12,6 +12,7 @@
 #include "settings_navigation.hpp"
 #include "i18n.hpp"
 #include "build_integrity_text.hpp"
+#include "live_recovery.hpp"
 
 #include "http.h"
 #include "providers.h"
@@ -96,6 +97,7 @@ enum SettingIndex
     kLiveRefresh,
     kDownloadsEnable,kDownloadsOpen,kDownloadsLimit,
     kControllerButtons,
+    kConnectionHealth,kSmartRecovery,kLiveTimeshift,
     kSettingCount
 };
 
@@ -912,7 +914,10 @@ void Session::refresh_settings()
     set(kLiveRefresh,Kind::value,i18n::tr("Channel list auto-refresh"),i18n::tr(live_refresh::choices[live_refresh::index(live_refresh::hours(live_state_))].label),
         i18n::tr("Refresh loaded free and personal channel lists while Max'd is open. Waits during playback and menus. Failed downloads keep the last working list. Guide updates are separate.")+
         (live_refresh_failed_?std::string(" ")+i18n::tr("The last refresh failed; the previous channel list was kept."):""));
-    group("Live TV",{kUnifiedTv,kFreeTv,kFreeTvCountry,kFreeTvOpen,kLiveRefresh});
+    set(kConnectionHealth,Kind::action,i18n::tr("Connection health"),"",i18n::tr("Check saved metadata endpoints and view playlist, guide, playback and subtitle status. Reports exclude private source details."));
+    set(kSmartRecovery,Kind::value,i18n::tr("Smart channel recovery"),i18n::tr(live_recovery::enabled(live_state_)?"On":"Off"),i18n::tr("Automatically try up to three matching backups from loaded channels. No extra playback connection. Off by default."));
+    set(kLiveTimeshift,Kind::value,i18n::tr("Pause and rewind live TV"),live_recovery::buffer_mb(live_state_)?std::to_string(live_recovery::buffer_mb(live_state_))+" MiB":i18n::tr("Off"),i18n::tr("Keep up to ten minutes in bounded RAM with Native/EVO. Actual duration depends on bitrate. L3 returns to live. Changing channels clears the buffer."));
+    group("Live TV",{kUnifiedTv,kFreeTv,kFreeTvCountry,kFreeTvOpen,kLiveRefresh,kSmartRecovery,kLiveTimeshift,kConnectionHealth});
     set(kSportsEnable,Kind::toggle,sx::i18n::tr("Sports Hub"),"",sx::i18n::tr("Show Sports Hub in navigation for this profile. Off stops sports requests and keeps your selections."),sports_prefs_.enabled);
     const auto sports_state=sports_prefs_.enabled?"":sx::i18n::tr("Enable Sports Hub first");
     set(kSportsOpen,Kind::action,sx::i18n::tr("Open Sports Hub"),sports_state,sx::i18n::tr("Browse schedules, results and matching channels from your own Live TV sources."));
@@ -938,6 +943,8 @@ void Session::refresh_settings()
 
 void Session::settings_activate(int row)
 {
+    if(row==kConnectionHealth){connection_health_menu();return;}
+    if(row==kSmartRecovery||row==kLiveTimeshift){live_reliability_menu(row==kLiveTimeshift);return;}
     if(backup_busy_){say(i18n::tr("Backup operation in progress..."));return;}
     if(row==kUnifiedTv){live_unified_open();return;}
     if(row==kFreeTv){free_tv_toggle();return;}

@@ -16,6 +16,9 @@ mkdir -p "$ROOT/test-output"
 # Exercise refreshed decoder, font and transport compatibility before compiling
 # the broader suite. Each check still runs once; player objects are shared.
 bash "$ROOT/tests/player_lifecycle.sh"
+bash "$ROOT/tests/live_reliability.sh"
+bash "$ROOT/tests/live_health_session.sh"
+bash "$ROOT/tests/live_timeshift_player.sh"
 bash "$ROOT/tests/seek_gate.sh"
 bash "$ROOT/tests/playback_quality.sh"
 bash "$ROOT/tests/thai_subtitles.sh"

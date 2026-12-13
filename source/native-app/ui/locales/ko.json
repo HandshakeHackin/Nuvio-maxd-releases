@@ -757,6 +757,18 @@
     "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.": "Native와 EVO에서 복잡한 간판이나 화면 속 글자 이후 자막이 사라지는 문제의 수정을 시도합니다.",
     "Subtitle buffering keeps upcoming dialogue within the existing memory limits.": "자막 버퍼가 기존 메모리 한도 내에서 다음 대사를 보관합니다.",
     "Possible fix for subtitle download timeouts while a video is playing.": "동영상 재생 중 자막 다운로드 시간이 초과되는 문제의 수정을 시도합니다.",
-    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "자막 다운로드는 콘솔 DNS로 리디렉션을 처리하며 기존 크기 및 재시도 제한을 유지합니다."
+    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.": "자막 다운로드는 콘솔 DNS로 리디렉션을 처리하며 기존 크기 및 재시도 제한을 유지합니다.",
+    "Connection health": "연결 상태",
+    "Smart channel recovery": "채널 자동 복구",
+    "Pause and rewind live TV": "실시간 TV 일시 정지 및 되감기",
+    "Run connection checks": "연결 확인",
+    "Cancel connection checks": "연결 확인 취소",
+    "Save connection health report": "연결 보고서 저장",
+    "Live buffer": "실시간 버퍼",
+    "Go live": "실시간으로 이동",
+    "Loaded channels": "불러온 채널",
+    "Cached listings available": "캐시된 편성표 있음",
+    "No cached listings": "캐시된 편성표 없음",
+    "Last playlist refresh failed": "최근 채널 업데이트 실패"
   }
 }

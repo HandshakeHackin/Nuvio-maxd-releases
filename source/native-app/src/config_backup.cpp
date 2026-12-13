@@ -8,6 +8,7 @@
 #include "../ui/search_languages.hpp"
 #include "live_channel_prefs.hpp"
 #include "live_refresh.hpp"
+#include "live_recovery.hpp"
 #include <algorithm>
 #include <cerrno>
 #include <fcntl.h>
@@ -212,6 +213,7 @@ bool valid_file(const std::string &name, const std::string &bytes,
           }
       }
     if (!sx::live_refresh::valid(j)) { error="Invalid channel refresh interval."; return false; }
+    if (!live_recovery::valid(j)) { error="Invalid live recovery or rewind settings."; return false; }
     for (const auto *k : {"guide_enabled", "guide_grid"})
       if (j.contains(k) && !j[k].is_boolean()) {
         error = "Invalid guide preference.";

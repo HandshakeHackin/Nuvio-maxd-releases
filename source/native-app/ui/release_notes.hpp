@@ -7,9 +7,9 @@ inline bool should_show_release_notes(std::string_view seen, std::string_view cu
     return !current.empty() && seen != current;
 }
 inline constexpr std::array<const char*,4> release_note_items = {
-    "Possible fix for subtitle download timeouts while a video is playing.",
-    "Subtitle downloads use console DNS for redirects, with existing size and retry limits.",
-    "Possible fix for disappearing subtitles after dense signs or on-screen text in Native and EVO.",
-    "Keeps Pick for Me, the Game panel, optional downloads and recent playback updates.",
+    "Connection health: check saved endpoints and save a report without private source details.",
+    "Optional Smart channel recovery tries up to three matching backups from loaded channels.",
+    "Optional live TV pause/rewind uses bounded RAM in Native/EVO; L3 returns to live.",
+    "Keeps the recent subtitle fixes, Pick for Me, Game panel and optional downloads.",
 };
 }

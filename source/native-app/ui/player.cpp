@@ -132,9 +132,10 @@ void PlayerUi::draw_controls(hui::gfx::DrawList &list, float amount) const
     list.bordered_rect(transport,28,Color::rgb(0x101723,0.72f),1.5f,Color::rgb(0xffffff,0.16f));
     // The seek bar.
     const float x = 110.0f, w = 1700.0f, y = 862.0f;
-    const double duration = std::max(1.0, state.duration);
-    const float played = static_cast<float>(std::clamp(state.position / duration, 0.0, 1.0));
-    const float ready = static_cast<float>(std::clamp((state.position + state.buffered) / duration, 0.0, 1.0));
+    const double origin=state.live_buffer?state.live_start:0;
+    const double duration = std::max(1.0, state.live_buffer?state.live_edge-origin:state.duration);
+    const float played = static_cast<float>(std::clamp((state.position-origin) / duration, 0.0, 1.0));
+    const float ready = static_cast<float>(std::clamp((state.position-origin + state.buffered) / duration, 0.0, 1.0));
     list.rounded_rect({x, y, w, 8.0f}, 4.0f, Color::rgb(0xffffff, 0.22f));
     list.rounded_rect({x, y, w * std::max(ready, played), 8.0f}, 4.0f, Color::rgb(0xffffff, 0.28f));
     list.glow({x, y, w * played, 8.0f}, 4.0f, 12.0f, theme::accent.with_alpha(0.55f));
@@ -149,8 +150,9 @@ void PlayerUi::draw_controls(hui::gfx::DrawList &list, float amount) const
     if(state.chapter_active>=0 && state.chapter_active<int(state.chapters.size()))
         text(list,env_.fonts.regular,env_.fonts.regular.font->fit(state.chapters[size_t(state.chapter_active)].title,24,1500),
              x,956,24,theme::ink_2);
-    text(list, env_.fonts.semibold, clock_text(state.position), x, y + 56.0f, 26.0f, theme::ink);
-    text(list, env_.fonts.regular, "-" + clock_text(state.duration - state.position), x + w, y + 56.0f, 26.0f, theme::ink_2,
+    text(list, env_.fonts.semibold, state.live_buffer?std::string(sx::i18n::tr("Live buffer"))+" "+clock_text(duration):clock_text(state.position), x, y + 56.0f, 26.0f, theme::ink);
+    const auto remaining=state.live_buffer?state.live_edge-state.position:state.duration-state.position;
+    text(list, env_.fonts.regular, state.live_buffer && remaining<3?sx::i18n::tr("Live"):"-"+clock_text(std::max(0.0,remaining)), x + w, y + 56.0f, 26.0f, theme::ink_2,
          Align::right);
 
     // Tracks on the left, buttons on the right.
@@ -184,8 +186,9 @@ void PlayerUi::draw_controls(hui::gfx::DrawList &list, float amount) const
     const hui::ui::Hint hints[] = {{hui::ui::Button::cross, state.paused ? sx::i18n::tr("Play") : sx::i18n::tr("Pause")},
                                    {hui::ui::Button::dpad, "10 s"},
                                    {hui::ui::Button::l1, "1 min", hui::ui::Button::r1},
-                                   {hui::ui::Button::circle, sx::i18n::tr("Stop")}};
-    draw_control_hints(list, env_, hints, 4, x + w, true, layout);
+                                   {hui::ui::Button::circle, sx::i18n::tr("Stop")},
+                                   {hui::ui::Button::left_stick,sx::i18n::tr("Go live")}};
+    draw_control_hints(list, env_, hints, state.live_buffer?5:4, x + w, true, layout);
     list.pop_transform();
     list.pop_opacity();
 }

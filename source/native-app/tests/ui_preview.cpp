@@ -363,6 +363,12 @@ int main(int argc, char** argv) {
         if(mode.find("torrent-cache-location")==0 && fonts.regular.font->wrap(d.message,26.0f,772.0f).size()>3)return 22;
         sx::draw_dropdown(list,env,d,1);
     }
+    else if(mode=="connection-health" || mode=="smart-channel-recovery" || mode=="live-timeshift-settings") {
+        std::ifstream input(root+"/test-output/live-health-session/ui-scenes.json");nlohmann::json scenes;input>>scenes;
+        const auto& scene=scenes.at(mode);sx::DropdownState d;d.title=sx::i18n::tr(scene.at("title").get<std::string>());
+        d.message=scene.at("message");d.wide=scene.value("wide",false);d.options=scene.at("options").get<std::vector<std::string>>();
+        for(auto& option:d.options)option=sx::i18n::tr(option);sx::draw_dropdown(list,env,d,1);
+    }
     else if(mode=="diagnostic-summary") {
         std::ifstream input(root+"/test-output/torrent-streaming/ui-scenes.json");nlohmann::json scenes;input>>scenes;
         const auto& scene=scenes.at(mode);state.link_only=true;state.text_payload=true;state.title="Copy diagnostic summary";state.cancel_label="Close";
@@ -452,7 +458,7 @@ int main(int argc, char** argv) {
         for(int i=0;i<120;++i) settings.update(input,1.0f/60);
         hui::gfx::BackdropSpec backdrop;settings.draw(list,backdrop);
     }
-    else if (mode == "player" || mode == "tracks" || mode == "chapters" || mode == "chapters-menu" || mode == "skip" || mode == "skip-focused" ||
+    else if (mode == "live-timeshift-player" || mode == "player" || mode == "tracks" || mode == "chapters" || mode == "chapters-menu" || mode == "skip" || mode == "skip-focused" ||
         mode == "recap-focused" || mode == "credits-focused" || mode == "next-focused")
     {
         list.image(backdrop_texture,{0,0,1920,1080},hui::gfx::kFullUv,hui::gfx::Color::rgb(0xffffff));
@@ -465,6 +471,7 @@ int main(int argc, char** argv) {
         player.state.quality="Picture 3840×2160 10-bit HDR10 → SDR · Render 3840×2160 SDR 8-bit · 60 Hz · Audio stereo";
         player.state.line="Every story deserves its own voice.";
         player.state.controls=true;
+        if(mode=="live-timeshift-player") {player.state.title="Live channel";player.state.subtitle="";player.state.live_buffer=true;player.state.live_start=120;player.state.live_edge=380;player.state.position=320;player.state.duration=0;player.state.buffered=2;player.state.paused=true;}
         if (mode == "skip" || mode == "skip-focused" || mode == "recap-focused" ||
             mode == "credits-focused" || mode == "next-focused") {
             player.state.controls=false;
