@@ -606,7 +606,9 @@ void Player::demux_run() {
             }
             return result;
         },&abort_); } catch(...) {
-            timeshift_active_=false;timeshift_.reset();
+            // The UI may already be reading the window. Only close(), after
+            // joining this demux thread, retires the buffer object.
+            timeshift_active_=false;
             fail("Could not start live rewind. Disable live rewind and retry the channel.");
         }
     }
