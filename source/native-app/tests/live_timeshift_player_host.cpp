@@ -5,8 +5,8 @@
 extern "C" int console_curl_nonblocking(int){return 0;}
 extern "C" int console_curl_resolve_ipv4(const char*,char*,size_t,int){return -1;}
 int main(int argc,char** argv) try {
- require(argc==2,"live HTTP fixture missing");http_init("");
- Player p;Player::Options o;o.url=std::string(argv[1])+"/live.ts";o.live_tv=true;o.timeshift_bytes=128u<<20;
+ require(argc==2||argc==3,"live HTTP fixture missing");http_init("");
+ Player p;Player::Options o;o.url=std::string(argv[1])+(argc==3?argv[2]:"/live.ts");o.live_tv=true;o.timeshift_bytes=128u<<20;
  p.open(o);run_until(p,[&]{return p.timeshift_active()&&!p.buffering()&&p.position()>4;},30);
  require(p.live_window().ready,"keyframe history available");
  p.set_paused(true);const auto paused=p.position();const auto before=p.live_window().last;
