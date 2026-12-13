@@ -31,6 +31,9 @@ int main(int argc,char** argv) try {
  for(int n=0;n<8;++n){in->flags=n%3==0?AV_PKT_FLAG_KEY:0;in->pts=n;require(keys.append(in,{double(n),double(n),true}),"GOP append");}
  t=4.2;require(keys.seek(t)&&keys.read(out)==LiveTimeshift::Read::packet&&out->pts==3,"rewind starts at preceding keyframe");av_packet_unref(out);
  require(keys.append(in,{3600,3600,false}),"future subtitle append");require(keys.snapshot().last==7,"future subtitle does not move live edge or evict video history");
+ LiveTimeshift delayed;in->flags=AV_PKT_FLAG_KEY;
+ require(delayed.append(in,{0,-0.1,true}),"initial reordered video keyframe");in->flags=0;
+ require(delayed.append(in,{0.2,0.1,true})&&delayed.snapshot().ready&&delayed.snapshot().first==0,"negative initial DTS must not discard the first keyframe");
  std::atomic<bool> cancel{false};std::atomic<int> captured{0};LiveTimeshift worker;
  worker.start([&](AVPacket* p,LiveTimeshift::Stamp& s){std::this_thread::sleep_for(std::chrono::milliseconds(2));av_packet_ref(p,in);s={double(captured),double(captured),true};++captured;return 0;},&cancel);
  for(int n=0;n<200&&captured<4;++n)std::this_thread::sleep_for(std::chrono::milliseconds(2));

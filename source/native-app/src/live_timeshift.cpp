@@ -62,7 +62,7 @@ bool LiveTimeshift::append(const AVPacket* packet,Stamp stamp) {
     entries_.push_back({std::move(copy),stamp,bytes,next_++});bytes_+=bytes;
     const double newest=clock_;
     while(!entries_.empty() && (bytes_>limit_ || entries_.size()>max_packets_ ||
-          (newest>=0 && (entries_.front().stamp.clock<0 || newest-entries_.front().stamp.clock>seconds_)))) {
+          (newest>=0 && newest-std::max(0.0,entries_.front().stamp.clock)>seconds_))) {
         bytes_-=entries_.front().bytes;entries_.pop_front();
     }
     return true;
