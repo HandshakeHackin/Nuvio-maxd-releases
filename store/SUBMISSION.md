@@ -1,30 +1,43 @@
-# 1.0.0.5 release delivery
+# Nuvio Max'd 1.0.1.11 delivery
 
-[Download 1.0.0.5](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/tag/v1.0.0.5-native-experimental). This is the latest stable GitHub release. All nine published asset digests and sizes match the verified packages and source. The legacy tag suffix is retained for updater compatibility.
+[GitHub release](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/tag/v1.0.1.11-native-experimental) · [Current features](../README.md) · [Verification](../TEST_RESULTS.txt)
 
-Library search, Live TV Now/Next and new-episode badges join the reporter-confirmed subtitle sizing (#12) and Library cover (#13) fixes. New features still need console/provider acceptance. See [release notes](../RELEASE_NOTES.md) and [checks](../TEST_RESULTS.txt).
+The experimental 1.0.1.11 ZIP, native image, matching source and six supporting
+files are published. All nine public downloads match their GitHub SHA-256 digests
+and verified local files. The app and tagged metadata use contentVersion
+**07.001.011**. Earlier releases and assets are preserved.
 
-## Homebrew Store
+## Homebrew Store status
 
-Published ZIP verification passed with zero errors/warnings, including contentVersion **06.000.005** and the pinned icon. All 175 catalog records validate. Static package scanning passed with zero errors, four maintainer-review warnings and one notice for the existing updater and console-light controls. Helper approvals were not modified.
+**Submission blocked:** GitHub returned HTTP 403, “Resource not accessible by
+integration”, when creating the upstream pull request. No PR was created.
+The [validated catalog branch](https://github.com/HandshakeHackin/ps5-homebrew-catalog/tree/update/nuvio-1.0.1.11)
+is pushed to the owner's fork. It changes only `apps/PPSA99288.json`.
 
-**Submission blocked:** GitHub denied creating the upstream pull request: “Resource not accessible by integration”. The [validated catalog branch](https://github.com/HandshakeHackin/ps5-homebrew-catalog/tree/update-nuvio-maxd-1.0.0.5) is pushed and ready.
+[Submit the prepared 1.0.1.11 update](https://github.com/darkxex/ps5-homebrew-catalog/compare/main...HandshakeHackin:ps5-homebrew-catalog:update/nuvio-1.0.1.11?expand=1&title=Update+Nuvio+Max%27d+to+1.0.1.11&body=Updates+only+apps%2FPPSA99288.json+to+the+newest+published+release%2C+v1.0.1.11-native-experimental.%0A%0AAdds+Connection+Health%2C+optional+channel+recovery+and+live+TV+rewind%2C+Pick+for+Me%2C+game+details%2C+downloads%2C+controller+mapping+and+subtitle+fixes.%0A%0AZIP+and+icon+are+pinned+to+the+release+tag%3B+contentVersion+07.001.011.+GitHub+ZIP+SHA-256%3A+9c1e7e5e6311da8ac4af6631b1499e64174e40bc807a8f39d99b133d09387b8c.%0A%0ACatalog+check+and+online+verify%3A+zero+errors%2Fwarnings.+Archive+scan%3A+zero+errors%2C+eight+review+warnings+%28full+report+in+release%29.+Native+compilation%2C+exact-source+CI+and+ZIP%2Fnative-image%2Fsource+verification+passed.+All+nine+public+assets+match+their+GitHub+digests.+New+live+TV+features+still+need+PS5+testing%3B+recovery%2Frewind+default+to+Off.%0A%0ARelease%3A+https%3A%2F%2Fgithub.com%2FHandshakeHackin%2FNuvio-maxd-releases%2Freleases%2Ftag%2Fv1.0.1.11-native-experimental%0A). Select **Create pull request**
+and submit the prefilled form. The catalog must merge and deploy the update
+before the store serves it.
 
-[Submit the 1.0.0.5 store update](https://github.com/darkxex/ps5-homebrew-catalog/compare/main...HandshakeHackin:ps5-homebrew-catalog:update-nuvio-maxd-1.0.0.5?expand=1&title=Update+Nuvio+Max%27d+to+1.0.0.5&body=Updates+Nuvio+Max%27d+to+public+release+1.0.0.5.%0A%0A-+Adds+Library+title+search%2C+provider-supplied+Live+TV+Now%2FNext+%28Xtream%2FXMLTV%29%2C+and+history-aware+new-episode+badges.%0A-+Includes+reporter-confirmed+subtitle+size+and+Trakt+Library+artwork+fixes%3A+https%3A%2F%2Fgithub.com%2FHandshakeHackin%2FNuvio-maxd-releases%2Fissues%2F12+and+https%3A%2F%2Fgithub.com%2FHandshakeHackin%2FNuvio-maxd-releases%2Fissues%2F13.%0A-+Release%3A+https%3A%2F%2Fgithub.com%2FHandshakeHackin%2FNuvio-maxd-releases%2Freleases%2Ftag%2Fv1.0.0.5-native-experimental+%28stable+release%3B+tag+suffix+retained+for+updater+compatibility%29.%0A-+ZIP+and+tagged+param.json+agree+on+contentVersion+06.000.005%3B+icon+pinned+to+release+tag.+Only+apps%2FPPSA99288.json+changes.%0A-+Full+host+regressions%2C+PS5+compilation%2C+deep+image%2FZIP+round+trips+and+source+correspondence+checks.+New+features+still+need+console%2Fprovider+acceptance.%0A-+Static+release+scan%3A+0+errors%2C+4+warnings+and+1+notice+for+the+existing+updater+payload%2Floopback+handoff+and+optional+%2Fdev%2Ficc+console-light+controls.+Helper+approval+was+not+modified%3B+maintainer+review+is+required.%0A%0AZIP+SHA-256%3A+%60f97a8e722e71a6ac257b58674d7f78893ab7a218cbc359892c0fa2edcb2eea7d%60%0A%0AUpdater+helper+SHA-256%3A+%60352525d18e65cf22a18bbd8dd2c4016814e53ea5ebe6a8ed40662603664c7c37%60%0A) — opens the prefilled comparison directly. Choose **Create pull request**, then submit it for maintainer review.
+The live [store API](https://prosperostore.net/api/v1/apps/PPSA99288.json)
+currently lists **1.0.1.4-native-experimental**, contentVersion **07.001.004**.
+This is not yet a live store update.
 
-Live store version checked after publication: **1.0.0.4-native-experimental**. Store availability requires maintainer merge and deployment.
+Catalog format and online release verification passed with zero errors/warnings.
+All 315 catalog records validate. The archive scan passed with zero errors and
+eight review warnings; see the release's `catalog-scan.log`. Helper approvals
+were not changed. The icon is pinned to the new tag and the ZIP checksum is
+GitHub's published digest:
+
+`9c1e7e5e6311da8ac4af6631b1499e64174e40bc807a8f39d99b133d09387b8c`
 
 ## Prepared submission text
 
-Updates Nuvio Max'd to public release 1.0.0.5.
+Updates only apps/PPSA99288.json to the newest published release, v1.0.1.11-native-experimental.
 
-- Adds Library title search, provider-supplied Live TV Now/Next (Xtream/XMLTV), and history-aware new-episode badges.
-- Includes reporter-confirmed subtitle size and Trakt Library artwork fixes: https://github.com/HandshakeHackin/Nuvio-maxd-releases/issues/12 and https://github.com/HandshakeHackin/Nuvio-maxd-releases/issues/13.
-- Release: https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/tag/v1.0.0.5-native-experimental (stable release; tag suffix retained for updater compatibility).
-- ZIP and tagged param.json agree on contentVersion 06.000.005; icon pinned to release tag. Only apps/PPSA99288.json changes.
-- Full host regressions, PS5 compilation, deep image/ZIP round trips and source correspondence checks. New features still need console/provider acceptance.
-- Static release scan: 0 errors, 4 warnings and 1 notice for the existing updater payload/loopback handoff and optional /dev/icc console-light controls. Helper approval was not modified; maintainer review is required.
+Adds Connection Health, optional channel recovery and live TV rewind, Pick for Me, game details, downloads, controller mapping and subtitle fixes.
 
-ZIP SHA-256: `f97a8e722e71a6ac257b58674d7f78893ab7a218cbc359892c0fa2edcb2eea7d`
+ZIP and icon are pinned to the release tag; contentVersion 07.001.011. GitHub ZIP SHA-256: 9c1e7e5e6311da8ac4af6631b1499e64174e40bc807a8f39d99b133d09387b8c.
 
-Updater helper SHA-256: `352525d18e65cf22a18bbd8dd2c4016814e53ea5ebe6a8ed40662603664c7c37`
+Catalog check and online verify: zero errors/warnings. Archive scan: zero errors, eight review warnings (full report in release). Native compilation, exact-source CI and ZIP/native-image/source verification passed. All nine public assets match their GitHub digests. New live TV features still need PS5 testing; recovery/rewind default to Off.
+
+Release: https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/tag/v1.0.1.11-native-experimental
