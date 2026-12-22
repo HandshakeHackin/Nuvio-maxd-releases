@@ -12,3 +12,7 @@ and `native-validation.json` with package and CI verification.
 
 Publication changes update documentation and verification metadata; the shipped
 application source remains the exact tested commit above.
+
+The existing 1.0.1.11 release has been promoted to the official/latest GitHub
+release. Its immutable tag, compiled build provenance and published asset hashes
+are retained; this promotion changes release labels and documentation.

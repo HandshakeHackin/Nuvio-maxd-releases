@@ -12,7 +12,7 @@ Recovery and rewind default to Off in Settings → Live TV. Rewind is unavailabl
 with VLC/multiview and must be disabled before changing audio tracks. Downloads
 require the app to remain open and do not support live/HLS/DASH video.
 
-This experimental build passed native compilation, host/CI regressions and
+This release passed native compilation, host/CI regressions and
 ZIP/native-image/source verification. The new live TV features still need PS5
 testing. The issue #25 tester confirmed the caption fix; the OpenSubtitles
 timeout change has host regression coverage but no separate tester confirmation.

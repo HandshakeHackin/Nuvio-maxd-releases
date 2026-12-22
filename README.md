@@ -12,7 +12,7 @@
   <a href="https://github.com/HandshakeHackin/Nuvio-maxd-releases/issues">Report a problem</a>
 </p>
 
-**Current version: 1.0.1.11** — an experimental release with Connection Health,
+**Current version: 1.0.1.11 — official release**, with Connection Health,
 Smart Channel Recovery and live TV pause/rewind. It also includes Pick for Me,
 live game details, video downloads, controller mappings and the latest subtitle fixes.
 

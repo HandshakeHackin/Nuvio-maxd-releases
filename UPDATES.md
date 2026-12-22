@@ -1,3 +1,9 @@
+# 1.0.1.11 — official release
+
+Promoted the verified 1.0.1.11 release to official/latest on GitHub and disabled
+the prerelease flag. Published binaries, source archive, tag and checksums are
+unchanged. Feature limits and test results below still apply.
+
 # Live TV reliability — 1.0.1.11 test build
 
 - **Connection health:** open Settings → Live TV → Connection health to check

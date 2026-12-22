@@ -1,4 +1,4 @@
-Nuvio Max'd 1.0.1.11 — experimental — live TV reliability
+Nuvio Max'd 1.0.1.11 — official release — live TV reliability
 
 Source: d5cc7f0ade4c720fc650b7d180561643c31004b8
 Title ID: PPSA99288
@@ -25,4 +25,5 @@ channel should not trigger recovery. Run/cancel health checks; review the saved
 report before sharing it. Never share credentials or private stream URLs.
 
 The original signing key was unavailable; the expected dismissible Unverified
-build notice remains. This release retains the existing experimental build designation.
+build notice remains. GitHub now lists this as the official release. Existing package metadata and
+download checksums are retained.
