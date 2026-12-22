@@ -5,6 +5,7 @@
 #include <memory>
 namespace sx {
 struct LocaleCancelSession {
+ void downloads_cancel_probe(){}
  DropdownState dropdown;bool dropdown_open=false,update_dialog_=false,install_source_dialog_=false,install_source_first_=false;
  double remote_capture_until_=0;std::function<void(int)> dropdown_chosen_;
  std::shared_ptr<std::atomic<bool>> live_usb_cancel_=std::make_shared<std::atomic<bool>>(false);

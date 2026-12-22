@@ -1,15 +1,24 @@
-# Nuvio Max'd 1.0.1.0
+# Nuvio Max'd 1.0.1.11
 
-- **Free live TV:** enable it in Settings → Live TV, accept the disclaimer and choose one or more countries. Channels come from independent providers; availability and playback quality vary.
-- **One TV guide:** browse personal IPTV sources and enabled free channels together, with each channel's own guide, favorites and playback details. Four-screen TV remains available.
-- **Automatic channel updates:** choose Off, 1, 3, 6, 12 or 24 hours in Settings → Live TV. Refresh runs while Max'd is open, waits during playback and keeps the last working list if a download fails.
-- **Easier search:** multilingual controller keyboard, title suggestions from your configured catalogues, and an optional top menu with a Search tab.
-- **Fixes and TV controls:** SIMKL phone/QR sign-in and Thai subtitles, plus a per-profile start page, remembered TV groups, channel rename/hide controls and backup channel selection.
+- Connection Health checks and shareable reports without private source details.
+- Optional Smart Channel Recovery tries up to three matching backups.
+- Optional live TV pause/rewind with Native or EVO, using 128/256 MiB of RAM for up to ten minutes depending on bitrate.
+- Pick for Me movie discovery, live game details in Sports Hub and optional offline downloads of supported direct videos.
+- Per-profile controller shortcut mapping and easier Media Remote Search access.
+- Subtitle fixes for dense signs/dialogue and OpenSubtitles download timeouts.
+- Includes the refreshed dependency stack, free live TV with multi-country selection, unified guide and selectable playlist refresh.
 
-Close Max'd before installing and keep your saved data. Enable the optional top menu in Settings → App & Updates → Top navigation. Use Options in the search keyboard for Chinese characters or Japanese kanji.
+Recovery and rewind default to Off in Settings → Live TV. Rewind is unavailable
+with VLC/multiview and must be disabled before changing audio tracks. Downloads
+require the app to remain open and do not support live/HLS/DASH video.
 
-Free channels are not hosted or controlled by Nuvio Max'd. Dead channels or buffering should not be reported to the developer. YMMV.
+This experimental build passed native compilation, host/CI regressions and
+ZIP/native-image/source verification. The new live TV features still need PS5
+testing. The issue #25 tester confirmed the caption fix; the OpenSubtitles
+timeout change has host regression coverage but no separate tester confirmation.
+The expected dismissible Unverified build notice remains.
 
-The embedded-caption and subtitle-download changes from issue #25 are included; that reporter's confirmation is still outstanding.
-
-This release retains the dismissible **Unverified build** notice because the original offline signing key was unavailable. Normal use is unaffected.
+Install PPSA99288.zip as an app folder, or use NuvioMaxd-1.0.1.11-native.ffpfsc.
+Close the app first and retain saved data. Matching source, SHA-256 checksums
+and verification details are attached. Source commit:
+d5cc7f0ade4c720fc650b7d180561643c31004b8. Content version: 07.001.011.

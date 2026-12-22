@@ -16,6 +16,7 @@ std::string offset_label(int n) {
 }
 } // namespace
 void Session::sports_reset() {
+  sports_game_reset();
   if (sports_cancel_)
     *sports_cancel_ = true;
   sports_cancel_ = std::make_shared<std::atomic<bool>>(false);

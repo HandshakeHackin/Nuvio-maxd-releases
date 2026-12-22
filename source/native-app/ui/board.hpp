@@ -48,6 +48,7 @@ class Board
     {
         return row_ < static_cast<int>(col_.size()) ? col_[row_] : 0;
     }
+    bool search_edge() const { return rail_.focused() ? rail_.cursor()==0 : row_==0; }
 
   private:
     struct Key

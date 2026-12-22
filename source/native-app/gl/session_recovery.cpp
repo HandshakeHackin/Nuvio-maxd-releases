@@ -5,6 +5,9 @@
 #include "torrent/torrent_stream.h"
 namespace sx {
 void Session::watch_fail(const std::string& error) {
+    const auto code=nuvio_diagnostics::classify_error(error);
+    if(code!="decode-failed" && code!="output-failed" && code!="seek-failed" &&
+       error.find("Close and reopen the app")==std::string::npos && live_try_recovery())return;
     const auto source=w_stream_;const auto item=w_item_;const auto video=d_video_id_;
     const auto original_item=d_item_;const auto meta=d_meta_;const bool loaded=d_meta_loaded_;
     const auto detail_before=detail;const bool trailer=w_trailer_, transcode=w_transcode_;

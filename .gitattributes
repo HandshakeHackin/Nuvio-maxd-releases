@@ -10,3 +10,6 @@
 /source/native-app/third_party/stb_image.h -whitespace
 /source/native-app/app/fonts/NotoNaskhArabicUI-NOTICE.txt -whitespace
 /source/native-app/app/licenses/xz-0BSD.txt -whitespace
+
+# EVO patch context is also checksum-pinned; retain upstream blank-line spaces.
+/source/native-app/third_party/evo/patches/*.patch -whitespace

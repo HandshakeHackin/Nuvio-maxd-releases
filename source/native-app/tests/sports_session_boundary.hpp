@@ -2,11 +2,15 @@
 #include "../ui/i18n.hpp"
 #include "content.hpp"
 #include "sports_hub.hpp"
+#include "sports_game.hpp"
+#include "video_downloads.hpp"
+#include "core/input.hpp"
 #include <deque>
 #include <functional>
 #include <memory>
 #include <optional>
 namespace sx {
+struct Item;
 struct Session {
   unsigned profile_generation_ = 1, live_generation_ = 1;
   bool profile_ready_ = true, watching = false, resuming_ = false,
@@ -17,6 +21,12 @@ struct Session {
   unsigned changed_ = 0;
   enum { kSports = 131072 };
   AddonsContent sports_content;
+  sports::GamePanel game_panel;
+  PlayerState playing;
+  int w_gen_=0;
+  void sports_game_open(const sports::Event&);
+  void sports_game_input(const hui::InputFrame&);
+  void sports_game_reset();
   SettingsContent settings;
   void sports_settings_snapshot();
   enum {
@@ -56,9 +66,10 @@ struct Session {
   void save_profile_settings() { ++saves; }
   void refresh_settings() {}
   void live_reload() { ++reloads; }
-  void live_play(const live_tv::Channel &channel) {
+  void live_play(const live_tv::Channel &channel,const std::optional<sports::Event>& game=std::nullopt) {
     ++plays;
     played = channel;
+    sports_current_game_=game;
   }
   std::vector<std::string> choices;
   std::function<void(int)> choice;

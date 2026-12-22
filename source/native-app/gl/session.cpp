@@ -8,9 +8,11 @@
 #include "session.hpp"
 #include "tracking.h"
 #include "release_notes.hpp"
+#include "cloudstream.h"
 #include "settings_navigation.hpp"
 #include "i18n.hpp"
 #include "build_integrity_text.hpp"
+#include "live_recovery.hpp"
 
 #include "http.h"
 #include "providers.h"
@@ -93,6 +95,9 @@ enum SettingIndex
     kFreeTv,kFreeTvCountry,kFreeTvOpen,kUnifiedTv,
     kTopNavigation,
     kLiveRefresh,
+    kDownloadsEnable,kDownloadsOpen,kDownloadsLimit,
+    kControllerButtons,
+    kConnectionHealth,kSmartRecovery,kLiveTimeshift,
     kSettingCount
 };
 
@@ -230,11 +235,14 @@ bool Session::init(const std::string &base_dir, const std::string &data_dir, hui
 
 void Session::shutdown()
 {
+    if(health_cancel_)*health_cancel_=true;
     search_keyboard_cancel();
     ime_.cancel();text_done_=nullptr;
     if(integrity_cancel_)*integrity_cancel_=true;
     person_leave();*cast_cancel_=true;
     sports_reset();
+    downloads_reset();
+    picker_clear();
     profile_pin_cancel();
     if (device_cancel_) *device_cancel_ = true;
     prepared_->shutdown();
@@ -277,6 +285,8 @@ void Session::load_prefs()
         prefs_.builtin_torrents = jbool(j, "allow_torrents", false);
         const double cache=jnum(j,"torrent_cache_gb",6);
         prefs_.torrent_cache_gb=(cache==1||cache==2||cache==4||cache==6)?int(cache):6;
+        const double mount=jnum(j,"torrent_cache_mount",-1);
+        prefs_.torrent_cache_mount=(mount>=0 && mount<=7 && mount==int(mount))?int(mount):-1;
         prefs_.onboarding_done = jbool(j, "onboarding_done");
         prefs_.subtitle_langs = jstr(j, "subtitle_languages", prefs_.subtitle_langs);
         prefs_.auto_subtitles = jbool(j, "auto_subtitles", prefs_.auto_subtitles);
@@ -308,6 +318,7 @@ void Session::save_prefs()
     j["onboarding_done"] = prefs_.onboarding_done;
     j["allow_torrents"] = prefs_.builtin_torrents;
     j["torrent_cache_gb"] = prefs_.torrent_cache_gb;
+    j["torrent_cache_mount"] = prefs_.torrent_cache_mount;
     j["subtitle_languages"] = prefs_.subtitle_langs;
     j["auto_subtitles"] = prefs_.auto_subtitles;
     j["subtitle_size"] = prefs_.sub_size;
@@ -402,6 +413,7 @@ void Session::load_addons()
         bool account_failed = false;
     };
     if (!profile_ready_) return;
+    if(cloudstream::migrate_aliases(prefs_.extra_addons,prefs_.provider_enabled,prefs_.provider_settings))save_prefs();
     const std::string key = prefs_.auth_key;
     const std::vector<std::string> extra = prefs_.extra_addons;
     const int gen = ++addons_gen_;
@@ -427,16 +439,23 @@ void Session::load_addons()
                             const std::string url = jstr(e, "transportUrl");
                             if (parse_addon(jobj(e, "manifest"), url, *a))
                             {
+                                a->load_error=jstr(e,"loadError");
                                 ::Addon fresh;
                                 std::string refresh_error;
                                 const auto remaining = std::chrono::duration_cast<std::chrono::seconds>(
                                     manifest_deadline - std::chrono::steady_clock::now()).count();
-                                if (remaining > 0 && fetch_addon(url, fresh, refresh_error, nullptr,
+                                if (a->load_error.empty() && remaining > 0 && fetch_addon(url, fresh, refresh_error, nullptr,
                                                                std::min<long>(3, remaining)))
                                     *a = std::move(fresh);
                                 a->from_account = true;
                                 if (seen.insert(url).second)
                                     r.addons.push_back(a);
+                            }
+                            else if(jbool(e,"unavailable") && !url.empty()) {
+                                a->transport_url=url;a->id=url;a->name=jstr(e,"name","Source unavailable").substr(0,160);
+                                a->provider_repository=jbool(e,"plugin");a->unavailable=true;
+                                a->load_error=jstr(e,"loadError","Could not load source");a->from_account=true;
+                                if(seen.insert(url).second)r.addons.push_back(a);
                             }
                         }
                 }
@@ -450,7 +469,7 @@ void Session::load_addons()
                 }
             }
             std::vector<std::string> urls;
-            if (r.addons.empty())
+            if (std::none_of(r.addons.begin(),r.addons.end(),[](const auto& a){return !a->unavailable;}))
                 urls = {kCinemetaUrl, kOpenSubtitlesUrl};
             for (const auto &u : extra)
                 urls.push_back(u);
@@ -468,6 +487,10 @@ void Session::load_addons()
                 else
                 {
                     r.errors.push_back(sx::i18n::tr("Could not reach an addon (") + err + ")");
+                    if(std::find(extra.begin(),extra.end(),u)!=extra.end()) {
+                        a->transport_url=u;a->id=u;a->name=sx::i18n::tr("Source unavailable");
+                        a->unavailable=true;a->load_error=err;seen.insert(u);r.addons.push_back(a);
+                    }
                 }
             }
             return r;
@@ -503,7 +526,7 @@ void Session::load_addons()
             }
             if (extra_before != prefs_.extra_addons) save_prefs();
             if (signed_in()) for (const auto& a : addons_)
-                if (!a->from_account &&
+                if (!a->from_account && !a->unavailable &&
                     std::find(prefs_.extra_addons.begin(), prefs_.extra_addons.end(), a->transport_url) != prefs_.extra_addons.end() &&
                     !(a->provider_repository ? inherit_plugins_ : inherit_addons_))
                     sync_source(a->transport_url, a->provider_repository, false, true);
@@ -608,14 +631,31 @@ void Session::addon_activate(int index, int provider_cursor)
         return;
     const std::string url = addons_[static_cast<std::size_t>(index)]->transport_url;
     auto &selected = *addons_[static_cast<std::size_t>(index)];
-    if (selected.provider_repository ? inherit_plugins_ : inherit_addons_) {
+    if ((!selected.unavailable || selected.from_account) && (selected.provider_repository ? inherit_plugins_ : inherit_addons_)) {
         say(sx::i18n::tr("This profile uses the primary profile's sources. Manage them in that profile."), 7.0); return;
+    }
+    if(selected.unavailable) {
+        const bool account=selected.from_account,plugin=selected.provider_repository;
+        open_dropdown(selected.name,{sx::i18n::tr("Retry source"),sx::i18n::tr("Remove source"),sx::i18n::tr("Cancel")},-1,
+            [this,url,account,plugin](int pick){
+                if(pick==0){addons_reload();return;}
+                if(pick!=1)return;
+                auto& ex=prefs_.extra_addons;ex.erase(std::remove(ex.begin(),ex.end(),url),ex.end());
+                prefs_.provider_enabled.erase(url);prefs_.provider_settings.erase(url);save_prefs();
+                if(account)sync_source(url,plugin,true);
+                load_addons();
+            });
+        dropdown.danger=1;
+        dropdown.message=std::string(sx::i18n::tr("Source unavailable"))+": "+selected.load_error;
+        say(std::string(sx::i18n::tr("Source unavailable"))+": "+selected.load_error,7.0,true);return;
     }
     if (selected.provider_repository)
     {
         std::vector<std::string> choices;
         for (const auto &p : selected.providers)
-            choices.push_back(std::string(p.enabled ? "On: " : sx::i18n::tr("Off: ")) + p.name);
+            choices.push_back(std::string(p.enabled ? sx::i18n::tr("On: ") : sx::i18n::tr("Off: ")) + p.name);
+        for(const auto& name:selected.unsupported_providers)
+            choices.push_back(sx::i18n::tr("No PS5 port: ")+name);
         const int count = static_cast<int>(choices.size());
         choices.push_back(sx::i18n::tr("Provider settings"));
         choices.push_back(sx::i18n::tr("Remove repository"));
@@ -644,6 +684,9 @@ void Session::addon_activate(int index, int provider_cursor)
                               load_addons();
                               return;
                           }
+                          if(pick>=static_cast<int>(a->providers.size())) {
+                              say(sx::i18n::tr("No PS5 port is available for this provider."),7.0);return;
+                          }
                           auto &p = a->providers[static_cast<size_t>(pick)];
                           p.enabled = !p.enabled;
                           prefs_.provider_enabled[url][p.id] = p.enabled;
@@ -660,6 +703,8 @@ void Session::addon_activate(int index, int provider_cursor)
                       });
         dropdown.selected = std::clamp(provider_cursor, 0, count + 2);
         dropdown.danger = count+1;
+        if(selected.cloudstream_repository)dropdown.message=std::string(sx::i18n::tr("Standalone PS5 ports"))+"\nBnyro / dw98-git · GPL-3.0";
+        if(!selected.load_error.empty())dropdown.message=sx::i18n::tr("Using saved source metadata. ")+selected.load_error+"\n"+dropdown.message;
         return;
     }
     const auto it = std::find(prefs_.extra_addons.begin(), prefs_.extra_addons.end(), url);
@@ -693,14 +738,19 @@ void Session::refresh_addons()
         row.name = a->name;
         row.version = a->version.empty() ? "" : "v" + a->version;
         row.description = a->description;
-        if (a->provider_repository)
+        if(a->unavailable)row.description=std::string(sx::i18n::tr("Source unavailable"))+": "+a->load_error;
+        else if (a->provider_repository)
         {
             size_t enabled = 0;
             for (const auto &p : a->providers)
                 enabled += p.enabled;
             row.description = sx::i18n::tr("Plugin repository · ") + std::to_string(enabled) + " of " +
                               std::to_string(a->providers.size()) + sx::i18n::tr(" providers enabled. Select to manage.");
+            if(a->cloudstream_repository)row.description=std::string(sx::i18n::tr("Standalone PS5 ports"))+" · "+
+                sx::i18n::tr("Enabled")+": "+std::to_string(enabled)+"/"+std::to_string(a->providers.size())+" · "+
+                std::to_string(a->unsupported_providers.size())+sx::i18n::tr(" unavailable. Select to manage.");
         }
+        if(!a->unavailable && !a->load_error.empty())row.description=sx::i18n::tr("Using saved source metadata. ")+row.description;
         std::vector<std::string> types;
         for (const auto &t : a->types)
             types.push_back(t);
@@ -865,7 +915,10 @@ void Session::refresh_settings()
     set(kLiveRefresh,Kind::value,i18n::tr("Channel list auto-refresh"),i18n::tr(live_refresh::choices[live_refresh::index(live_refresh::hours(live_state_))].label),
         i18n::tr("Refresh loaded free and personal channel lists while Max'd is open. Waits during playback and menus. Failed downloads keep the last working list. Guide updates are separate.")+
         (live_refresh_failed_?std::string(" ")+i18n::tr("The last refresh failed; the previous channel list was kept."):""));
-    group("Live TV",{kUnifiedTv,kFreeTv,kFreeTvCountry,kFreeTvOpen,kLiveRefresh});
+    set(kConnectionHealth,Kind::action,i18n::tr("Connection health"),"",i18n::tr("Check saved metadata endpoints and view playlist, guide, playback and subtitle status. Reports exclude private source details."));
+    set(kSmartRecovery,Kind::value,i18n::tr("Smart channel recovery"),i18n::tr(live_recovery::enabled(live_state_)?"On":"Off"),i18n::tr("Automatically try up to three matching backups from loaded channels. No extra playback connection. Off by default."));
+    set(kLiveTimeshift,Kind::value,i18n::tr("Pause and rewind live TV"),live_recovery::buffer_mb(live_state_)?std::to_string(live_recovery::buffer_mb(live_state_))+" MiB":i18n::tr("Off"),i18n::tr("Keep up to ten minutes in bounded RAM with Native/EVO. Actual duration depends on bitrate. L3 returns to live. Changing channels clears the buffer."));
+    group("Live TV",{kUnifiedTv,kFreeTv,kFreeTvCountry,kFreeTvOpen,kLiveRefresh,kSmartRecovery,kLiveTimeshift,kConnectionHealth});
     set(kSportsEnable,Kind::toggle,sx::i18n::tr("Sports Hub"),"",sx::i18n::tr("Show Sports Hub in navigation for this profile. Off stops sports requests and keeps your selections."),sports_prefs_.enabled);
     const auto sports_state=sports_prefs_.enabled?"":sx::i18n::tr("Enable Sports Hub first");
     set(kSportsOpen,Kind::action,sx::i18n::tr("Open Sports Hub"),sports_state,sx::i18n::tr("Browse schedules, results and matching channels from your own Live TV sources."));
@@ -876,8 +929,13 @@ void Session::refresh_settings()
     set(kSportsChannels,Kind::toggle,sx::i18n::tr("Only events with channel matches"),"",sx::i18n::tr("Limit the hub to events with guide or broadcaster candidates in your loaded Live TV source. A broadcaster alone does not confirm the programme."),sports_prefs_.only_channels);
     set(kSportsClock,Kind::action,sx::i18n::tr("Sports time display"),sports_prefs_.enabled?std::string("UTC ")+(sports_prefs_.utc_offset>=0?"+":"")+std::to_string(sports_prefs_.utc_offset)+" min":sports_state,sx::i18n::tr("Fixed UTC offset in 15-minute steps. Adjust when daylight-saving time changes."));
     group("Sports Hub",{kSportsEnable,kSportsOpen,kSportsRegion,kSportsBrowse,kSportsFollowing,kSportsScores,kSportsChannels,kSportsClock});
+    set(kDownloadsEnable,Kind::toggle,i18n::tr("Video downloads"),"",i18n::tr("Save complete movie and episode files on this PS5 for offline playback. Downloads stay separate for each profile."),downloads_visible);
+    set(kDownloadsOpen,Kind::action,i18n::tr("Open Downloads"),"",i18n::tr("Play saved videos, check progress, cancel or delete downloads."));
+    set(kDownloadsLimit,Kind::action,i18n::tr("Download storage limit"),downloads::size_label(download_quota_),i18n::tr("Limits this profile's saved videos. Existing downloads are never removed automatically."));
+    group("Downloads",{kDownloadsEnable,kDownloadsOpen,kDownloadsLimit});
     group("Torrents",{kTorrents,kTorrentOptions});
-    group("Controls",{kRemoteButtons});
+    set(kControllerButtons,Kind::action,i18n::tr("Controller button mapping"),std::to_string(controller::count(controller_bindings_))+i18n::tr(" changed"),i18n::tr("Change controller shortcuts for this profile. Select, Back and navigation stay available. Dialogs and keyboards use standard controls. You can reset the mappings at any time."));
+    group("Controls",{kControllerButtons,kRemoteButtons});
     set(kTvdb,Kind::action,i18n::tr("TheTVDB episode ordering"),"",i18n::tr("Use your TVDB API key, then choose an episode order from a series title menu."));
     set(kConfigBackup,Kind::action,i18n::tr("Configuration backup and sync"),"",i18n::tr("Encrypted profile configuration backups. Account sessions and playback history are excluded."));
     group("App & Updates", {kStartPage,kTopNavigation,kTvdb,kConfigBackup,kUiLanguage,kBuildIntegrity,kReleaseNotes,kDiagnostics,kMetadataCredits,kDonation,kInstallSource,kUpdates,kExit});
@@ -886,6 +944,8 @@ void Session::refresh_settings()
 
 void Session::settings_activate(int row)
 {
+    if(row==kConnectionHealth){connection_health_menu();return;}
+    if(row==kSmartRecovery||row==kLiveTimeshift){live_reliability_menu(row==kLiveTimeshift);return;}
     if(backup_busy_){say(i18n::tr("Backup operation in progress..."));return;}
     if(row==kUnifiedTv){live_unified_open();return;}
     if(row==kFreeTv){free_tv_toggle();return;}
@@ -935,6 +995,14 @@ void Session::settings_activate(int row)
 
     if (row != kAccount && confirm_sign_out_)
         confirm_sign_out_ = false;
+    if(row>=kDownloadsEnable&&row<=kDownloadsLimit){
+        if(!profile_ready_){say(i18n::tr("Choose a profile first."),6);return;}
+        if(row==kDownloadsEnable)downloads_toggle();
+        else if(row==kDownloadsLimit)downloads_limit();
+        else if(downloads_visible){downloads_build();goto_=Page::downloads;}
+        else say(i18n::tr("Enable Video downloads in Settings first."),6);
+        return;
+    }
     if(row>=kSportsEnable&&row<=kSportsClock) {
         if(!profile_ready_){say(sx::i18n::tr("Choose a profile first."),6);return;}
         if(row==kSportsEnable){sports_toggle();return;}
@@ -967,6 +1035,7 @@ void Session::settings_activate(int row)
         }
         break;
     case kRemoteButtons:remote_menu();break;
+    case kControllerButtons:controller_menu();break;
     case kSourceOptions: source_options();break;
     case kTorrentOptions: torrent_menu(true);break;
     case kTorrents:
@@ -1307,6 +1376,7 @@ void Session::release_notes_dismiss() {
 
 void Session::dropdown_cancel()
 {
+    if(dropdown.purpose==DropdownState::Purpose::download_probe)downloads_cancel_probe();
     if((dropdown.purpose==DropdownState::Purpose::usb_import || dropdown.purpose==DropdownState::Purpose::usb_scan) && live_usb_cancel_)*live_usb_cancel_=true;
     if(install_source_dialog_ && install_source_first_) {
         dropdown_open=false; dropdown_chosen_=nullptr;
@@ -1524,6 +1594,8 @@ void Session::update(float dt, const Cursor &cursor)
     media_flush_auth();
     live_guide_update(cursor.live);
     sports_tick(cursor.sports);
+    sports_game_tick();
+    downloads_tick();
     if(page_==Page::library && now>=series_updates_tick_){series_updates_tick_=now+60;refresh_library();}
     if (watching)
     {
@@ -1594,6 +1666,8 @@ void Session::refresh_art(const Cursor &cursor)
     const auto fetch = [&](const std::string &url, ArtKind kind, bool near) {
         return near ? tex_.get(url, kind) : tex_.peek(url, kind);
     };
+
+    if(page_==Page::pick_for_me&&picker_content.has_pick){picker_content.movie.poster=fetch(picker_result_.item.poster,ArtKind::poster,true);}
 
     // Board: cards around the cursor, and the hero's picture for the focused title and its neighbours.
     for (std::size_t r = 0; r < board.rows.size() && r < board_map_.size(); ++r)

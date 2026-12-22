@@ -5,7 +5,7 @@
   "libvlcVersion": "3.0.24",
   "sourceUrl": "https://download.videolan.org/pub/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz",
   "sourceSha256": "e7cab503d1d7d5849b89d2cf0e1ee60d0ef6d012407791b644b9cfc0cc225fdf",
-  "ffmpeg": "9.0.2 (one ABI shared by Native/EVO/VLC; complete integration rebuild required)",
+  "ffmpeg": "9.1 (shared by Native/EVO/VLC; complete integration rebuilt)",
   "fileSha256": {
     "COPYING": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
     "COPYING.LIB": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
@@ -76,7 +76,7 @@
   "appliedUpdates": {
     "version": "0.4.5",
     "commit": "b981880d092fb9330d9c8b09d63d46f6048c10e0",
-    "scope": "VLC PS5 0.4.5 decoder module plus selective vmem, adaptive caching/cancellation/startup and clock-discontinuity backports; libVLC 3.0.24 and shared FFmpeg 7 ABI retained"
+    "scope": "Selected PS5 0.4.5 decoder, visible-frame, adaptive streaming/cancellation and clock patches; original backport provenance retained, current shared FFmpeg 9.1 libraries."
   },
   "nuvioIssue3Adaptations": [
     "Defer unknown-dimension hardware opens to FFmpeg",

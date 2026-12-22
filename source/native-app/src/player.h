@@ -7,6 +7,7 @@
 #include "packet_storage.h"
 #include "subtitle_renderer.h"
 #include "subtitle_sync.hpp"
+#include "live_timeshift.h"
 
 #include <atomic>
 #include <condition_variable>
@@ -62,6 +63,7 @@ public:
         int night_mode = 0, lfe_mix_percent = 50;
         double audio_delay = 0; // positive: sound later relative to picture
 		bool live_tv = false; // HTTP-only live HLS; permits extensionless segments
+        size_t timeshift_bytes = 0; // opt-in; native/EVO only, bounded RAM, never persisted
 		bool surround = false;
 		std::string audio_mode = "pcm"; // experimental passthrough is opt-in
 		int initial_audio_stream = -1; // retained only for a necessary seek reopen
@@ -84,6 +86,9 @@ public:
         return video_stream_>=0 && audio_stream_>=0?(v<a?v:a):video_stream_>=0?v:a;
     }
     bool take_seek_rejected() { return seek_rejected_.exchange(false); }
+    bool timeshift_active() const { return timeshift_active_.load(); }
+    LiveTimeshift::Snapshot live_window() const { return timeshift_active_ && timeshift_ ? timeshift_->snapshot() : LiveTimeshift::Snapshot{}; }
+    void go_live() { const auto w=live_window();if(w.ready){seek(w.last);set_paused(false);} }
 
 	bool paused() const { return vlc_ ? vlc_->paused() : paused_.load(); }
 	void set_paused(bool p);
@@ -188,6 +193,8 @@ private:
 
 	std::unique_ptr<VlcBackend> vlc_;
 	Options opts_;
+    std::unique_ptr<LiveTimeshift> timeshift_;
+    std::atomic<bool> timeshift_active_{false};
     uint64_t revision_=0; // UI-thread reopen generation; never persisted across titles
     mutable std::mutex chapters_m_;
     std::vector<playback::Chapter> chapters_;

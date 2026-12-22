@@ -1,22 +1,24 @@
-Nuvio Max'd 1.0.1.0 validation
-CI source: 6c7fa804f2eb32882725d48f2b87aaf9dce1410e
-The publication commit changes release documentation only. Application code, assets, dependency pins and CI workflows match this passing CI commit; native build/package metadata identifies the publication commit.
+Nuvio Max'd 1.0.1.11 — verification results
 
-Passed:
-- Complete PS5 application compile/link; ZIP and deep native-image extraction match.
-- SELF entry point PPSA99288/eboot.bin, source metadata, all immutable file hashes, matching source archive.
-- Automatic channel refresh: real personal HTTP and public catalogue; every interval; failure/partial retention; playback/menu cancellation; private save/backup; profile races.
-- New refresh menus and changelog rendered in all eight languages; strict startup and shutdown checks.
-- 136 feature/backup checks, account profiles and credential isolation, IPTV and media-server playback, USB readers/private atomic copies, guide, library, streams, trackers, codecs and renderer checks.
-- Remaining full host suite completed through the FFPFSC updater: 46 cases, zero failures.
-- Provider graph security audit: zero vulnerabilities. Upstream dependency check: 26 components; four upgrades available for compatibility review.
+Built source: d5cc7f0ade4c720fc650b7d180561643c31004b8
+Title: PPSA99288; contentVersion: 07.001.011
 
-Hosted CI passed for the same source commit:
-- https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/45185260870
-- account-and-transport and vlc-playback: success, 2026-11-23.
+PASS: complete native PS5 application compilation, Native/EVO/VLC included.
+PASS: 768 pinned native dependency outputs, restored and checked again before publication.
+PASS: full host suite, additional playback/IME/media-server regressions and shutdown checks.
+PASS: both hosted CI jobs on the exact built source commit.
+PASS: 95 local and 390 hosted menu scenes, all with zero OpenGL errors.
+PASS: bounded connection health, backup recovery and real TS/HLS live rewind regressions.
+PASS: one upstream live playback connection; cached HLS segments are not refetched by rewind.
+PASS: ZIP CRC and all 198 packaged files match the app and deeply extracted native image.
+PASS: native container verification with zero warnings/errors.
+PASS: 1283-file matching source archive, pinned vendor archives and 20 provider bundles.
+PASS: fresh artifact verification after restoring the workspace, before publication.
+PASS: catalog archive scan, zero errors; see catalog-scan.log for its review findings.
 
-Signing and console status:
-- The owner approved publication with the dismissible Unverified build notice. The original key was not restored; no replacement key was generated.
-- Physical PS5 testing of the new timer/UI is not claimed.
+CI: https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/49109813518
 
-Dependency pins: all app libraries/headers/core/graphics/source assets verified. Three unused SDK target CLI executables differ only in proven 16-byte random linker build IDs; the original full-output check is retained as failed, not reported as a full 741-file match.
+The issue #25 tester confirmed the caption fix. This does not establish separate
+console confirmation of the OpenSubtitles timeout change. The new live TV features
+still need physical PS5 testing. The app is unsigned and shows the existing
+dismissible Unverified build notice. Recovery and rewind are off by default.

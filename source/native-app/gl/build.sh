@@ -17,6 +17,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 python3 "$ROOT/tools/validate_display_metadata.py" "$ROOT/app/sce_sys/param.json"
+python3 "$ROOT/tools/validate_app_version.py"
 TITLE="${1:-PPSA99288}"
 NAME="${2:-}"
 [ -n "$NAME" ] || NAME="Nuvio Max'd"
@@ -64,7 +65,7 @@ echo ">> compiling"
 sources=("$ROOT"/ui/*.cpp "$ROOT"/gl/*.cpp "$ROOT/update/core.cpp"
 	"$ROOT/src/feature_http.cpp" "$ROOT/src/free_tv.cpp" "$ROOT/src/unified_tv.cpp" "$ROOT/src/stalker.cpp" "$ROOT/src/tvdb.cpp" "$ROOT/src/config_backup.cpp" "$ROOT/src/config_drive.cpp" "$ROOT/src/people.cpp" "$ROOT/src/build_integrity.cpp"
 	"$ROOT/src/trailers.cpp" "$ROOT/src/live_tv.cpp" "$ROOT/src/live_guide.cpp" "$ROOT/src/iptv_library.cpp" "$ROOT/src/media_server.cpp" "$ROOT/src/plex.cpp" "$ROOT/src/nuvio_account.cpp" "$ROOT/src/watch_sync.cpp" "$ROOT/src/tracking.cpp" "$ROOT/src/connected_services.cpp" "$ROOT/src/connected_preparer.cpp" "$ROOT/src/bidi.cpp" "$ROOT/src/stremio.cpp" "$ROOT/src/providers.cpp" "$ROOT/src/http.cpp" "$ROOT/src/util.cpp" "$ROOT/src/tasks.cpp"
-	"$ROOT/src/packet_storage.cpp" "$ROOT/src/diagnostics.cpp" "$ROOT/src/player.cpp" "$ROOT/src/vlc_backend.cpp" "$ROOT/src/vlc_cancel.cpp" "$ROOT/src/netstream.cpp" "$ROOT/src/hwdec_ps5.cpp" "$ROOT/src/yuv_convert.cpp" "$ROOT/src/video_frame.cpp" "$ROOT/src/display_output.cpp"
+	"$ROOT/src/live_timeshift.cpp" "$ROOT/src/connection_health.cpp" "$ROOT/src/packet_storage.cpp" "$ROOT/src/diagnostics.cpp" "$ROOT/src/player.cpp" "$ROOT/src/vlc_backend.cpp" "$ROOT/src/vlc_cancel.cpp" "$ROOT/src/netstream.cpp" "$ROOT/src/hwdec_ps5.cpp" "$ROOT/src/yuv_convert.cpp" "$ROOT/src/video_frame.cpp" "$ROOT/src/display_output.cpp"
 	"$ROOT/src/evo_backend.cpp" "$ROOT/src/evo_runtime.cpp"
 	"$ROOT/src/subtitle_renderer.cpp" "$ROOT/src/subtitles.cpp" "$ROOT/src/pcm_out.cpp" "$ROOT/src/bitstream.cpp" "$ROOT"/src/torrent/*.cpp
 	"$HUI"/src/gfx/*.cpp "$HUI"/src/audio/{mixer,cues,wav}.cpp "$HUI/src/platform/ps5/audio_out.cpp" "$HUI/src/core/save_file.cpp" "$HUI/src/core/input.cpp" "$HUI/src/ui/glyphs.cpp"
@@ -121,7 +122,7 @@ sed '/^-Wl,--start-group$/d; /^-Wl,--end-group$/d; s/^-Wl,//' "$VLC_STATIC/link.
 for o in "${objs[@]}"; do [ -f "$o" ] || { echo "compile failed ($o)"; exit 1; }; done
 
 "$CXX" -std=c++20 -O2 -fno-exceptions -fno-rtti -c "$BP/tooling/native/app_crt.cpp" -o "$B/app_crt.o"
-for f in shims console_curl ps5_modules heap posix_fixes kernel_mem hui_runtime_shims; do
+for f in shims console_curl subtitle_dns ps5_modules heap posix_fixes kernel_mem hui_runtime_shims; do
 	"$CC" -O2 -w -I"$SDK/target/user/homebrew/include" -c "$NATIVE/$f.c" -o "$B/$f.o"
 done
 "$CC" -shared -nostdlib -fPIC -Wl,-soname,libSceVideodec2.sprx "$NATIVE/stubs/videodec2.c" -o "$B/stubs/libSceVideodec2.so"
@@ -147,7 +148,7 @@ read -r -a DEPS <<< "$("$SDK/bin/prospero-pkg-config" --static --libs libcurl li
 	--allow-multiple-definition --exclude-libs=ALL --defsym=__isthreaded=vlc_ps5_isthreaded \
 	--defsym=__cxa_thread_atexit_impl=0 --defsym=__syscall=0 \
 	-u ps5_agc_gate2_run \
-	"$B/app_crt.o" "$B/shims.o" "$B/console_curl.o" "$B/ps5_modules.o" "$B/heap.o" "$B/posix_fixes.o" "$B/kernel_mem.o" "$B/hui_runtime_shims.o" \
+	"$B/app_crt.o" "$B/shims.o" "$B/console_curl.o" "$B/subtitle_dns.o" "$B/ps5_modules.o" "$B/heap.o" "$B/posix_fixes.o" "$B/kernel_mem.o" "$B/hui_runtime_shims.o" \
 	"${objs[@]}" \
 	--start-group \
 	@"$B/vlc-link.rsp" "$HB/quickjs/libquickjs.a" "$GL/lib/libPS5OpenGL.a" "$HB/libdht.a" "$HB/libminiupnpc.a" "$HB/libfribidi.a" "${DEPS[@]}" \
@@ -156,7 +157,7 @@ read -r -a DEPS <<< "$("$SDK/bin/prospero-pkg-config" --static --libs libcurl li
 	--end-group \
 	--as-needed "$SDK"/target/lib/*.so "$B"/stubs/*.so "$GL/lib/libSceAgc.so" "$GL/lib/libSceAgcDriver.so"
 
-python3 "$ROOT/tools/verify_curl_socket.py" "$B/pie.elf"
+python3 "$ROOT/tools/verify_curl_socket.py" "$B/pie.elf" "$B/subtitle_dns.o"
 python3 "$ROOT/tools/verify_vlc_picture_hooks.py" "$B/pie.elf"
 
 python3 "$NATIVE/check_imports.py" "$B/pie.elf" "$SDK/target/lib" "$B/stubs" "$GL/lib"
@@ -185,6 +186,11 @@ cp "$ROOT/app/sce_sys/icon0.png" "$APP/sce_sys/"
 bash "$BP/tools/validate-assets.sh" "$APP/sce_sys" >/dev/null
 mkdir -p "$APP/providers"
 cp "$ROOT/third_party/provider-runtime/runtime.js" "$APP/providers/"
+python3 "$ROOT/tools/verify_cloudstream_ports.py"
+mkdir -p "$APP/providers/cloudstream" "$APP/licenses/cloudstream-ports"
+cp "$ROOT"/third_party/cloudstream-ports/providers/*.js "$APP/providers/cloudstream/"
+cp "$ROOT"/third_party/cloudstream-ports/{LICENSE,UPSTREAM.json,PORTS.json} "$APP/licenses/cloudstream-ports/"
+cp -r "$ROOT/third_party/cloudstream-ports-patches" "$APP/licenses/cloudstream-ports/patches"
 python3 "$ROOT/tools/validate_provider_applications.py" \
     "${NUVIO_PROVIDER_APPLICATIONS:-$ROOT/app/provider-applications.json}" "$APP/providers/applications.json"
 python3 - "$APP/providers/applications.json" "${NUVIO_ALLOW_UNCONFIGURED_PROVIDERS:-0}" <<'PY'
@@ -217,6 +223,8 @@ cp "$B/nuvio-updater.elf" "$APP/"
 echo ">> building bounded USB reader helper"
 make -C "$ROOT/usb" PS5_PAYLOAD_SDK="$SDK" OUTPUT="$B/nuvio-usb-reader.elf"
 cp "$B/nuvio-usb-reader.elf" "$APP/"
+make -C "$ROOT/cache" PS5_PAYLOAD_SDK="$SDK" OUTPUT="$B/nuvio-usb-cache.elf"
+cp "$B/nuvio-usb-cache.elf" "$APP/"
 cp "$ROOT/../ps5/account-config.json" "$APP/"
 # Public owner registrations enable pairing without developer setup on each
 # console. Overrides are validated too; secrets/account backups are forbidden.

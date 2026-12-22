@@ -1,18 +1,28 @@
-Nuvio Max'd 1.0.1.0
+Nuvio Max'd 1.0.1.11 — experimental — live TV reliability
 
-Close the app before installing. Keep saved data, profiles and your previous installer.
-Use PPSA99288.zip for app-folder / Homebrew Store installation, or the native .ffpfsc image with your normal image loader.
+Source: d5cc7f0ade4c720fc650b7d180561643c31004b8
+Title ID: PPSA99288
+Unconfirmed on physical PS5 hardware.
 
-New features to check:
-- Settings > Live TV > Free live TV: read the disclaimer, choose countries and open channels.
-- Settings > Live TV > Unified TV guide: browse personal and enabled free channels together.
-- Settings > Live TV > Channel list auto-refresh: Off, 1, 3, 6, 12 or 24 hours; default 6 hours per profile.
-- Refresh waits during playback, multiview and menus. Off still allows manual reload. Closing the app stops the timer.
-- Failed or partially failed automatic downloads keep the previous channels and guide.
-- Search: L1/R1 switches language; Options opens the PS5 keyboard for Chinese characters / Japanese kanji.
-- Settings > App & Updates > Top navigation: optional Search tab and all enabled sections.
-- Retest SIMKL sign-in and Thai subtitles. Issue #25 still needs its reporter's results.
+Extract PPSA99288.zip into your normal homebrew folder, keeping PPSA99288/eboot.bin.
+Close Max'd before installing and retain app data. Use one install format at a time.
+The optional NuvioMaxd-1.0.1.11-native.ffpfsc contains the same app.
 
-Free channels are controlled by third parties. Availability and quality vary. Dead channels and buffering should not be reported to the developer.
+Open Settings > Live TV:
+- Connection health: run metadata checks or save a report without private source details.
+- Smart channel recovery: optionally try up to three matching visible loaded backups.
+- Pause and rewind live TV: optionally choose 128/256 MiB of RAM with Native or EVO.
 
-Signing status: the original private offline signing key was unavailable. This release retains the dismissible Unverified build notice, with the owner's approval. Normal playback and saved data are unaffected.
+Recovery and rewind default to Off. Rewind holds up to ten minutes, depending on
+bitrate. Cross pauses/resumes, Left/Right seeks, L1/R1 seeks further, and L3 goes
+live. Stop, channel/profile changes and exit clear history. VLC/multiview retain
+normal playback. Disable rewind before changing audio tracks.
+
+Please try a personal and a free channel, including MPEG-TS and HLS: pause,
+rewind, resume and go live. Test expired history and changing channels/profiles.
+Try a dead primary and working backup, then three dead backups. A healthy paused
+channel should not trigger recovery. Run/cancel health checks; review the saved
+report before sharing it. Never share credentials or private stream URLs.
+
+The original signing key was unavailable; the expected dismissible Unverified
+build notice remains. This release retains the existing experimental build designation.

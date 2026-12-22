@@ -60,6 +60,8 @@ struct DiscoverContent
     std::string status; // while there are no items: "Loading...", "Nothing here."
 };
 
+struct PickContent {std::vector<Filter> filters;Title movie;std::string status;bool busy=false,has_pick=false;};
+
 struct LibraryContent
 {
     std::string heading, notice;
@@ -192,6 +194,8 @@ struct PlayerState
     double position = 0.0;  // seconds
     double duration = 0.0;
     double buffered = 0.0;  // seconds, how far ahead is ready
+    bool live_buffer=false;
+    double live_start=0,live_edge=0;
     bool paused = false;
     std::string buffer_info;
     int buffering = -1;     // percent while stalled, negative when playing
@@ -202,6 +206,7 @@ struct PlayerState
     struct SubtitleRect { float x=0, y=0, w=0, h=0; } subtitle_rect;
     std::string line;       // the subtitle on screen
     bool controls = true;   // shown on a button press, hidden after a few seconds
+    bool game_available=false;
     bool menu = false;      // the track menu
     std::vector<std::string> audio_tracks;
     std::vector<std::string> subtitle_tracks;
@@ -264,6 +269,8 @@ enum class Page
     torrents,
     sports,
     search,
+    downloads,
+    pick_for_me,
 };
 
 } // namespace sx

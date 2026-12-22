@@ -255,6 +255,7 @@ void Addons::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) co
     list.push_opacity(in);
     char count[96];
     if(page_ == Page::livetv)std::snprintf(count,sizeof(count),"Live TV · %zu channels shown",content_->items.empty()?0:content_->items.size()-1);
+    else if(page_==Page::downloads)std::snprintf(count,sizeof(count),"%s · %zu",i18n::tr("Downloads"),content_->items.empty()?0:content_->items.size()-1);
     else if(page_ == Page::sports)std::snprintf(count,sizeof(count),"Sports Hub · %zu events shown",content_->items.size()>3?content_->items.size()-3:0);
     else if(page_ == Page::torrents)std::snprintf(count,sizeof(count),"Torrents · %zu items",content_->items.size());
     else std::snprintf(count, sizeof(count), "%zu addons installed", content_->items.size());
@@ -292,7 +293,7 @@ void Addons::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) co
     if(page_ == Page::livetv)draw_chip(list,env_,hui::ui::Button::square,sx::i18n::tr("Favorite"),theme::kRight-252.0f,148.0f);
     else if(page_ == Page::torrents)draw_chip(list,env_,hui::ui::Button::square,sx::i18n::tr("Files / Options"),theme::kRight-268.0f,148.0f);
     else if(page_ == Page::sports)draw_chip(list,env_,hui::ui::Button::square,sx::i18n::tr("Selections"),theme::kRight-252.0f,148.0f);
-    else draw_chip(list, env_, hui::ui::Button::square, sx::i18n::tr("Reload addons"), theme::kRight - 252.0f, 148.0f);
+    else if(page_!=Page::downloads)draw_chip(list, env_, hui::ui::Button::square, sx::i18n::tr("Reload addons"), theme::kRight - 252.0f, 148.0f);
     rail_.draw(list, env_, age_);
 }
 

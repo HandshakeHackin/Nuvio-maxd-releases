@@ -11,6 +11,7 @@
 #include "ui/motion.hpp"
 
 #include <cstdint>
+#include <array>
 #include <string>
 
 namespace sx
@@ -27,6 +28,10 @@ struct Icons
 };
 
 // What every screen needs to draw.
+struct ControlHints {
+    std::array<hui::ui::Button,14> buttons{};
+    bool active=false;
+};
 struct Env
 {
     const hui::ui::Fonts &fonts;
@@ -37,7 +42,11 @@ struct Env
     const bool* torrents_visible = nullptr;
     const bool* sports_visible = nullptr;
     const bool* top_navigation = nullptr;
+    const bool* downloads_visible = nullptr;
+    const ControlHints* control_hints = nullptr;
 };
+hui::ui::Button control_button(const Env&,hui::ui::Button);
+float draw_control_hints(hui::gfx::DrawList&,const Env&,const hui::ui::Hint*,int,float,bool,const hui::ui::HintLayout& = {});
 
 // The left navigation: five pages. When it holds the focus a
 // violet pill glides to the item under the cursor, as Nuvio's menu does.
@@ -60,12 +69,12 @@ class Rail
     // A page opened: the rail lets go of the focus and rests on that page, with no glide.
     void reset(Page page);
     void set_iptv_visible(bool visible);
-    void update(float dt, bool iptv_visible=false, bool servers_visible=false, bool torrents_visible=false, bool sports_visible=false);
+    void update(float dt, bool iptv_visible=false, bool servers_visible=false, bool torrents_visible=false, bool sports_visible=false,bool downloads_visible=false);
     void draw(hui::gfx::DrawList &list, const Env &env, float age) const;
 
   private:
     hui::gfx::Rect item_rect(int index) const;
-    bool iptv_visible_=false, servers_visible_=false, torrents_visible_=false, sports_visible_=false;
+    bool iptv_visible_=false, servers_visible_=false, torrents_visible_=false, sports_visible_=false,downloads_visible_=false;
 
     int page_ = 0;
     int cursor_ = 0;

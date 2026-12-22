@@ -17,6 +17,10 @@
 #include "ime.hpp"
 #include "model.hpp"
 #include "sports_hub.hpp"
+#include "sports_game.hpp"
+#include "video_downloads.hpp"
+#include "movie_picker.hpp"
+#include "controller_bindings.hpp"
 #include "connected_services.h"
 #include "connected_preparer.h"
 #include "overlays.hpp"
@@ -29,6 +33,7 @@
 #include "stream_result_cache.hpp"
 #include "live_tv.h"
 #include "live_refresh.hpp"
+#include "connection_health.h"
 #include "free_tv.h"
 #include "unified_tv.h"
 #include "live_guide.h"
@@ -95,7 +100,7 @@ class Session
         kIptvNew = 8192,
         kMedia = 16384, kMediaNew = 32768, kTorrentPage = 65536, kSports = 131072,
         kDetail = 32,
-        kPerson=262144,
+        kPerson=262144,kDownloads=524288,kPicker=1048576,
         kDiscoverNew = 64,
         kLibraryNew = 128,
         kSearch = 256,
@@ -168,6 +173,23 @@ class Session
     // ---- what the screens draw ----
     AddonsContent sports_content;
     bool sports_visible=false;
+    sports::GamePanel game_panel;
+    void sports_game_open(const sports::Event&);
+    void sports_game_input(const hui::InputFrame&);
+    void sports_game_reset();
+    PickContent picker_content;
+    void picker_enter();
+    void picker_activate(int);
+    void picker_clear();
+    void picker_cancel();
+    bool picker_prepare();
+    AddonsContent downloads_content;
+    bool downloads_visible=false;
+    void downloads_toggle();
+    void downloads_limit();
+    void downloads_activate(int);
+    void detail_download(int);
+    void detail_stream_actions(int);
     void sports_toggle();
     void sports_menu(int selected=0);
     void sports_region();
@@ -352,6 +374,8 @@ class Session
     const std::vector<RemoteBinding>& remote_bindings()const{return prefs_.remote_bindings;}
     bool remote_learning()const{return remote_capture_until_>now_seconds()&&dropdown_open&&remote_capture_generation_==profile_generation_;}
     void remote_receive(const RemoteButton& button);
+    hui::InputFrame controller_input(const hui::InputFrame&);
+    const ControlHints& controller_hints() const { return controller_hints_; }
     // Asks for a search with the console's keyboard.
     void begin_search();
     void start_search(const std::string &query); // searches for a text already typed
@@ -371,6 +395,11 @@ class Session
     void save_profile_settings();
     void sync_source(const std::string& url, bool plugin, bool remove, bool automatic = false);
     void remote_menu();
+    void controller_menu();
+    bool controller_save(const controller::Bindings& before);
+    controller::Bindings controller_bindings_=controller::defaults();
+    controller::Mapper controller_mapper_;
+    ControlHints controller_hints_;
     void remote_learn(int action);
     void remote_capture_tick();
     double remote_capture_until_=0;
@@ -403,6 +432,17 @@ class Session
     bool saved_stream(const std::string &item_id, const std::string &video_id, ::Stream *out) const;
     std::string next_episode_id() const;
     bool boot_check(double seconds) const;
+    struct PickerSource {std::string label;std::vector<std::string> urls;bool discover=false,library=false;};
+    movie_picker::Filters picker_filters_;
+    movie_picker::Result picker_result_;
+    std::vector<PickerSource> picker_sources_;
+    std::set<std::string> picker_recent_;
+    int picker_source_=0;unsigned picker_generation_=0;
+    std::shared_ptr<std::atomic<bool>> picker_cancel_;
+    void picker_build();
+    void picker_pick();
+    bool picker_save_filter(const movie_picker::Filters&);
+
     // discover
     void enter_discover();
     void discover_build_chips();
@@ -423,7 +463,19 @@ class Session
     void refresh_addons();
     void refresh_settings();
     void live_reset();
-    void live_play(const live_tv::Channel&);
+    void live_play(const live_tv::Channel&,const std::optional<sports::Event>& game=std::nullopt,bool recovering=false);
+    bool live_try_recovery();
+    void live_reliability_reset();
+    void live_reliability_menu(bool buffer);
+    void connection_health_menu();
+    void connection_health_check();
+    std::string connection_health_summary() const;
+    std::vector<connection_health::Item> health_results_;
+    std::shared_ptr<std::atomic<bool>> health_cancel_;
+    unsigned health_generation_=0;
+    bool health_busy_=false,health_open_=false;
+    std::vector<live_tv::Channel> live_recovery_channels_;
+    double live_progress_at_=0,live_progress_position_=0;
     void multi_choose(std::vector<live_tv::Channel> chosen={}, int replace=-1);
     void multi_start(const std::vector<live_tv::Channel>&);
     void multi_open(int tile, bool audio, const std::string& resolved = {}, const std::vector<std::string>& headers = {});
@@ -526,6 +578,31 @@ class Session
     size_t sports_page_=0,sports_total_=0;
     std::string sports_query_,sports_notice_;
     double sports_next_feed_=0,sports_next_tick_=0,sports_next_score_=0;
+    void sports_game_tick();
+    std::optional<sports::Event> sports_current_game_,sports_panel_event_;
+    std::map<std::string,sports::Game> sports_game_cache_;
+    std::map<std::string,std::pair<int64_t,std::vector<sports::GameLine>>> sports_table_cache_;
+    std::shared_ptr<std::atomic<bool>> sports_game_cancel_;
+    unsigned sports_game_request_=0;
+    int sports_game_watch_generation_=0;
+    bool sports_game_loading_=false;
+    void downloads_load(const json&);
+    void downloads_cancel_probe();
+    bool downloads_play(const downloads::Entry&);
+    bool downloads_resume(const Item&);
+    void downloads_reset();
+    void downloads_tick();
+    void downloads_build();
+    void downloads_start(const downloads::Request&,downloads::Entry,const downloads::Probe&);
+    std::shared_ptr<downloads::Store> downloads_store_;
+    std::shared_ptr<downloads::Job> download_job_;
+    std::shared_ptr<std::atomic<bool>> download_probe_cancel_;
+    bool download_checking_=false;
+    uint64_t download_quota_=20*downloads::gib;
+    double downloads_next_tick_=0;
+    unsigned download_request_=0;
+    std::vector<downloads::Entry> download_rows_;
+    bool w_offline_=false;
     void live_load();
     bool live_save();
     void live_build();
@@ -620,6 +697,7 @@ class Session
     int torrent_view_ = 0;
     std::shared_ptr<std::atomic<bool>> torrent_cancel_;
     void torrent_set_cache(int gb);
+    void torrent_set_storage(int mount);
     void torrent_poll_drop();
     bool torrent_drop_open_ = false;
     bool hdr_fallback_session_ = false;

@@ -13,6 +13,7 @@ struct Query {
 };
 struct Response : HttpResponse {
   std::string etag;
+  int transport_code=0; // libcurl code only; never raw endpoint/error text
 };
 using Request =
     std::function<Response(const Query &, const std::atomic<bool> *)>;

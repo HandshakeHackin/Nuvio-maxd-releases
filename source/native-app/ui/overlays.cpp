@@ -290,7 +290,7 @@ void draw_dialog(hui::gfx::DrawList &list, const Env &env, const DropdownState &
     // On a plate of its own: the page behind it is still there.
     list.bordered_rect({r.cx() - hw * 0.5f - 34.0f, layout.cy - 32.0f, hw + 68.0f, 64.0f}, 32.0f, Color::rgb(0x0d0b16, 0.97f), 1.5f,
                        theme::hairline);
-    hui::ui::draw_hints(list, env.fonts, hui::ui::GlyphStyle::dark(), hints, 2, r.cx() - hw * 0.5f, false, layout);
+    draw_control_hints(list, env, hints, 2, r.cx() - hw * 0.5f, false, layout);
     list.pop_transform();
     list.pop_opacity();
 }

@@ -27,7 +27,7 @@ void draw_boot_mark(hui::gfx::DrawList &list, const Env &env, float glow, float 
 
 struct DropdownState
 {
-    enum class Purpose {generic,usb_scan,usb_import,torrent_files,build_integrity,free_tv_countries};
+    enum class Purpose {generic,usb_scan,usb_import,torrent_files,build_integrity,free_tv_countries,download_probe};
     Purpose purpose=Purpose::generic;
     std::string title;
     std::vector<std::string> options;

@@ -129,6 +129,20 @@ class Backend(http.server.BaseHTTPRequestHandler):
         elif path == '/js-plugin/manifest.json':
             self.send_json(200, {'name': 'Fixture repository', 'scrapers': [
                 {'id': 'fixture', 'name': 'Fixture', 'filename': 'fixture.js'}]})
+        elif path == '/cloudstream/repo.json':
+            self.send_json(200, {'name': 'CloudStream fixture', 'manifestVersion': 1,
+                'pluginLists': ['https://127.0.0.1/private-never-requested']})
+        elif path == '/malformed/manifest.json':
+            self.send_json(200, {'id': ['invalid'], 'types': {}, 'catalogs': 1})
+        elif path == '/large/manifest.json':
+            self.send_response(200); self.end_headers()
+            try:
+                for _ in range(300): self.wfile.write(b'x' * 8192)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+        elif path == '/large-valid/manifest.json':
+            self.send_json(200, {'id': 'large-valid', 'name': 'Large valid source',
+                'resources': ['stream'], 'types': ['movie'], 'extra': 'x' * (1024 * 1024 + 4096)})
         elif path == '/provider/form':
             assert self.headers['Content-Type'] == 'application/x-www-form-urlencoded'
             assert self.headers['Authorization'] == 'Bearer provider-test'
@@ -191,6 +205,8 @@ class Backend(http.server.BaseHTTPRequestHandler):
                  'infoHash': 'f' * 40, 'behaviorHints': {'proxyHeaders': {'request': {'Authorization': 'Bearer debrid-only'}}}},
                 {'name': 'Raw torrent', 'infoHash': 'e' * 40}]})
         elif path in ('/metadata/manifest.json', '/streams/manifest.json'):
+            if state.get('manifests_offline'):
+                self.send_json(404, {}); return
             # Addons receive no Nuvio credentials.
             assert self.headers.get('Authorization') is None
             self.send_json(200, {'id': path.split('/')[1], 'name': 'AIO test addon', 'version': '1.0',
@@ -220,7 +236,7 @@ class Backend(http.server.BaseHTTPRequestHandler):
             self.send_json(503 if state.get('library_offline') else 200, items[body['p_offset']:body['p_offset']+500])
         elif path.endswith(('sync_push_library_items', 'sync_delete_library_items')):
             assert body['p_profile_id'] == state.get('expected_profile', 1)
-            if state.get('library_offline'):
+            if state.get('library_offline') or state.get('library_push_offline'):
                 self.send_json(503, {}); return
             assert body['p_origin_client_id'].startswith('nuvio-ps5-')
             adding = path.endswith('sync_push_library_items')
@@ -596,6 +612,75 @@ class AccountTests(unittest.TestCase):
         after = self.command('addons'); self.assertTrue(after['ok'])
         self.assertTrue(after['result']['offline'])
         self.assertEqual(before['result']['addons'], after['result']['addons'])
+
+    def test_missing_manifest_stays_visible_and_recovers(self):
+        self.assertTrue(self.pair()['ok'])
+        url = self.server.base + '/missing/manifest.json'
+        self.state['addon_rows'] = [{'url': url, 'name': 'Missing source', 'enabled': True}]
+        result = self.command('addons'); self.assertTrue(result['ok'], result)
+        row = result['result']['addons'][0]
+        self.assertEqual(row['transportUrl'], url)
+        self.assertTrue(row['unavailable']); self.assertIn('HTTP 404', row['loadError'])
+        self.state['addon_rows'] = [{'url': self.server.base + '/metadata/manifest.json', 'enabled': True}]
+        fresh = self.command('addons')['result']['addons'][0]
+        self.state['manifests_offline'] = True
+        cached = self.command('addons')['result']['addons'][0]
+        self.assertEqual(cached['manifest'], fresh['manifest'])
+        self.assertIn('HTTP 404', cached['loadError'])
+        self.assertFalse(cached.get('unavailable', False))
+        self.state['manifests_offline'] = False
+        recovered = self.command('addons')['result']['addons'][0]
+        self.assertNotIn('loadError', recovered)
+        self.assertEqual((self.profile_path() / 'account-addons.json').stat().st_mode & 0o777, 0o600)
+
+    def test_malformed_manifest_isolated_and_retained_beside_healthy_source(self):
+        self.assertTrue(self.pair()['ok'])
+        bad = self.server.base + '/malformed/manifest.json'
+        good = self.server.base + '/metadata/manifest.json'
+        self.state['addon_rows'] = [{'url':bad,'enabled':True}, {'url':good,'enabled':True}]
+        result = self.command('addons')
+        self.assertTrue(result['ok'])
+        rows = {r['transportUrl']:r for r in result['result']['addons']}
+        self.assertEqual(set(rows), {bad, good})
+        self.assertTrue(rows[bad]['unavailable'])
+        self.assertIsInstance(rows[good]['manifest'], dict)
+        self.command('restore')
+        restored = self.command('addons')
+        self.assertTrue(restored['ok'])
+        self.assertEqual({r['transportUrl'] for r in restored['result']['addons']}, {bad,good})
+
+    def test_external_dex_source_is_visible_without_executing_bytecode(self):
+        self.assertTrue(self.pair()['ok'])
+        url = self.server.base + '/cloudstream/repo.json'
+        self.state['plugins_1'] = [{'url': url, 'name': 'CloudStream fixture', 'enabled': True, 'repo_type': 'EXTERNAL_DEX'}]
+        result = self.command('addons'); self.assertTrue(result['ok'], result)
+        rows = [r for r in result['result']['addons'] if r.get('plugin')]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['transportUrl'], url)
+        self.assertTrue(rows[0]['unavailable'])
+        self.assertIn('PS5 provider ports', rows[0]['loadError'])
+        self.assertFalse(any('private-never-requested' in p for p, _, _ in self.state['calls']))
+
+    def test_source_manifest_download_is_bounded(self):
+        self.assertTrue(self.pair()['ok'])
+        url = self.server.base + '/large-valid/manifest.json'
+        pinned = self.command('manifest_download', url=url, pinned=True)
+        self.assertFalse(pinned['ok'])
+        self.assertEqual(pinned['error'], 'Source manifest exceeds 1 MiB')
+        self.assertLessEqual(pinned['bytes'], 1024 * 1024)
+        # Ordinary Stremio/Nuvio addons retain their pre-existing 64 MiB cap.
+        self.state['addon_rows'] = [{'url': url, 'name': 'Large source', 'enabled': True}]
+        result = self.command('addons'); self.assertTrue(result['ok'], result)
+        row = result['result']['addons'][0]
+        self.assertFalse(row.get('unavailable', False))
+        self.assertEqual(row['manifest']['id'], 'large-valid')
+        self.assertGreater(len(row['manifest']['extra']), 1024 * 1024)
+        redirect = self.command('manifest_download', url=self.server.base + '/update/redirect', pinned=True)
+        self.assertFalse(redirect['ok']); self.assertEqual(redirect['status'], 302)
+        before = len(self.state['calls'])
+        cancelled = self.command('manifest_download', url=url, pinned=True, cancel=True)
+        self.assertFalse(cancelled['ok']); self.assertEqual(cancelled['error'], 'cancelled')
+        self.assertEqual(len(self.state['calls']), before)
 
     def test_logout_survives_process_restart(self):
         self.assertTrue(self.pair()['ok']); self.assertTrue(self.command('logout')['ok'])
@@ -1212,6 +1297,87 @@ class AccountTests(unittest.TestCase):
         self.assertGreater(original['state']['timeOffset'],0)
         self.assertFalse(any(path.endswith(('sync_push_watched_items','sync_delete_watched_items')) for path, _, _ in self.state['calls']))
         self.assertEqual((self.profile_path()/'library-sync.json').stat().st_mode & 0o777,0o600)
+
+    def test_movie_and_series_with_same_id_keep_separate_progress(self):
+        self.assertTrue(self.pair()['ok'])
+        self.state['library_1'] = [dict(content_id='tt_shared', content_type=t, name=t)
+                                   for t in ['movie', 'series']]
+        self.state['progress_offline'] = True
+        movie = self.progress_item('tt_shared', position=120000)
+        series = self.progress_item('tt_shared', video='tt_shared:1:2', position=360000)
+        for item in [movie, series]:
+            self.assertTrue(self.command('progress_write', changes=[item])['ok'])
+        stored = json.loads((self.profile_path()/'native-library.json').read_text())
+        self.assertEqual({r['type']:r['state']['timeOffset'] for r in stored},
+                         {'movie':120000, 'series':360000})
+        for restart in [False, True]:
+            if restart:
+                self.command('restore')
+            rows = self.command('library')['result']
+            self.assertEqual({r['type']:r['state']['timeOffset'] for r in rows
+                              if r['_id']=='tt_shared'}, {'movie':120000, 'series':360000})
+
+    def test_remote_progress_same_id_content_types_do_not_cross(self):
+        self.assertTrue(self.pair()['ok'])
+        self.state['library_1'] = [dict(content_id='tt_shared',content_type=t,name=t)
+                                   for t in ['movie','series']]
+        movie = self.progress_row('tt_shared',position=120000)
+        series = self.progress_row('tt_shared',position=360000)
+        series.update(content_type='series',video_id='tt_shared:1:2',season=1,episode=2)
+        self.state['progress_rows'] = [movie,series]
+        rows = self.command('library')['result']
+        self.assertEqual({r['type']:r['state']['timeOffset'] for r in rows
+                          if r['_id']=='tt_shared'}, {'movie':120000,'series':360000})
+        cached = json.loads((self.profile_path()/'watch-sync.json').read_text())['entries']
+        self.assertEqual({r['content_type'] for r in cached}, {'movie','series'})
+
+    def test_progress_removal_keeps_other_content_type_with_same_id(self):
+        self.assertTrue(self.pair()['ok'])
+        self.state['progress_offline'] = True
+        movie = self.progress_item('tt_shared',position=120000)
+        series = self.progress_item('tt_shared',video='tt_shared:1:2',position=360000,
+                                    nuvioSeason=1,nuvioEpisode=2)
+        self.assertTrue(self.command('progress_write',changes=[movie,series])['ok'])
+        removed = self.progress_item('tt_shared',nuvioRemoveProgress=True)
+        self.assertTrue(self.command('progress_write',changes=[removed])['ok'])
+        state = json.loads((self.profile_path()/'watch-sync.json').read_text())
+        self.assertEqual({r['content_type'] for r in state['entries']}, {'series'})
+        self.assertEqual({r['content_type'] for r in state['pending']}, {'series'})
+        self.assertEqual(state['deletes'], ['tt_shared'])
+
+    def test_tracker_outage_same_id_movie_series_progress_is_isolated(self):
+        self.assertTrue(self.pair()['ok'])
+        self.state['library_1'] = [dict(content_id='tt_shared', content_type=t, name=t)
+                                   for t in ['movie', 'series']]
+        path = self.profile_path()
+        (path/'tracking.json').write_text(json.dumps(
+            {'version':1,'progress':'trakt','library':'nuvio','accounts':{}}))
+        rows = [self.progress_item('tt_shared', position=120000, lastWatchedMs=1700000000000),
+                self.progress_item('tt_shared', video='tt_shared:1:2', position=360000,
+                                   lastWatchedMs=1700000000001)]
+        (path/'native-library-trakt.json').write_text(json.dumps(rows))
+        loaded = self.command('library')['result']
+        self.assertEqual({r['type']:r['state']['timeOffset'] for r in loaded
+                          if r['_id']=='tt_shared'}, {'movie':120000, 'series':360000})
+
+    def test_pending_bookmarks_survive_successful_cloud_snapshot_and_restart(self):
+        self.assertTrue(self.pair()['ok'])
+        self.command('library')
+        self.state['library_push_offline'] = True  # pulls still succeed
+        added = dict(_id='tt_offline', type='series', name='Offline bookmark')
+        self.assertTrue(self.command('membership', item=added, add=True)['ok'])
+        self.assertTrue(self.command('membership', item=dict(_id='tt123',type='movie'), add=False)['ok'])
+        self.state['library_1'].append(dict(content_id='tt_other',content_type='movie',name='Other device'))
+        self.command('restore')
+        for recover in [False, True]:
+            if recover:
+                self.state['library_push_offline'] = False
+            result = self.command('library')
+            self.assertTrue(result['ok'])
+            self.assertEqual({r['_id'] for r in result['result'] if not r.get('temp')},
+                             {'tt_offline','tt_other'})
+            pending = json.loads((self.profile_path()/'library-sync.json').read_text())['pending']
+            self.assertEqual(len(pending), 0 if recover else 2)
 
     def test_library_snapshot_removal_and_malformed_reply_preserve_correct_membership(self):
         self.assertTrue(self.pair()['ok'])

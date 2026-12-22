@@ -24,10 +24,19 @@
       "path": "patches/0001-hevc-base-layer-only.patch",
       "sha256": "d8af613cc199247c68f14296f82da35f485c766cdebe6134ecc35a3c4d4dae35",
       "scope": "Reject nonzero HEVC nuh_layer_id and truncated NAL headers; retain HDR10 base pictures."
+    },
+    {
+      "path": "patches/0002-upstream-decode-timestamps.patch",
+      "sha256": "27da2763167e9e59881571ae75df4c944f2b1449419a0c7f7c932924b6c0b083",
+      "upstreamRepository": "https://github.com/sainsaji/EVO-PLAYER-PS5",
+      "upstreamCommit": "9495870a8a3f4f6ae57e641d84d1c41fa53d97d0",
+      "scope": "Preserve packet decode timestamps for software decoding when presentation timestamps are missing, including MPEG-4 AVI."
     }
   ],
   "patchedFileSha256": {
-    "media/src/evo_vdec_native.c": "c3312d181b9d9ea533c4a3d819e46d58b92d1c09bc69c53aaf206ce8c02d1ec9"
+    "media/src/evo_vdec_native.c": "c3312d181b9d9ea533c4a3d819e46d58b92d1c09bc69c53aaf206ce8c02d1ec9",
+    "media/include/evo_vdec.h": "425bf1971577aa3ed4c97c63711c17fed68de68844d2715edb8022aaa1cd8d76",
+    "media/src/evo_vdec_ffmpeg.c": "1b26839c0a6ff857770da80d7c26669b93df2ace6b1e6ea8a9f3299ba050031e"
   },
   "previousBase": {
     "version": "0.13.0",

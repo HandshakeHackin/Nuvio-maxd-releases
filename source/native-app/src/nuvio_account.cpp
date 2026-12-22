@@ -1,6 +1,7 @@
 // Nuvio account protocol: device pairing, refresh rotation and addon sync.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "nuvio_account.h"
+#include "cloudstream.h"
 #include "config_backup.h"
 #include "stremio.h"
 #include "http.h"
@@ -502,7 +503,7 @@ ApiResult api_addon_collection(const std::string& key) {
     if (plugin_response.ok() && plugin_rows.is_array()) {
         for (auto plugin : plugin_rows) {
             const auto type = jstr(plugin, "repo_type");
-            if (!enabled(plugin) || (!type.empty() && type != "NUVIO_JS")) continue;
+            if (!enabled(plugin) || (!type.empty() && type != "NUVIO_JS" && type != "EXTERNAL_DEX")) continue;
             plugin["is_plugin"] = true;
             rows.push_back(std::move(plugin));
         }
@@ -520,14 +521,20 @@ ApiResult api_addon_collection(const std::string& key) {
         if (fetch_addon(url, a, error)) list.push_back(json{{"transportUrl", url}, {"manifest", a.manifest}, {"plugin", jbool(r, "is_plugin")}});
         else {
             ++failed;
+            bool restored=false;
             if (cached.is_array()) for (const auto& c : cached)
-                if (jstr(c, "transportUrl") == url) { list.push_back(c); break; }
+                if (normalize_addon_url(jstr(c, "transportUrl")) == url && jobj(c,"manifest").is_object()) {
+                    auto entry=c;entry["transportUrl"]=url;entry["loadError"]=error;
+                    list.push_back(std::move(entry));restored=true;break;
+                }
+            if(!restored)list.push_back({{"transportUrl",url},{"manifest",nullptr},
+                {"name",jstr(r,"name","Source unavailable")},{"unavailable",true},
+                {"plugin",jbool(r,"is_plugin")},{"loadError",error}});
         }
     }
-    if (failed && list.empty()) return failure("Nuvio addon manifests could not be reached; retry in Settings");
     if (!save_json(profile_dir + "/account-addons.json", list)) return failure("Could not save account addons");
     chmod((profile_dir + "/account-addons.json").c_str(), 0600);
-    return success(json{{"addons", filter_pending_removals(list)}, {"syncError", sync_error}});
+    return success(json{{"addons", filter_pending_removals(list)}, {"syncError", sync_error}, {"failedSources",failed}});
 }
 ApiResult api_library_get(const std::string& key) {
     std::lock_guard<std::mutex> lock(mutex);
@@ -547,7 +554,7 @@ ApiResult api_library_get(const std::string& key) {
     for(const auto& row:membership.items())remote.push_back(library_sync::native(row));
     for (const auto& item : local) {
         bool found = false;
-        for (auto& r : remote) if (jstr(r, "_id") == jstr(item, "_id")) {
+        for (auto& r : remote) if (jstr(r, "_id") == jstr(item, "_id") && jstr(r, "type") == jstr(item, "type")) {
             r["state"] = jobj(item, "state"); found = true; break;
         }
         if (!found && jobj(item,"state").is_object()) {
@@ -581,7 +588,9 @@ ApiResult api_library_get(const std::string& key) {
     if (tracking::provider(progress_source)) for (const auto& item : local) {
         const auto& state = jobj(item, "state");
         if (jnum(state, "lastWatchedMs") <= 0 || (!progress_unavailable && !trackers.unsent(item))) continue;
-        auto it = std::find_if(remote.begin(), remote.end(), [&](const auto& r) { return jstr(r, "_id") == jstr(item, "_id"); });
+        auto it = std::find_if(remote.begin(), remote.end(), [&](const auto& r) {
+            return jstr(r, "_id") == jstr(item, "_id") && jstr(r, "type") == jstr(item, "type");
+        });
         if (it != remote.end() && jnum(jobj(*it, "state"), "lastWatchedMs") >= jnum(state, "lastWatchedMs")) continue;
         if (it == remote.end()) { auto extra = item; extra["removed"] = true; extra["temp"] = true; remote.push_back(extra); }
         else (*it)["state"] = state;
@@ -620,7 +629,9 @@ ApiResult api_library_put(const std::string& key, const json& changes) {
         json item = c;
         if (jobj(item, "state").is_object()) item["state"]["nuvioSyncManaged"] = true;
         bool found = false;
-        for (auto& v : items) if (jstr(v, "_id") == jstr(c, "_id")) { v = item; found = true; break; }
+        for (auto& v : items) if (jstr(v, "_id") == jstr(c, "_id") && jstr(v, "type") == jstr(c, "type")) {
+            v = item; found = true; break;
+        }
         if (!found) items.push_back(item);
     }
     if (!save_json(local_path, items)) return failure("Could not save local progress");
@@ -804,7 +815,7 @@ ApiResult update_source_locked(const std::string& url, bool plugin, bool remove_
         if (!fetch_addon(url, addon, error)) return failure("Could not read source manifest");
         if (addon.provider_repository != plugin) return failure("Source manifest type changed; remove and add the source again");
         json entry{{"url", url}, {"name", addon.name}, {"enabled", true}, {"sort_order", next.size()}};
-        if (plugin) entry["repo_type"] = "NUVIO_JS";
+        if (plugin) entry["repo_type"] = addon.cloudstream_repository ? "EXTERNAL_DEX" : "NUVIO_JS";
         next.push_back(entry);
     }
     const auto client = source_client();

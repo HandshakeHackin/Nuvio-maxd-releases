@@ -29,6 +29,7 @@ class Settings : public PageBase
     }
 
     bool navigation_consumed() const { return navigation_consumed_; }
+    bool search_edge() const { return rail_.focused() ? rail_.cursor()==0 : nav_.index==0; }
 
   private:
     hui::gfx::Rect row_rect(int index, bool final_position) const;

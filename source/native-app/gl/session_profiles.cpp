@@ -21,6 +21,7 @@ void Session::load_profile_settings() {
     prefs_.subtitle_langs = "eng"; prefs_.audio_langs.clear(); prefs_.auto_subtitles = true;
     json j;
     load_json(profile_dir_ + "/profile-settings.json", j);
+    controller_bindings_=controller::load(j);
     prefs_.age_rating_country=age_ratings::load_preference(j);
     prefs_.start_page=start_page::choices[start_page::index(jstr(j,"start_page"))].id;
     top_navigation=jbool(j,"top_navigation",false);
@@ -32,6 +33,8 @@ void Session::load_profile_settings() {
     if (jobj(j,"provider_settings").is_object()) prefs_.provider_settings=j["provider_settings"];
     prefs_.source_preferences=source_policy::load(j);
     sports_load(j);
+    downloads_load(j);
+    picker_filters_=movie_picker::load(jobj(j,"movie_picker"));
     prefs_.subtitle_langs = jstr(j, "subtitle_languages", "eng");
     prefs_.audio_langs = jstr(j, "audio_languages"); prefs_.auto_subtitles = jbool(j, "auto_subtitles", true);
     if (inherit_plugins_) {
@@ -51,9 +54,12 @@ void Session::save_profile_settings() {
     age_ratings::save_preference(j,prefs_.age_rating_country);
     j["start_page"]=prefs_.start_page;
     j["top_navigation"]=top_navigation;
+    controller::save(j,controller_bindings_);
     j["search_keyboard_language"]=search_keyboard_language_;
     source_policy::save(j,prefs_.source_preferences);
     sports::save(j,sports_prefs_);
+    j["movie_picker"]=movie_picker::save(picker_filters_);
+    j["video_downloads"]={{"enabled",downloads_visible},{"quota_gb",download_quota_/downloads::gib}};
     j["extra_addons"] = prefs_.extra_addons;
     if (!inherit_plugins_) {j["provider_enabled"] = prefs_.provider_enabled;j["provider_settings"]=prefs_.provider_settings;}
     j["subtitle_languages"] = prefs_.subtitle_langs;
@@ -62,10 +68,13 @@ void Session::save_profile_settings() {
     if (!save_json(profile_dir_ + "/profile-settings.json", j)) say(sx::i18n::tr("Could not save profile preferences"), 8.0, true);
 }
 void Session::clear_profile_views() {
+    controller_bindings_=controller::defaults();
     ime_.cancel();text_done_=nullptr;
     features_reset();
     person_leave();*cast_cancel_=true;++cast_generation_;detail_seed_.reset();
     sports_reset();
+    downloads_reset();
+    picker_clear();
     media_reset();
     torrent_reset();
     reset_library_search();

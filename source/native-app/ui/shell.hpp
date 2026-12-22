@@ -16,6 +16,7 @@
 #include "player.hpp"
 #include "settings.hpp"
 #include "person.hpp"
+#include "pick_for_me.hpp"
 #include "browse_history.hpp"
 #include "../gl/session.hpp"
 #include "../gl/ui_sound.hpp"
@@ -61,6 +62,9 @@ class Shell
     void route_page(const hui::InputFrame &input, float dt);
     void route_search(const hui::InputFrame &input, float dt);
     bool route_top_navigation(const hui::InputFrame&);
+    bool route_search_focus(const hui::InputFrame&);
+    bool search_edge() const;
+    bool search_focused_=false,search_from_top_=false;
     bool top_focused_=false;
     int top_page_=0;
     void route_detail(const hui::InputFrame &input, float dt);
@@ -84,6 +88,8 @@ class Shell
     Addons live_tv_;
     Addons torrents_page_;
     Addons sports_page_;
+    Addons downloads_page_;
+    PickForMe picker_page_;
     Settings settings_;
     Detail detail_;
     PersonPage person_;

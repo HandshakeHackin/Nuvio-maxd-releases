@@ -153,6 +153,127 @@ int main(int argc,char** argv) try {
         renderer.seek(); o=renderer.render(0,.5,1920,1080,1,0);
         require(o.changed && o.rgba.empty(),"seek retained captions from the old timeline");
     });
+    test("dense embedded ASS signs never flush the visible dialogue",[&]{
+        SubtitleRenderer renderer; renderer.configure(argv[1]);
+        const std::string header="[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Inter,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,0,2,10,10,10,1\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n";
+        auto* par=avcodec_parameters_alloc(); par->codec_id=AV_CODEC_ID_ASS;
+        par->extradata=static_cast<uint8_t*>(av_mallocz(header.size()+AV_INPUT_BUFFER_PADDING_SIZE));
+        require(par->extradata,"ASS header allocation failed");
+        std::memcpy(par->extradata,header.data(),header.size());par->extradata_size=int(header.size());
+        renderer.add_track(0,par,"eng");avcodec_parameters_free(&par);
+        const auto packet=[&](int order,double start,double duration,const std::string& text) {
+            std::string data=std::to_string(order)+",0,Default,,0,0,0,,"+text;
+            AVPacket p{};p.data=reinterpret_cast<uint8_t*>(data.data());p.size=int(data.size());
+            renderer.packet(0,&p,start,duration,nullptr);
+        };
+        bool visible=false;
+        const auto render=[&](double time) {
+            auto o=renderer.render(0,time,1920,1080,1,0);
+            if(o.changed)visible=!o.rgba.empty();
+        };
+        packet(0,0,10,"Dialogue must remain visible");render(.5);require(visible,"initial dialogue missing");
+        // Animated sign tracks can contain thousands of tiny positioned events.
+        // Drain in batches below the independent pending-packet bound.
+        for(int n=1;n<=10040;++n) {
+            packet(n,20+n*.001,.01,"{\\pos(200,200)}Sign");
+            if(n%500==0)render(.5);
+        }
+        render(.5);require(visible,"dense read-ahead flushed the active dialogue");
+        require(renderer.external(-2,"1\n00:05:00,000 --> 00:05:03,000\nExternal timebase\n","eng"),"external sync fixture failed");
+        renderer.render(-2,300.5,1920,1080,1,0,1,0,1,0,1,.5);
+        render(.5);require(visible,"external subtitle sync pruned the source's current embedded dialogue");
+        render(11);require(!visible,"dialogue failed to clear at its authored end");
+        // Once old events expire, space must be reclaimed for later dialogue.
+        render(60);packet(20000,60,3,"Dialogue after dense signs");render(61);
+        require(visible,"expired signs prevented later dialogue");
+        renderer.seek();render(61);require(!visible,"seek did not clear dense ASS events");
+        std::string external=header+"Dialogue: 0,0:00:00.00,0:00:00.10,Default,,0,0,0,,First external cue\n";
+        for(int n=0;n<10001;++n)external+="Dialogue: 0,0:00:01.00,0:00:01.01,Default,,0,0,0,,Sign\n";
+        require(renderer.external(-2,external,"eng"),"dense external ASS load failed");
+        renderer.render(-2,11,1920,1080,1,0);renderer.seek();
+        auto restored=renderer.render(-2,.05,1920,1080,1,0);
+        require(!restored.rgba.empty(),"embedded-event pruning erased external subtitles before backward seek");
+    });
+    test("ASS read-ahead at the event bound retains later dialogue",[&]{
+        SubtitleRenderer renderer; renderer.configure(argv[1]);
+        const std::string header="[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Inter,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,0,2,10,10,10,1\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n";
+        auto* par=avcodec_parameters_alloc(); par->codec_id=AV_CODEC_ID_ASS;
+        par->extradata=static_cast<uint8_t*>(av_mallocz(header.size()+AV_INPUT_BUFFER_PADDING_SIZE));
+        require(par->extradata,"ASS header allocation failed");
+        std::memcpy(par->extradata,header.data(),header.size()); par->extradata_size=int(header.size());
+        renderer.add_track(0,par,"eng"); renderer.add_track(1,par,"eng"); avcodec_parameters_free(&par);
+        const auto packet=[&](int track,int order,double start,double duration,const std::string& text) {
+            std::string data=std::to_string(order)+",0,Default,,0,0,0,,"+text;
+            AVPacket p{}; p.data=reinterpret_cast<uint8_t*>(data.data()); p.size=int(data.size());
+            renderer.packet(track,&p,start,duration,nullptr);
+        };
+        bool visible=false;
+        const auto render=[&](int track,double time) {
+            auto o=renderer.render(track,time,1920,1080,1,0);
+            if(o.changed)visible=!o.rgba.empty();
+        };
+        packet(0,0,0,3,"First dialogue"); render(0,.5); require(visible,"first dialogue missing");
+        // A short, densely layered sign fills libass during read-ahead. The
+        // next dialogue packet arrives before those sign events have expired.
+        for(int n=1;n<10000;++n) {
+            packet(0,n,1,.01,"{\\pos(200,200)}Sign");
+            if(n%500==0)render(0,.5);
+        }
+        render(0,.5);
+        packet(0,10000,4,3,"Dialogue after sign"); render(0,.75);
+        require(visible,"full ASS track erased active dialogue");
+        packet(1,0,0,2,"Another language"); render(1,.75);
+        require(visible,"deferred track blocked another language");
+        render(0,3.5); require(!visible,"expired dialogue failed to clear");
+        render(0,4.5); require(visible,"event bound permanently discarded later dialogue");
+        render(0,7.1); require(!visible,"retained dialogue exceeded its authored end");
+        renderer.seek(); render(0,4.5); require(!visible,"seek replayed stale deferred dialogue");
+    });
+    test("multi-rectangle captions defer intact near the event bound and seek clears pending work",[&]{
+        SubtitleRenderer renderer; renderer.configure(argv[1]);
+        auto* par=avcodec_parameters_alloc(); par->codec_id=AV_CODEC_ID_SUBRIP;
+        renderer.add_track(0,par,"eng"); avcodec_parameters_free(&par);
+        const auto decoded=[&](int first,int count,double start,double duration) {
+            std::string texts[2]; AVSubtitleRect rects[2]{}; AVSubtitleRect* pointers[]={&rects[0],&rects[1]};
+            for(int n=0;n<count;++n) {
+                texts[n]=std::to_string(first+n)+",0,Default,,0,0,0,,{\\pos(400,"+std::to_string(200+600*n)+")}Caption";
+                rects[n].type=SUBTITLE_ASS; rects[n].ass=texts[n].data();
+            }
+            AVSubtitle sub{}; sub.num_rects=count; sub.rects=pointers; sub.end_display_time=unsigned(duration*1000);
+            AVPacket packet{}; renderer.packet(0,&packet,start,duration,&sub);
+        };
+        const auto fill=[&] {
+            for(int n=0;n<9999;++n) {
+                decoded(n,1,1,.01);
+                if(n%500==0)renderer.render(0,.5,1920,1080,1,0);
+            }
+            renderer.render(0,.5,1920,1080,1,0);
+        };
+        fill(); decoded(9999,2,4,3); renderer.render(0,.75,1920,1080,1,0);
+        renderer.render(0,2,1920,1080,1,0);
+        auto o=renderer.render(0,4.5,1920,1080,1,0);
+        require(o.changed && !o.rgba.empty() && o.y<300 && o.y+o.h>700,"event bound lost part of a decoded caption");
+        renderer.seek(); fill(); decoded(9999,2,4,3); renderer.render(0,.75,1920,1080,1,0);
+        renderer.seek(); o=renderer.render(0,4.5,1920,1080,1,0);
+        require(o.rgba.empty(),"seek retained deferred packets from the old timeline");
+        decoded(0,1,4,3); o=renderer.render(0,4.5,1920,1080,1,0);
+        require(!o.rgba.empty(),"seek prevented newly read captions from rendering");
+    });
+    test("subtitle queue overflow preserves the imminent caption",[&]{
+        SubtitleRenderer renderer; renderer.configure(argv[1]);
+        auto* par=avcodec_parameters_alloc(); par->codec_id=AV_CODEC_ID_SUBRIP;
+        renderer.add_track(0,par,"eng"); avcodec_parameters_free(&par);
+        for(int n=0;n<5000;++n) {
+            std::string text=std::to_string(n)+",0,Default,,0,0,0,,Caption";
+            AVSubtitleRect rect{}; rect.type=SUBTITLE_ASS; rect.ass=text.data(); AVSubtitleRect* rects[]={&rect};
+            AVSubtitle sub{}; sub.num_rects=1; sub.rects=rects; sub.end_display_time=1000;
+            AVPacket packet{}; renderer.packet(0,&packet,n*2,1,&sub);
+        }
+        auto o=renderer.render(0,.5,1920,1080,1,0);
+        require(o.supported && !o.rgba.empty(),"queue overflow evicted the imminent caption");
+        o=renderer.render(0,1.5,1920,1080,1,0); require(o.changed && o.rgba.empty(),"overflow kept an expired cue visible");
+        renderer.seek(); o=renderer.render(0,2.5,1920,1080,1,0); require(o.rgba.empty(),"seek retained the overflow queue");
+    });
     test("styled ASS preserves positioned events and external cues survive a seek",[&]{
         SubtitleRenderer renderer; renderer.configure(argv[1]);
         const std::string ass="[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Inter,40,&H000000FF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,0,2,10,10,10,1\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,{\\pos(400,200)}Styled text\n";

@@ -1,5 +1,14 @@
-# Source for Nuvio Max’d 1.0.0.8
+# Source for Nuvio Max'd 1.0.1.11
 
-The matching source commit and file hashes are in the release source archive’s `source-archive.json` and `native-validation.json`. This branch includes the issue #14 fixes from commit `420e7ae09d90261ba8b5acfda0369499a4a1c076`.
+The app was built from commit `d5cc7f0ade4c720fc650b7d180561643c31004b8`.
+The [matching source archive](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/download/v1.0.1.11-native-experimental/NuvioMaxd-1.0.1.11-source.tar.gz)
+includes `source-archive.json` with its source commit and file hashes, plus the
+pinned vendor archives needed by the build. Release assets include checksums
+and `native-validation.json` with package and CI verification.
 
-Build instructions and the codec/scaler rebuild receipt are under `source/native-app/`. Console acceptance remains pending for this experimental release.
+[Build instructions](source/native-app/README.md) ·
+[Dependency pins](source/native-app/dependencies.json) ·
+[Update/deferred-component tracker](source/native-app/UPDATE_STATUS.json)
+
+Publication changes update documentation and verification metadata; the shipped
+application source remains the exact tested commit above.

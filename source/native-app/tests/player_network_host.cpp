@@ -8,6 +8,8 @@ extern "C" {
 #include <libavformat/avformat.h>
 }
 extern "C" int console_curl_nonblocking(int){return 0;}
+// These fixtures exercise media I/O; subtitle DNS has its own native transport fixture.
+extern "C" int console_curl_resolve_ipv4(const char*,char*,size_t,int){return -1;}
 static std::atomic<int> refused_seeks{0};
 static std::atomic<bool> hold_seek{false}, seek_waiting{false}, release_seek{false};
 extern "C" int __real_avformat_seek_file(AVFormatContext*,int,int64_t,int64_t,int64_t,int);

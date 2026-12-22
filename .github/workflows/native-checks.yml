@@ -17,7 +17,8 @@ jobs:
     defaults:
       run:
         working-directory: source
-    timeout-minutes: 35
+    # Includes download/session fixtures and the expanded multilingual menu matrix.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - name: Install host dependencies

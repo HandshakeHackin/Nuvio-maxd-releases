@@ -4,6 +4,12 @@
 #include "people.h"
 #include "stremio.h"
 namespace providers {
+// Bounded TMDB metadata for native movie picks; credentials stay in the provider.
+#ifdef NUVIO_HAVE_PROVIDERS
+json movie_metadata(const std::string&,const std::atomic<bool>*,long);
+#else
+inline json movie_metadata(const std::string&,const std::atomic<bool>*,long){return {};}
+#endif
 // Split enabled scripts into independently cancellable worker jobs without
 // copying the complete repository manifest into every queued request.
 inline std::vector<Addon>

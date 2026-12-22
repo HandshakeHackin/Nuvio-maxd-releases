@@ -1,6 +1,7 @@
 #include "providers.h"
 #ifdef NUVIO_HAVE_PROVIDERS
 #include "http.h"
+#include "cloudstream.h"
 #include "trailers.h"
 extern "C" {
 #include <quickjs.h>
@@ -21,6 +22,7 @@ namespace providers {
 namespace {
 using Clock = std::chrono::steady_clock;
 std::string runtime_source;
+std::string native_ports_dir;
 std::mutex config_mutex;
 std::string tmdb_key;
 struct CachedScript { std::string code; Clock::time_point expires; };
@@ -394,6 +396,7 @@ bool initialize(const std::string &path) {
   if (source.empty() || source.size() > 4 * 1024 * 1024)
     return false;
   runtime_source = std::move(source);
+  native_ports_dir = path_dir(path) + "/cloudstream";
   return true;
 }
 bool configure(const std::string &path) {
@@ -411,6 +414,13 @@ json trailer_videos(const Meta& meta,const std::atomic<bool>* cancel,const std::
 people::Cast title_people(const Meta& m,const std::atomic<bool>* cancel,const std::string& language){return people::fetch_cast(m,configured_tmdb_key(),language,cancel);}
 people::Person person_details(const people::Member& m,const std::atomic<bool>* cancel,const std::string& language){return people::fetch_person(m,configured_tmdb_key(),language,cancel);}
 people::Resolved person_title(const people::Credit& c,const std::atomic<bool>* cancel){return people::resolve(c,configured_tmdb_key(),cancel);}
+json movie_metadata(const std::string& path,const std::atomic<bool>* cancel,long timeout_ms){
+ const auto key=configured_tmdb_key();
+ if(key.size()!=32||key.find_first_not_of("0123456789abcdefABCDEF")!=std::string::npos||timeout_ms<1000||path.size()>2048||path.find("..")!=std::string::npos||path.find("://")!=std::string::npos||!(path.starts_with("discover/movie?")||path.starts_with("movie/")||path.starts_with("find/")))return {};
+ const auto r=http_get_manifest("https://api.themoviedb.org/3/"+path+(path.find('?')==std::string::npos?"?":"&")+"api_key="+key,std::min(7L,timeout_ms/1000),cancel,true);
+ if(!r.ok()||r.body.size()>(1u<<20))return {};
+ auto j=json::parse(r.body,nullptr,false);return j.is_object()?j:json();
+}
 void clear_script_cache() { std::lock_guard<std::mutex> lock(scripts_mutex);scripts.clear(); }
 json execute(const std::string &source, const json &arguments,
              const json &settings, std::string &error,
@@ -608,31 +618,86 @@ Identity identify(const std::string &video_id, const Meta &meta) {
 }
 
 namespace {
+bool decode_download(const json& response, std::string& body, size_t limit) {
+  auto encoded=jstr(response,"body");
+  if(encoded.empty() || encoded.size()>4*((limit+2)/3))return false;
+  body.assign(encoded.size(),'\0');
+  auto size=EVP_DecodeBlock(reinterpret_cast<unsigned char*>(body.data()),
+                          reinterpret_cast<const unsigned char*>(encoded.data()),encoded.size());
+  if(size<0)return false;
+  for(size_t i=encoded.size();i && encoded[i-1]=='=';--i)--size;
+  if(size<=0 || size_t(size)>limit)return false;
+  body.resize(size_t(size));return true;
+}
+// Account snapshots can outlive renamed scripts. Revalidate only the user's
+// original repository, only on a missing script, and only for the same ID.
+// Keep the profile's enabled flag and settings; never import another repository.
+std::string refreshed_script_url(Execution& e,const Addon& repository,const ProviderScript& p) {
+  const auto manifest_url=normalize_addon_url(repository.transport_url);
+  auto response=request(e,{{"url",manifest_url}});
+  std::string body;
+  if(jnum(response,"status")!=200 || !jstr(response,"error").empty() ||
+     !decode_download(response,body,1024*1024))return {};
+  const auto manifest=json::parse(body,nullptr,false);
+  const auto& entries=jobj(manifest,"scrapers");
+  if(!manifest.is_object() || !entries.is_array() || entries.size()>256)return {};
+  std::string filename;unsigned matches=0;
+  for(const auto& entry:entries)if(jstr(entry,"id")==p.id){filename=jstr(entry,"filename");++matches;}
+  if(matches!=1 || filename.empty() || filename.size()>=2048)return {};
+  return resolve_url(manifest_url,filename);
+}
 std::string load_script(const Addon& repository, const ProviderScript& p,
                         std::string& error, const std::atomic<bool>* cancel) {
   if (cancel && *cancel) { error="Provider request cancelled";return {}; }
-  const auto url=resolve_url(repository.transport_url,p.filename);
+  const auto* native = repository.cloudstream_repository && cloudstream::known_source(repository.transport_url)
+      ? cloudstream::port(p.native_port) : nullptr;
+  if(!p.native_port.empty() && !native) {error="Unsupported PS5 provider port";return {};}
+  const auto url=native ? std::string("builtin:cloudstream/")+native->id : resolve_url(repository.transport_url,p.filename);
   const auto key=url+"\n"+p.version;
   {
     std::lock_guard<std::mutex> lock(scripts_mutex);
     auto it=scripts.find(key);
     if(it!=scripts.end() && Clock::now()<it->second.expires) return it->second.code;
   }
+  if(native) {
+    // Only a fixed registry ID selects a bundled file. No repository-supplied
+    // path, .cs3 executable, server or private account file is opened.
+    std::ifstream file(native_ports_dir+"/"+native->id+".js",std::ios::binary);
+    std::string code(1024*1024+1,'\0');file.read(code.data(),std::streamsize(code.size()));
+    const auto size=file.gcount();
+    if(size<=0 || size>1024*1024){error="PS5 provider port is missing or too large";return {};}
+    code.resize(size_t(size));
+    unsigned char hash[EVP_MAX_MD_SIZE];unsigned length=0;
+    if(EVP_Digest(code.data(),code.size(),hash,&length,EVP_sha256(),nullptr)!=1 || length!=32) {
+      error="Could not verify PS5 provider port";return {};
+    }
+    static constexpr char hex[]="0123456789abcdef";std::string digest;
+    for(unsigned i=0;i<length;++i){digest+=hex[hash[i]>>4];digest+=hex[hash[i]&15];}
+    if(digest!=native->sha256){error="PS5 provider port verification failed";return {};}
+    if(cancel && *cancel){error="Provider request cancelled";return {};}
+    std::lock_guard<std::mutex> lock(scripts_mutex);
+    if(scripts.size()>=8 && !scripts.count(key))scripts.erase(scripts.begin());
+    scripts[key]={code,Clock::now()+std::chrono::minutes(5)};
+    return code;
+  }
   Execution e;e.cancel=cancel;e.deadline=Clock::now()+std::chrono::seconds(15);
   auto response=request(e,{{"url",url}});
+  if(jstr(response,"error").empty() &&
+     (jnum(response,"status")==404 || jnum(response,"status")==410)) {
+    const auto fresh=refreshed_script_url(e,repository,p);
+    if(!fresh.empty() && fresh!=url && !e.stopped()) {
+      response=request(e,{{"url",fresh}});
+      dlog("provider: retried missing script using refreshed repository metadata");
+    }
+  }
   if(!jstr(response,"error").empty() || jnum(response,"status")!=200) {
     const auto reason=jstr(response,"error");
     error="Could not download provider script ("+(reason.empty()?"HTTP "+std::to_string(static_cast<int>(jnum(response,"status"))):reason)+")";
     dlog("provider: script download failed id=%s status=%d",p.id.c_str(),static_cast<int>(jnum(response,"status")));
     return {};
   }
-  auto encoded=jstr(response,"body");std::string code(encoded.size(),'\0');
-  auto size=EVP_DecodeBlock(reinterpret_cast<unsigned char*>(code.data()),
-                          reinterpret_cast<const unsigned char*>(encoded.data()),encoded.size());
-  if(size<0) {error="Invalid provider script download";return {};}
-  while(!encoded.empty() && encoded.back()=='=') {--size;encoded.pop_back();}
-  if(size<=0 || size>1024*1024) {error="Provider script is empty or exceeds 1 MB";return {};}
-  code.resize(size);
+  std::string code;
+  if(!decode_download(response,code,1024*1024)) {error="Provider script is invalid, empty or exceeds 1 MB";return {};}
   if(cancel && *cancel) {error="Provider request cancelled";return {};}
   {
     std::lock_guard<std::mutex> lock(scripts_mutex);

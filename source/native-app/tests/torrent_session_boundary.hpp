@@ -26,6 +26,7 @@ inline bool save_json(const std::string& path, const json& j) {
 
 struct Session {
     void diagnostic_menu();void diagnostic_qr();void watch_fail(const std::string&);
+    bool live_try_recovery(){return false;} // This fixture plays torrent/VOD items; live recovery has its own Session fixture.
     void watch_stop(bool){watching=false;++w_gen_;}
     void detail_load_streams(const std::string& video,const std::string&){requested_video=video;}
     std::string requested_video;
@@ -34,6 +35,7 @@ struct Session {
     ::Stream w_stream_;std::vector<::Stream> d_streams_;
     enum {kDetail=2};
     void torrent_set_cache(int gb);
+    void torrent_set_storage(int mount);
     void torrent_poll_drop();
     bool torrent_drop_open_=false,profile_ready_=true;
     int profile_generation_=0;
@@ -89,7 +91,7 @@ struct Session {
     DetailContent detail;
     SignInState sign_in;
     bool sign_in_open = false;
-    struct { std::string message; } dropdown;
+    struct { std::string message; bool wide=false; } dropdown;
     struct {
         double time = 42.0, duration_value = 120.0;
         double position() const { return time; }
@@ -111,6 +113,7 @@ struct Session {
     void open_dropdown(const std::string &title, const std::vector<std::string> &options, int,
                        std::function<void(int)> chosen) {
         dropdown_title=title;
+        dropdown.message.clear();dropdown.wide=false;
         choices = options;
         pick = std::move(chosen);
     }

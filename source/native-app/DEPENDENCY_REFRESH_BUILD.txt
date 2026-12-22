@@ -1,6 +1,42 @@
-1.0.0.24 isolated dependency build
+1.0.1.10 subtitle DNS candidate
 
-The tested work root is /workspace/nuvio-deps24. Use that path when reproducing
+No dependency versions change. Strictly recheck pinned sources and native outputs.
+Use a new private VLC copy, retained configured caches and fresh app/output roots.
+The threaded host curl fixture uses the app's existing verified curl 8.23.0 pin.
+Preserve previous workspaces, toolchains, downloads, builds, tags and assets.
+
+1.0.1.9 subtitle read-ahead candidate
+
+No dependency versions change. Recheck all pinned sources and native outputs.
+Use a new private VLC workspace and fresh app/output directories; preserve the
+read-only SDK, original workspaces, downloads, earlier builds and release assets.
+
+1.0.1.8 controller/Search candidate
+
+No dependency versions change. Verify the pinned SDK and sources before building.
+Keep the SDK read-only and use a new private VLC copy, quarantined copied build
+caches, and fresh app/output directories. Preserve previous builds and assets.
+
+1.0.1.7 Pick for Me candidate
+
+No library dependency versions change. Reuse the verified SDK read-only, copy the
+VLC workspace into a new private root, quarantine copied configured build caches,
+and use fresh app/output directories. Run strict dependency checks before and
+after building. Previous workspaces, downloads, toolchains and assets remain.
+
+1.0.1.6 feature candidate
+
+No dependency versions change in this feature build. Reuse the verified 1.0.1.5
+SDK read-only, with a private copy of its VLC workspace, and fresh app/output
+directories. Run validate_build_dependencies.py before and after the full app
+build. validate_app_version.py also runs before compiling the app.
+
+The retained dependency rebuild instructions follow. Do not overwrite an older
+SDK or delete its downloads/build branches when preparing a new overlay.
+
+1.0.1.5 isolated dependency build
+
+The current work root is /workspace/nuvio-1.0.1.5-toolchain. Use that path when reproducing
 the exact recorded metadata hashes. Preserve existing SDKs, toolchains, downloads,
 worktrees and published assets; choose a separate work root for experiments.
 
@@ -11,7 +47,7 @@ OpenGL SDK 1.0.2 and the pinned native boilerplate remain required by gl/build.s
 1. Create WORK/host-venv with python3 -m venv, then install
    tools/dependency-refresh-host-requirements.txt into that environment.
 2. With that Python, run tools/prepare_dependency_refresh.py WORK. It downloads
-   and verifies SDK 0.45, PacBrew 0.41.1, LLVM 23.1.5 and every native source.
+   and verifies SDK 0.45, PacBrew 0.41.1, LLVM 23.1.6 and every native source.
    --base-sdk PATH can reuse a separate known SDK through a hardlink clone;
    changed leaves are detached before replacement. --verify-only changes no SDK.
 3. Add WORK/llvm23/bin and WORK/host-venv/bin to PATH. Set LLVM_CONFIG to
@@ -46,7 +82,7 @@ API break, demonstrated by the real fixture. The provider sandbox exposes no
 Node filesystem, process or native networking access.
 
 The committed CJK/Hebrew faces preserve their recorded historical preparation
-provenance; current host maintenance uses FontTools 4.68. New Montserrat/Arabic
+provenance; current host maintenance uses FontTools 4.69.1. New Montserrat/Arabic
 faces, unchanged current Inter faces, all other fonts and CA data are hash-pinned.
 The Arabic face keeps its legacy filename but now identifies itself as Noto
 Naskh Arabic internally; libass selection uses that family. Montserrat is also
@@ -55,6 +91,20 @@ silent default-family warnings across language and font-style combinations.
 
 Before publication: use a clean source commit, run the complete host suite and
 renderer/VLC checks, compile the complete app, verify image/ZIP/source checksums,
-then tag and publish new immutable versioned assets. Follow AGENTS.md and
+then follow the release workflow for new immutable versioned assets. Follow AGENTS.md and
 RELEASING.md for the corresponding owner-fork catalog submission. This refresh
 remains experimental until console playback/network/profile tests are confirmed.
+
+The maintenance batch uses FFmpeg 9.1, Expat 2.11.0, HarfBuzz 15.2.0,
+fontconfig 2.18.4, zstd 1.6.0 and miniupnpc 2.3.5. Seven pinned libass patches
+and updated stb image headers are included. SDK/OpenGL and the custom Mesa HDR
+runtime retain their existing versions; their migrations require separate work.
+Provider source has one declared host-lock patch, verified by reversing it to
+the original upstream hash. The twenty bundled provider scripts are unchanged.
+
+For this incremental candidate, the 1.0.1.4 SDK was strictly verified before a
+private copy was made. Its unchanged native components retain their verified
+binary/header hashes. Only FFmpeg is rebuilt, using REFRESH_COMPONENTS=ffmpeg;
+the full overlay is verified again after sealing actual new outputs. An
+independent clean FFmpeg build must match all seven archives. The existing
+LLVM 23.1.6 and host-generator installations are reused read-only.

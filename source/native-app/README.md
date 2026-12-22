@@ -1,4 +1,82 @@
+# Live TV reliability — 1.0.1.11 test build
+
+- **Connection health:** open Settings → Live TV → Connection health to check
+  metadata endpoints or save a report without private source details.
+- **Smart channel recovery:** optionally try up to three matching backup channels
+  when playback fails or stalls. The old connection closes before another opens.
+- **Pause and rewind live TV:** optionally keep a 128 or 256 MiB RAM buffer with
+  Native or EVO. Press Cross to pause, Left/Right to seek and L3 to return to live.
+  The buffer holds up to ten minutes, depending on bitrate, and clears on stop.
+
+Both playback features start **Off** and are saved per profile. Rewind is not
+available with VLC or multiview; turn it off before changing audio tracks.
+These additions need PS5 testing. [Details and test checklist](LIVE_RELIABILITY.md).
+
+# Subtitle download test — 1.0.1.10
+
+This build tries a fix for OpenSubtitles downloads timing out during playback.
+Subtitle downloads now use the console's DNS lookup on the existing background
+worker, including redirected downloads. HTTPS verification, retry and size limits
+remain in place. It also includes the earlier caption fix from 1.0.1.9.
+
+Please retest OpenSubtitles while the same affected source is playing in Native
+and EVO. This is an unconfirmed test; see [test details](TESTING-ISSUE25-SUBTITLE-DNS.md).
+
+# Earlier caption update — 1.0.1.9
+
+This build tries another fix for #25: subtitles disappearing after busy signs or
+on-screen text in Native and EVO. It keeps upcoming dialogue while older subtitle
+events expire, within the existing memory limits. Select the same affected stream
+and retest both engines, including a seek back through the scene.
+
+This is an unconfirmed test. The separate OpenSubtitles timeout is still being
+investigated. See [test details](TESTING-ISSUE25-READAHEAD.md).
+
+# Controller and Search updates — 1.0.1.8
+
+Issue #30: use Up at the top of a browsing page to focus Search, then OK. Down or
+Back restores the prior focus. Top-navigation users can press Up from the tabs.
+Settings > Controls > Controller button mapping changes ten controller shortcuts
+per profile. Logical actions retain their usual meaning on each screen. Native
+button glyphs follow assignments. Select/Back/navigation and dialog/keyboard input
+stay standard; remote mappings remain separate. Reset and failed-save rollback
+are included. Physical console acceptance remains outstanding.
+
 # Native Nuvio Max'd for PS5
+
+## Dependency refresh — 1.0.1.4 candidate
+
+The next candidate updates the playback, networking, text and image libraries,
+including FFmpeg 9.0.3, HarfBuzz 15.2.0 and two additional libass fixes. It also
+refreshes provider dependencies and build tools. Your existing setup and profile
+settings continue to work. This is a maintenance build; it does not yet confirm
+a fix for the remaining subtitle or German-provider reports.
+
+## Standalone German provider ports — 1.0.1.3 test
+
+Add `https://raw.githubusercontent.com/Bnyro/GermanProviders/master/repo.json`,
+or reload Addons if it is already saved in your Nuvio account. Select the
+repository card and enable the providers you want. Twenty bundled PS5 ports
+include KellerKino, FilmPalast, Moflix, ARD and Arte. Seven repository entries
+currently have no PS5 port and are marked unavailable. No extra device or
+server is needed; Android `.cs3` files are not executed.
+
+Sources that fail to load remain visible. Select one to retry or remove it.
+An existing cached manifest is retained when refresh fails. Provider switches
+and settings stay in the selected profile. The original authors, GPL license
+and preferred source are included; see [third-party notices](THIRD_PARTY.md).
+Console playback still needs testing.
+
+## USB torrent cache and provider recovery — 1.0.1.2 test
+
+Choose **Settings → Torrent settings → Cache location** for Internal SSD or
+USB 0–7. USB caching needs the existing payload loader on port 9021. Stop
+playback before changing the location. Unavailable USB storage uses bounded
+RAM for the rolling buffer; settings and torrent metadata remain internal.
+
+Missing provider scripts now trigger one refresh of the configured repository
+and a retry of the same provider's current path. See the [test checklist and
+limits](TESTING-ISSUES28-29.md). Both changes need tester confirmation.
 
 ## Automatic channel updates
 
@@ -38,7 +116,13 @@ third parties; availability and quality vary. See [details and sources](FREE_LIV
 
 ## Subtitle test fix (#25)
 
-The next test build keeps more embedded subtitle packets during multilingual
+The **1.0.1.1 test** preserves active dialogue when dense ASS signs fill the
+event limit, shares DNS addresses between downloads, and handles stream-worker
+thread exhaustion. It follows the reporter's continued Native/Torbox failures;
+console confirmation remains outstanding. See the
+[follow-up and short test checklist](TESTING-ISSUE25-FOLLOWUP.md).
+
+The earlier attempt keeps more embedded subtitle packets during multilingual
 read-ahead bursts and gives subtitle downloads a longer connection window with
 one retry. Downloads remain bounded and cancel when leaving the video.
 See [test details](TESTING-ISSUE25.md). PS5 confirmation is still needed.
@@ -69,11 +153,15 @@ is saved per profile. See [behavior and checks](AGE_RATINGS.md).
 
 ## Component versions
 
-The app now builds with LLVM 23.1.5, PacBrew 0.41.1, FFmpeg 9.0.2 and
+The app now builds with LLVM 23.1.6, PacBrew 0.41.1, FFmpeg 9.1 and
 OpenSSL 4.1.0, with refreshed EVO, provider, compression, networking and text
 dependencies. SDK 0.45 and OpenGL 1.0.2 remain pinned. Use the
 [isolated build instructions](DEPENDENCY_REFRESH_BUILD.txt) and
 [release checklist](TESTING-1.0.0.26.md).
+
+The 1.0.1.5 candidate adds EVO decode-timestamp forwarding and type-aware
+library/resume identities. [Update status](UPDATE_STATUS.json) records the
+implemented work, existing reliability safeguards and deferred component updates.
 
 ## 1.0.0.19: detail actions and controller hints
 
@@ -112,7 +200,7 @@ thumbnails, descriptions and watch-progress indicators. Films show their poster
 beside metadata and stream cards. These layouts follow the artwork-focused
 approach in [Stremio-Plus](https://github.com/LoZazaMastro/Stremio-Plus).
 
-This folder contains the Nuvio Max'd **1.0.1.0 native PS5 source**. The OpenGL
+This folder contains the Nuvio Max'd **native PS5 source**. The OpenGL
 interface, addon requests and player run together in one process and are
 packaged as a single FFPFSC image.
 
@@ -501,3 +589,39 @@ The rolling disk cache offers 1, 2, 4 or 6 GiB (default 6); stop playback before
 **Phone / PC Web Drop** starts only when its QR screen is opened. Scan that QR on the same trusted Wi-Fi network; the URL includes a random pairing token. The listener uses port 8088, lasts ten minutes, and stops on QR closure, profile change, disabling torrents or app shutdown. It accepts a magnet or up to 4 MiB of torrent metadata, rejects cross-origin submissions, and holds one pending item. Confirm **Open torrent** on the console before anything starts or uploaded data is saved. The local HTTP link is not encrypted; use it on a trusted LAN and keep the QR private. No router mapping is requested for this listener.
 
 The integration adapts [chewlord76/nuvio-torrent-edition](https://github.com/chewlord76/nuvio-torrent-edition) at commit `8e34590582ad89c0f12182289f83c2526bd47c4a` under the repository's GPL license. Its torrent engine/parser/stream changes and hub were reviewed and adapted into the existing app; the current Plex/Jellyfin/Emby integration, authenticated artwork, verified connection persistence and playback improvements are retained. Hardware testing is required before treating this experimental build as console-verified.
+
+## Game panel and offline downloads
+
+Enable Sports Hub, then open **Game details** on an event or press **R3 / Game**
+while watching a channel opened from Sports Hub. The panel offers events, stats,
+line-ups, top players and the official standings where the competition provides
+them. Hide Scores applies to the panel too. Standings may not include games
+still in progress.
+
+Enable **Video downloads** in Settings. Open a movie or episode's sources, press
+**Options → Download video**, and confirm the file size. **Downloads** in the menu
+shows progress, offline playback, cancellation and deletion. This build saves
+complete direct files and cached debrid file links in this PS5's saved storage,
+separately for each profile. Set the storage limit in Settings; completed videos
+are never automatically deleted. Keep the app open until finished. Completed
+videos survive a restart; an interrupted download needs its source selected again.
+Live channels, streaming playlists and USB download storage are not included.
+
+Embedded audio/subtitle tracks remain in the saved video. Separate addon subtitle
+files are not downloaded; choose an embedded-subtitle source when needed offline.
+
+
+### Pick for Me
+
+Open **Pick for Me** when you are unsure what to watch. Choose **Discover**, your
+movie library, or one of your configured movie catalogues. Set a genre, era and
+optional maximum US age rating, then choose **Pick a movie**. **Pick again** gives
+you another choice; **View movie** opens the usual title and source menu.
+
+Filters are saved separately for each profile. Watched filtering uses known
+movie history and checks IMDb/TMDB aliases where available. Discovery starts
+with a score of at least 6 and 500 votes, and can widen those two limits when
+needed; genre, era and rating limits stay strict. A rating limit excludes titles
+without a verified US rating. Discovery and list sampling have fixed request,
+time and size limits, so an empty search can be retried. Availability still
+depends on your addons. This tab does not include movie streams.

@@ -6,6 +6,8 @@
 #include "player_streams.hpp"
 #include "http_credentials.hpp"
 extern "C" int console_curl_nonblocking(int){return 0;}
+// These fixtures exercise media I/O; subtitle DNS has its own native transport fixture.
+extern "C" int console_curl_resolve_ipv4(const char*,char*,size_t,int){return -1;}
 int main(int argc,char** argv) try {
  require(argc==2 || argc==3,"master URL missing");
  const bool live=argc==3 && std::string(argv[2])=="--live";

@@ -6,9 +6,11 @@ B="$ROOT/test-output"
 read -r -a bidi_cflags <<< "$(pkg-config --cflags fribidi)"
 read -r -a bidi_libs <<< "$(pkg-config --libs fribidi)"
 mkdir -p "$B"
+if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *controller-* ]]; then bash "$ROOT/tests/controller_bindings.sh"; fi
+if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *cloudstream-* ]]; then bash "$ROOT/tests/addon_sources.sh"; fi
 if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" =~ title-actions|watched-confirm ]]; then bash "$ROOT/tests/title_actions.sh"; fi
 if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *remote-* ]]; then bash "$ROOT/tests/remote_session.sh"; fi
-if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" =~ torrent-resume|torrent-settings|playback-recovery|diagnostic-summary ]]; then
+if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" =~ torrent-resume|torrent-settings|torrent-cache-location|playback-recovery|diagnostic-summary ]]; then
     bash "$ROOT/tests/torrent_streaming.sh"
 fi
 if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *source-* ]]; then bash "$ROOT/tests/source_preferences.sh"; fi
@@ -17,7 +19,7 @@ ${HOST_CC:-gcc} -O2 -c "$ROOT/third_party/qrcodegen.c" -o "$B/qr-host.o"
 ${HOST_CXX:-g++} -std=c++20 -O1 -DGL_GLEXT_PROTOTYPES=1 -DHAVE_FRIBIDI "${bidi_cflags[@]}" \
     -I"$ROOT/ui" -I"$ROOT/src" -I"$ROOT/third_party" -I"$HUI/src" -I"$HUI/third_party/stb" \
     "$ROOT/tests/ui_preview.cpp" "$ROOT/tests/system_host.cpp" "$ROOT/ui/overlays.cpp" "$ROOT/ui/chrome.cpp" \
-    "$ROOT/ui/search_keyboard.cpp" "$ROOT/ui/settings.cpp" "$ROOT/ui/page.cpp" "$ROOT/ui/player.cpp" "$ROOT/ui/board.cpp" "$ROOT/ui/library.cpp" "$ROOT/ui/addons.cpp" "$ROOT/ui/grid.cpp" "$ROOT/ui/dynamic_font.cpp" "$ROOT/ui/cards.cpp" "$ROOT/ui/detail.cpp" "$ROOT/ui/person.cpp" "$ROOT/src/bidi.cpp" \
+    "$ROOT/ui/search_keyboard.cpp" "$ROOT/ui/settings.cpp" "$ROOT/ui/page.cpp" "$ROOT/ui/player.cpp" "$ROOT/ui/game_panel.cpp" "$ROOT/ui/pick_for_me.cpp" "$ROOT/ui/board.cpp" "$ROOT/ui/library.cpp" "$ROOT/ui/addons.cpp" "$ROOT/ui/grid.cpp" "$ROOT/ui/dynamic_font.cpp" "$ROOT/ui/cards.cpp" "$ROOT/ui/detail.cpp" "$ROOT/ui/person.cpp" "$ROOT/src/bidi.cpp" \
     "$HUI"/src/gfx/*.cpp "$HUI/src/core/save_file.cpp" "$HUI/src/ui/glyphs.cpp" \
     "$B/qr-host.o" "${bidi_libs[@]}" ${HOST_GL_LIBS:--lEGL -lGL} -o "$B/ui-preview"
 if [ -z "${PREVIEW_MODES:-}" ]; then
@@ -38,11 +40,23 @@ if [ -z "${PREVIEW_MODES:-}" ]; then
         done
     done
     modes+=(watched-movie watched-movie-unmarked watched-home watched-person)
+    modes+=(search-field-focus controller-mapping controller-actions controller-mapped-hints controller-top-nav)
+    for language in de es fr ar zh-Hans ja ko;do modes+=("$language-search-field-focus" "$language-controller-mapping" "$language-controller-actions");done
+    modes+=(game-panel game-panel-stats game-panel-hidden downloads download-confirm pick-for-me pick-for-me-result pick-for-me-busy pick-for-me-empty pick-for-me-all-nav pick-for-me-sports ar-pick-for-me-all-nav ja-pick-for-me-all-nav ko-pick-for-me-all-nav)
+    for language in de es fr ar zh-Hans ja ko;do modes+=("$language-pick-for-me" "$language-pick-for-me-result");done
+    for language in de es fr ar zh-Hans ja ko;do modes+=("$language-game-panel" "$language-downloads" "$language-download-confirm");done
     modes+=(age-movie age-series age-fallback age-missing age-country ar-age-country ar-age-movie zh-Hans-age-series ja-age-movie ko-age-series)
     modes+=(integrity-warning integrity-credits integrity-verified)
     modes+=(start-page channel-options backup-channels hidden-channels)
     modes+=(playlist-refresh search-keyboard search-keyboard-he search-keyboard-th search-keyboard-ko top-navigation top-navigation-last)
+    modes+=(torrent-cache-location torrent-cache-location-last)
+    modes+=(cloudstream-ports cloudstream-ports-last cloudstream-unavailable cloudstream-sources)
+    for language in de es fr ar zh-Hans ja ko;do
+        for scene in ports ports-last unavailable sources;do modes+=("$language-cloudstream-$scene");done
+    done
+    for language in de es fr ar zh-Hans ja ko;do modes+=("$language-torrent-cache-location" "$language-torrent-cache-location-last");done
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-playlist-refresh" "$language-search-keyboard" "$language-top-navigation-last");done
+    modes+=(connection-health smart-channel-recovery live-timeshift-settings live-timeshift-player)
     modes+=(free-tv-settings free-tv-disclaimer free-tv-countries unified-guide)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-free-tv-settings" "$language-free-tv-disclaimer" "$language-free-tv-countries" "$language-unified-guide");done
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-start-page" "$language-channel-options" "$language-backup-channels" "$language-hidden-channels");done

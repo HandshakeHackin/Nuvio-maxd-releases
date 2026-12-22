@@ -2,6 +2,7 @@
 #include "shell.hpp"
 #include "search_keyboard_draw.hpp"
 #include "top_navigation.hpp"
+#include "game_panel.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -14,11 +15,11 @@ using hui::Direction;
 
 namespace
 {
-constexpr int kPageCount = 11;
+constexpr int kPageCount = 13;
 }
 
 Shell::Shell(const Env &env, Session &session)
-    : env_(env), s_(session), board_(env), search_board_(env), discover_(env), library_(env), iptv_library_(env,Page::iptv), media_library_(env,Page::servers), addons_(env), live_tv_(env,Page::livetv), torrents_page_(env,Page::torrents), sports_page_(env,Page::sports), settings_(env),
+    : env_(env), s_(session), board_(env), search_board_(env), discover_(env), library_(env), iptv_library_(env,Page::iptv), media_library_(env,Page::servers), addons_(env), live_tv_(env,Page::livetv), torrents_page_(env,Page::torrents), sports_page_(env,Page::sports), downloads_page_(env,Page::downloads), picker_page_(env), settings_(env),
       detail_(env), person_(env), player_ui_(env)
 {
     board_.set_content(&s_.board);
@@ -32,6 +33,8 @@ Shell::Shell(const Env &env, Session &session)
     live_tv_.set_content(&s_.live_content);
     torrents_page_.set_content(&s_.torrents_content);
     sports_page_.set_content(&s_.sports_content);
+    downloads_page_.set_content(&s_.downloads_content);
+    picker_page_.set_content(&s_.picker_content);
     settings_.set_content(&s_.settings);
     go_page(0);
 }
@@ -60,16 +63,22 @@ Session::Cursor Shell::cursor() const
 
 void Shell::go_page(int page)
 {
+    search_focused_=false;
     history_.clear();s_.person_leave();
     page_ = std::clamp(page, 0, kPageCount - 1);
     if(page_==6 && !s_.iptv_visible)page_=0;
     if(page_==7 && !s_.media_visible)page_=0;
     if(page_==8 && !s_.torrents_visible)page_=0;
     if(page_==9 && !s_.sports_visible)page_=0;
+    if(page_==11 && !s_.downloads_visible)page_=0;
     screen_ = Screen::page;
     top_focused_=false;top_page_=page_;
     switch (page_)
     {
+    case 12:
+        picker_page_.enter();break;
+    case 11:
+        downloads_page_.enter();break;
     case 10:
         s_.open_search_page();screen_=Screen::search;search_board_.enter();
         break;
@@ -136,7 +145,7 @@ void Shell::leave_title()
 // What the session changed since the last frame, passed on to the screens that show it.
 void Shell::apply_changes()
 {
-    if(nav_epoch_!=s_.profile_epoch()) {nav_epoch_=s_.profile_epoch();history_.scope(nav_epoch_);if(screen_==Screen::person||screen_==Screen::detail)go_page(page_);}
+    if(nav_epoch_!=s_.profile_epoch()) {search_focused_=false;nav_epoch_=s_.profile_epoch();history_.scope(nav_epoch_);if(screen_==Screen::person||screen_==Screen::detail)go_page(page_);}
     const unsigned c = s_.take_changed();
     if (c & Session::kBoard)
         board_.refresh();
@@ -153,6 +162,8 @@ void Shell::apply_changes()
     if(c & Session::kLive)live_tv_.refresh();
     if(c & Session::kTorrentPage)torrents_page_.refresh();
     if(c & Session::kSports)sports_page_.refresh();
+    if(c & Session::kDownloads)downloads_page_.refresh();
+    if(page_==11&&!s_.downloads_visible)go_page(0);
     if(page_==9&&!s_.sports_visible)go_page(0);
     if(page_==8&&!s_.torrents_visible)go_page(0);
     if(c & Session::kMediaNew)media_library_.set_content(&s_.media_content);
@@ -215,13 +226,14 @@ void Shell::route_detail(const hui::InputFrame &input, float dt)
         }
         detail_.update(input,dt);return;
     }
-    if(input.is_pressed(Action::menu)) {s_.detail_actions();return;}
+    if(input.is_pressed(Action::menu)) {if(detail_.mode()==Detail::Mode::streams&&s_.downloads_visible)s_.detail_stream_actions(detail_.stream_index());else s_.detail_actions();return;}
     const bool streams = detail_.mode() == Detail::Mode::streams;
     const bool series = s_.detail.series;
     // Back leaves the page, except from a series' streams, where it goes back to the episodes.
     const bool leave = input.is_pressed(Action::back) && !(series && streams);
     if (streams)
     {
+        if(input.is_pressed(Action::r3)){s_.detail_download(detail_.stream_index());return;}
         if (input.is_pressed(Action::confirm) && detail_.source_options_focused())
             s_.source_options();
         else if (input.is_pressed(Action::north) || (input.is_pressed(Action::confirm) && detail_.reload_focused()))
@@ -354,6 +366,14 @@ void Shell::route_page(const hui::InputFrame &input, float dt)
         if (!on_rail && input.is_pressed(Action::west))
             s_.addons_reload();
         break;
+    case 12:
+        picker_page_.update(input,dt);on_rail=picker_page_.rail_focused();cursor=picker_page_.rail_cursor();
+        if(!on_rail&&confirm){if(picker_page_.cursor_index()==6){if(s_.picker_prepare())under=picker_page_.focused_title();}else s_.picker_activate(picker_page_.cursor_index());}
+        break;
+    case 11:
+        downloads_page_.update(input,dt);on_rail=downloads_page_.rail_focused();cursor=downloads_page_.rail_cursor();
+        if(!on_rail&&confirm)s_.downloads_activate(downloads_page_.cursor_index());
+        break;
     case 9:
         sports_page_.update(input,dt);on_rail=sports_page_.rail_focused();cursor=sports_page_.rail_cursor();
         if(!on_rail){
@@ -452,11 +472,50 @@ void Shell::route_page(const hui::InputFrame &input, float dt)
     }
 }
 
+bool Shell::search_edge() const {
+    if(screen_==Screen::search)return search_board_.search_edge();
+    switch(page_){
+    case 0:return board_.search_edge();
+    case 1:return discover_.search_edge();
+    case 2:return library_.search_edge();
+    case 3:return addons_.search_edge();
+    case 5:return live_tv_.search_edge();
+    case 6:return iptv_library_.search_edge();
+    case 7:return media_library_.search_edge();
+    case 8:return torrents_page_.search_edge();
+    case 9:return sports_page_.search_edge();
+    case 11:return downloads_page_.search_edge();
+    case 12:return picker_page_.search_edge();
+    default:return settings_.search_edge();
+    }
+}
+
+bool Shell::route_search_focus(const hui::InputFrame& input) {
+    if(s_.watching || (screen_!=Screen::page && screen_!=Screen::search)){
+        search_focused_=false;return false;
+    }
+    if(search_focused_){
+        if(input.is_pressed(Action::confirm)){
+            search_focused_=false;s_.begin_search();
+        }else if(input.nav==Direction::down || input.is_pressed(Action::back)){
+            search_focused_=false;top_focused_=search_from_top_ && s_.top_navigation;
+        }
+        return true;
+    }
+    // A fresh Up press reaches the field. Holding Up through a list must not
+    // accidentally leave it when the repeat arrives at its first row.
+    if(input.nav==Direction::up && !input.nav_repeat &&
+       (top_focused_ || (!s_.top_navigation && search_edge()))){
+        search_from_top_=top_focused_;top_focused_=false;search_focused_=true;return true;
+    }
+    return false;
+}
+
 bool Shell::route_top_navigation(const hui::InputFrame& input) {
     if(!s_.top_navigation){top_focused_=false;return false;}
     if(screen_!=Screen::page&&screen_!=Screen::search)return false;
     const auto active=screen_==Screen::search?Page::search:static_cast<Page>(page_);
-    const auto tabs=top_navigation::tabs(s_.iptv_visible,s_.media_visible,s_.torrents_visible,s_.sports_visible);
+    const auto tabs=top_navigation::tabs(s_.iptv_visible,s_.media_visible,s_.torrents_visible,s_.sports_visible,s_.downloads_visible);
     int selected=top_navigation::index(tabs,top_focused_?static_cast<Page>(top_page_):active);
     const bool shoulder=top_navigation::shoulders(true,true,top_focused_,active)&&(input.is_pressed(Action::page_prev)||input.is_pressed(Action::page_next));
     if(shoulder){
@@ -500,6 +559,7 @@ unsigned Shell::focus_signature()
     mix(c.search_row);
     mix(c.search_col);
     mix(board_.rail_focused());
+    mix(search_focused_);
     mix(board_.rail_cursor());
     mix(discover_.rail_focused());
     mix(discover_.rail_cursor());
@@ -512,6 +572,8 @@ unsigned Shell::focus_signature()
     mix(addons_.rail_focused());
     mix(addons_.rail_cursor());
     mix(addons_.cursor_index());
+    mix(picker_page_.rail_focused());mix(picker_page_.rail_cursor());mix(picker_page_.cursor_index());
+    mix(downloads_page_.rail_focused());mix(downloads_page_.rail_cursor());mix(downloads_page_.cursor_index());
     mix(sports_page_.rail_focused());mix(sports_page_.rail_cursor());mix(sports_page_.cursor_index());
     mix(torrents_page_.rail_focused());mix(torrents_page_.rail_cursor());mix(torrents_page_.cursor_index());
     mix(live_tv_.rail_focused());mix(live_tv_.rail_cursor());mix(live_tv_.cursor_index());
@@ -552,6 +614,7 @@ void Shell::update(const hui::InputFrame &input, float dt)
     }();
 
     const bool pin_held=s_.pin_open;
+    const bool game_panel_held=s_.game_panel.open;
     const bool search_keyboard_held=s_.search_keyboard_open;
     const bool system_keyboard_held=s_.system_typing();
     const bool release_notes_held=s_.release_notes_open;
@@ -581,6 +644,8 @@ void Shell::update(const hui::InputFrame &input, float dt)
         if (input.is_pressed(Action::back))
             s_.sign_in_cancel();
     }
+    else if(s_.game_panel.open)
+        s_.sports_game_input(input);
     else if(s_.search_keyboard_open&&!system_keyboard_held&&typing_hold_<=0.0f)
         s_.search_keyboard_input(input);
     // The keyboard dialog has the controller; its last button presses must not reach the screens.
@@ -605,11 +670,12 @@ void Shell::update(const hui::InputFrame &input, float dt)
         boot_out_ += dt;
     }
     const bool booting = boot_out_ < 0.35f;
-    const bool held = pin_held || s_.pin_open || search_keyboard_held || s_.search_keyboard_open || release_notes_held || s_.dropdown_open || s_.sign_in_open || dropdown_t_.value > 0.3f || typing_hold_ > 0.0f || booting;
+    const bool held = game_panel_held || s_.game_panel.open || pin_held || s_.pin_open || search_keyboard_held || s_.search_keyboard_open || release_notes_held || s_.dropdown_open || s_.sign_in_open || dropdown_t_.value > 0.3f || typing_hold_ > 0.0f || booting;
     const hui::InputFrame &in = held ? idle : input;
 
     if (s_.watching)
     {
+        search_focused_=false;
         if (!was_watching_)
             watch_t_ = 0.0f;
         watch_t_ += dt;
@@ -617,6 +683,7 @@ void Shell::update(const hui::InputFrame &input, float dt)
         player_ui_.state = s_.playing;
         player_ui_.update(dt);
     }
+    else if(!held&&route_search_focus(in)) {}
     else if(!held&&route_top_navigation(in)) {}
     else if (screen_ == Screen::detail)
     {
@@ -724,6 +791,10 @@ void Shell::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) con
         case 3:
             addons_.draw(list, backdrop);
             break;
+        case 12:
+            picker_page_.draw(list,backdrop);break;
+        case 11:
+            downloads_page_.draw(list,backdrop);break;
         case 9:
             sports_page_.draw(list,backdrop);
             break;
@@ -744,13 +815,19 @@ void Shell::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) con
             break;
         }
     }
-    if(s_.top_navigation&&!s_.watching&&(screen_==Screen::page||screen_==Screen::search)){
-        const auto tabs=top_navigation::tabs(s_.iptv_visible,s_.media_visible,s_.torrents_visible,s_.sports_visible);
+    if(s_.top_navigation&&!search_focused_&&!s_.watching&&(screen_==Screen::page||screen_==Screen::search)){
+        const auto tabs=top_navigation::tabs(s_.iptv_visible,s_.media_visible,s_.torrents_visible,s_.sports_visible,s_.downloads_visible);
         const auto active=screen_==Screen::search?Page::search:static_cast<Page>(page_);
         draw_top_navigation(list,env_,active,top_navigation::index(tabs,top_focused_?static_cast<Page>(top_page_):active),top_focused_);
         if(screen_==Screen::search&&!s_.search_query.empty())
             text(list,env_.fonts.semibold,env_.fonts.semibold.font->fit(i18n::tr("Search: ")+s_.search_query,26,1550),theme::kLeft,156,26,theme::ink_2);
     }
+    if(search_focused_&&!s_.watching&&(screen_==Screen::page||screen_==Screen::search)) {
+        list.rounded_rect({0,112,1920,968},0,hui::gfx::Color::rgb(0x000000,0.35f));
+        list.rounded_rect({0,0,1920,112},0,theme::ground);
+        draw_topbar(list,env_,true,1.0f,screen_==Screen::search?&s_.search_query:nullptr,clock_,i18n::tr("Search · press OK"));
+    }
+    draw_game_panel(list,env_,s_.game_panel);
     if(s_.search_keyboard_open)draw_search_keyboard(list,env_,s_.search_entry);
     if (dropdown_t_.value > 0.01f)
         draw_dropdown(list, env_, s_.dropdown, dropdown_t_.value);

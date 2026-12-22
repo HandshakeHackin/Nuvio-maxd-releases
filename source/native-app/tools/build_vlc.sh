@@ -40,6 +40,10 @@ from pathlib import Path
 import re,sys
 sdk=Path(sys.argv[1]).resolve()/'target/user/homebrew'; p=Path(sys.argv[2]).resolve()
 def private_paths(text):
+ # An isolated SDK can contain metadata from its verified source SDK. Rewrite
+ # those recorded prefixes too; replacing only /user/homebrew would otherwise
+ # append the private path to the previous SDK's /target prefix.
+ text=re.sub(r"/[^\s'\";]*/target/+user/homebrew",str(p),text)
  # SDK libtool metadata may spell its sysroot with a double separator.
  # Normalize either spelling before replacing the bare cross prefix.
  for base in [str(sdk.parents[2]),'/opt/ps5-payload-sdk']:
