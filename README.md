@@ -88,7 +88,7 @@ instructions for your firmware.
 | --- | --- |
 | [**ZIP folder**](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/download/v1.0.1.11-native-experimental/PPSA99288.zip) | Extract `PPSA99288/` into a scanned folder, such as `/data/homebrew/`. The app should be at `/data/homebrew/PPSA99288/eboot.bin`, without an extra folder level. |
 | [**FFPFSC image**](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/download/v1.0.1.11-native-experimental/NuvioMaxd-1.0.1.11-native.ffpfsc) | Put the image in a homebrew location scanned by ShadowMount+. |
-| [**Homebrew Store**](https://prosperostore.net/app/PPSA99288/) | Check the version shown in the store. Catalog review and deployment can follow the GitHub release later. |
+| [**Homebrew Store**](https://prosperostore.net/app/PPSA99288/) | Install **Nuvio Max'd 1.0.1.11**. The live listing and ZIP checksum have been verified. |
 
 Close Max'd before updating, keep your app data and use one installation format
 at a time. The release includes [checksums](https://github.com/HandshakeHackin/Nuvio-maxd-releases/releases/download/v1.0.1.11-native-experimental/SHA256SUMS) and
