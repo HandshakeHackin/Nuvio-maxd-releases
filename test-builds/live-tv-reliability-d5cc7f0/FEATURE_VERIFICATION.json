@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "d5cc7f0ade4c720fc650b7d180561643c31004b8",
+  "checks": {
+    "packetBoundsAndProperties": true,
+    "realMetadataHead": true,
+    "profileAndRecoverySession": true,
+    "singleUpstreamMpegTs": true,
+    "liveHlsWithoutSegmentRefetch": true,
+    "audioMenuGuard": true
+  },
+  "shutdownCancellationPassed": true,
+  "maxRecoveryBackups": 3,
+  "historyMaxBytes": 268435456,
+  "historyMaxPackets": 65536,
+  "historyMaxSeconds": 600,
+  "historyStorage": "RAM only",
+  "engines": [
+    "Native",
+    "EVO"
+  ],
+  "hardwareVerified": false,
+  "limitations": [
+    "VLC/multiview rewind and audio-track switching while buffering are unavailable",
+    "Metadata reachability is not playback or authentication validation"
+  ],
+  "ciUrl": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/49109813518"
+}

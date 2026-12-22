@@ -1,0 +1,50 @@
+{
+  "version": "1.0.1.11-native-experimental",
+  "sourceCommit": "d5cc7f0ade4c720fc650b7d180561643c31004b8",
+  "sourceDirty": false,
+  "signedRelease": false,
+  "publishedRelease": false,
+  "hardwareVerified": false,
+  "connectionHealthVerified": true,
+  "boundedRecoveryVerified": true,
+  "singleConnectionLiveRewindVerified": true,
+  "files": 198,
+  "sourceFiles": 1283,
+  "zipAllFilesMatch": true,
+  "nativeImageDeepExtractionMatches": true,
+  "sourceArchiveMatchesCommit": true,
+  "providerBundlesVerified": 20,
+  "hostChecksPassed": true,
+  "hostSuiteStartCommit": "0e5dcd5d47cc3f46ac3c6d2d0bdc92014aad3a74",
+  "hostSuiteEndCommit": "d5cc7f0ade4c720fc650b7d180561643c31004b8",
+  "localSuiteResumedAfterBoundaryUpdate": true,
+  "originalFailureLog": "full-host-checks-first-attempt.log",
+  "sourceUpdatesBeforeAffectedTests": "Live HLS/initial DTS fixtures, UI ownership review and task-boundary compiler compatibility; original runs retained and exact final CI checked separately",
+  "subtitleReadAheadRegressionsPassed": 3,
+  "subtitleBaselineRegressionReproduced": true,
+  "reporterMediaAssetReproduced": false,
+  "rootCauseConfirmedOnConsole": false,
+  "hostSuiteResumedAfterLocalSocketPermissionFailure": false,
+  "openSubtitlesTimeoutChanged": true,
+  "subtitleNativeTransportRegressionsPassed": 17,
+  "subtitleParallelPlaybackTransfersPassed": 6,
+  "subtitleHostAndTargetAbiBridgePassed": true,
+  "nativeConsoleDnsCallPathVerified": true,
+  "trackedComponents": 47,
+  "menuPreviewsWithoutGlErrors": 95,
+  "nativeDependencyOutputs": 768,
+  "artifacts": {
+    "PPSA99288.zip": {
+      "bytes": 48259157,
+      "sha256": "9c1e7e5e6311da8ac4af6631b1499e64174e40bc807a8f39d99b133d09387b8c"
+    },
+    "PPSA99288.ffpfsc": {
+      "bytes": 50724864,
+      "sha256": "01b5beee259d985656ca6127b9e2220292b1ede8097a2fb4d92a94a4fe1506bf"
+    },
+    "NuvioMaxd-1.0.1.11-source.tar.gz": {
+      "bytes": 48097195,
+      "sha256": "811cf21705915c50e9e88cb85ffdd3cab1728afd3955efd2c4b059f955d92c40"
+    }
+  }
+}
