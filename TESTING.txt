@@ -1,0 +1,28 @@
+Nuvio Max'd 1.0.1.11 — experimental — live TV reliability
+
+Source: d5cc7f0ade4c720fc650b7d180561643c31004b8
+Title ID: PPSA99288
+Unconfirmed on physical PS5 hardware.
+
+Extract PPSA99288.zip into your normal homebrew folder, keeping PPSA99288/eboot.bin.
+Close Max'd before installing and retain app data. Use one install format at a time.
+The optional NuvioMaxd-1.0.1.11-native.ffpfsc contains the same app.
+
+Open Settings > Live TV:
+- Connection health: run metadata checks or save a report without private source details.
+- Smart channel recovery: optionally try up to three matching visible loaded backups.
+- Pause and rewind live TV: optionally choose 128/256 MiB of RAM with Native or EVO.
+
+Recovery and rewind default to Off. Rewind holds up to ten minutes, depending on
+bitrate. Cross pauses/resumes, Left/Right seeks, L1/R1 seeks further, and L3 goes
+live. Stop, channel/profile changes and exit clear history. VLC/multiview retain
+normal playback. Disable rewind before changing audio tracks.
+
+Please try a personal and a free channel, including MPEG-TS and HLS: pause,
+rewind, resume and go live. Test expired history and changing channels/profiles.
+Try a dead primary and working backup, then three dead backups. A healthy paused
+channel should not trigger recovery. Run/cancel health checks; review the saved
+report before sharing it. Never share credentials or private stream URLs.
+
+The original signing key was unavailable; the expected dismissible Unverified
+build notice remains. This release retains the existing experimental build designation.
