@@ -15,7 +15,7 @@ struct Store {explicit Store(const std::string&){} json status()const{return {{"
 namespace sx {
 struct Session {
  enum {kDiscover=2,kSearch=256,kDetail=16};
- bool profile_ready_=true,d_open_=true,series_history_ready_=false,authenticated=true;
+ bool profile_ready_=true,offline_downloads_mode_=false,d_open_=true,series_history_ready_=false,authenticated=true;
  unsigned watched_revision_=0,profile_generation_=0,changed_=0;
  int d_season_idx_=0;bool art_dirty_=false;std::vector<int>d_seasons_;std::vector<const Video*>d_season_videos_;
  Prefs prefs_;std::string profile_dir_,progress_file_="progress-mdblist.json";
