@@ -241,6 +241,7 @@ void Session::shutdown()
     if(integrity_cancel_)*integrity_cancel_=true;
     person_leave();*cast_cancel_=true;
     sports_reset();
+    if (offline_downloads_mode_ && watching) watch_stop(false);
     downloads_reset();
     picker_clear();
     profile_pin_cancel();
@@ -388,7 +389,7 @@ void Session::save_progress()
                                {"stream_video", kv.second.stream_video_id}, {"up_next", kv.second.up_next}};
     j["items"] = items;
     j["watched"] = json(std::vector<std::string>(watched_.begin(), watched_.end()));
-    if (profile_ready_) save_json(profile_dir_ + "/"+progress_file_, j);
+    if (profile_ready_ || offline_downloads_mode_) save_json(profile_dir_ + "/"+progress_file_, j);
 }
 
 // ---------------------------------------------------------------------------

@@ -114,6 +114,7 @@ int main(int argc, char** argv) {
             else if(op=="configuration_capture")r=api_configuration_capture(jstr(cmd,"auth_key"),jstr(cmd,"directory"));
             else if(op=="configuration_restore")r=api_configuration_restore(jstr(cmd,"auth_key"),jstr(cmd,"directory"),jobj(cmd,"snapshot"),jstr(cmd,"hash"));
             else if (op == "profiles") r = api_profiles_get(jstr(cmd, "auth_key"));
+            else if (op == "offline_download_profile") r = api_offline_download_profile(jstr(cmd, "auth_key"));
             else if (op == "select_profile") r = api_profile_select(jstr(cmd, "auth_key"), int(jnum(cmd, "profile")), jstr(cmd, "pin"));
             else if (op == "create_profile") r = api_profile_create(jstr(cmd, "auth_key"), jstr(cmd, "name"));
             else if (op == "source_update") r = api_profile_source_update(jstr(cmd, "auth_key"), jstr(cmd, "url"), jbool(cmd, "plugin"), jbool(cmd, "remove"));

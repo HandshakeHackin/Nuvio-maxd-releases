@@ -1,6 +1,7 @@
 // Production Session::shutdown body, with fake lifecycle boundaries only.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <atomic>
+#include <algorithm>
 #include <cassert>
 #include <iostream>
 #include <functional>
@@ -45,7 +46,8 @@ struct Session {
     void person_leave() {if(person_cancel_)*person_cancel_=true;}
     void torrent_reset() {}
     void sports_reset() { events.push_back("sports reset"); }
-    void downloads_reset() {events.push_back("downloads reset");}
+    bool offline_downloads_mode_ = false, stopped_with_offline_access = false;
+    void downloads_reset() {offline_downloads_mode_=false;events.push_back("downloads reset");}
     void picker_clear(){if(picker_cancel_)*picker_cancel_=true;events.push_back("picker reset");}
     void media_reset(){if(media_cancel_)*media_cancel_=true;if(media_play_cancel_)*media_play_cancel_=true;events.push_back("media reset");}
     bool watching = false;
@@ -53,7 +55,7 @@ struct Session {
     std::function<void(const std::string&)> text_done_=[](const auto&){};
     void search_keyboard_cancel() { if(suggest_cancel_)*suggest_cancel_=true;events.push_back("search cancelled"); }
     Boundary player_{"player"}, provider_tasks_{"providers"}, tex_{"textures"};
-    void watch_stop(bool) { events.push_back("playback stopped"); watching = false; }
+    void watch_stop(bool) { stopped_with_offline_access=offline_downloads_mode_;events.push_back("playback stopped"); watching = false; }
     void save_progress() { events.push_back("progress saved"); }
     void profile_pin_cancel() { events.push_back("pin cleared"); }
     void shutdown();
@@ -100,5 +102,12 @@ int main() {
     assert(!session.watching && *session.media_cancel_ && *session.media_play_cancel_ && !session.media_reporter_);
     session.updater_.finish_exit();
     assert(session.updater_.handed_off);
+    sx::events.clear();
+    sx::Session offline;
+    offline.offline_downloads_mode_=true;offline.watching=true;
+    offline.shutdown();
+    assert(offline.stopped_with_offline_access && !offline.offline_downloads_mode_ && !offline.watching);
+    assert(std::find(sx::events.begin(),sx::events.end(),"playback stopped") < std::find(sx::events.begin(),sx::events.end(),"downloads reset"));
+    std::cout << "Shutdown: offline playback stops and saves before local access resets passed\n";
     std::cout << "Shutdown: fresh-launch exit and update handoff, active-task cancellation and cleanup ordering passed\n";
 }

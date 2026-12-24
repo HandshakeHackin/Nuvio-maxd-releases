@@ -769,6 +769,15 @@
     "Loaded channels": "Canales cargados",
     "Cached listings available": "Programación disponible en caché",
     "No cached listings": "Sin programación en caché",
-    "Last playlist refresh failed": "Falló la última actualización de canales"
+    "Last playlist refresh failed": "Falló la última actualización de canales",
+    "Offline downloads": "Descargas sin conexión",
+    "Play saved downloads": "Reproducir descargas guardadas",
+    "Retry profiles": "Reintentar perfiles",
+    "No completed downloads are available for this profile.": "No hay descargas completas disponibles para este perfil.",
+    "Play saved movies and episodes from the last unlocked profile on this PS5.": "Reproduce películas y episodios guardados del último perfil desbloqueado en esta PS5.",
+    "Offline downloads only. Connect and select a profile to use online features.": "Solo descargas sin conexión. Conéctate y selecciona un perfil para usar las funciones en línea.",
+    "Connect and select a profile before streaming.": "Conéctate y selecciona un perfil antes de reproducir en línea.",
+    "Movie and episode downloads: Settings > Downloads > Video downloads.": "Descargas de películas y episodios: Ajustes > Descargas > Descargas de vídeo.",
+    "PIN-protected profiles require an internet connection.": "Los perfiles protegidos con PIN requieren conexión a Internet."
   }
 }

@@ -769,6 +769,15 @@
     "Loaded channels": "読み込んだチャンネル",
     "Cached listings available": "キャッシュ済みの番組表あり",
     "No cached listings": "キャッシュ済みの番組表なし",
-    "Last playlist refresh failed": "前回のチャンネル更新に失敗"
+    "Last playlist refresh failed": "前回のチャンネル更新に失敗",
+    "Offline downloads": "オフラインダウンロード",
+    "Play saved downloads": "保存したダウンロードを再生",
+    "Retry profiles": "プロフィールを再読み込み",
+    "No completed downloads are available for this profile.": "このプロフィールには再生可能なダウンロード済み動画がありません。",
+    "Play saved movies and episodes from the last unlocked profile on this PS5.": "このPS5で最後にロック解除されたプロフィールの保存済み映画やエピソードを再生します。",
+    "Offline downloads only. Connect and select a profile to use online features.": "オフラインダウンロードのみです。オンライン機能を使うには接続してプロフィールを選択してください。",
+    "Connect and select a profile before streaming.": "ストリーミングする前に接続してプロフィールを選択してください。",
+    "Movie and episode downloads: Settings > Downloads > Video downloads.": "映画やエピソードのダウンロード：設定 > ダウンロード > 動画ダウンロード。",
+    "PIN-protected profiles require an internet connection.": "PINで保護されたプロフィールにはインターネット接続が必要です。"
   }
 }

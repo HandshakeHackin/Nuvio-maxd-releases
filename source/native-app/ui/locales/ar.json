@@ -769,6 +769,15 @@
     "Loaded channels": "القنوات المحمّلة",
     "Cached listings available": "دليل البرامج المخزّن متاح",
     "No cached listings": "لا يوجد دليل برامج مخزّن",
-    "Last playlist refresh failed": "فشل آخر تحديث للقنوات"
+    "Last playlist refresh failed": "فشل آخر تحديث للقنوات",
+    "Offline downloads": "التنزيلات دون اتصال",
+    "Play saved downloads": "تشغيل التنزيلات المحفوظة",
+    "Retry profiles": "إعادة محاولة تحميل الملفات الشخصية",
+    "No completed downloads are available for this profile.": "لا توجد تنزيلات مكتملة متاحة لهذا الملف الشخصي.",
+    "Play saved movies and episodes from the last unlocked profile on this PS5.": "شغّل الأفلام والحلقات المحفوظة من آخر ملف شخصي غير مقفل على جهاز PS5 هذا.",
+    "Offline downloads only. Connect and select a profile to use online features.": "التنزيلات دون اتصال فقط. اتصل وحدد ملفًا شخصيًا لاستخدام الميزات المتصلة بالإنترنت.",
+    "Connect and select a profile before streaming.": "اتصل وحدد ملفًا شخصيًا قبل البث.",
+    "Movie and episode downloads: Settings > Downloads > Video downloads.": "تنزيل الأفلام والحلقات: الإعدادات > التنزيلات > تنزيلات الفيديو.",
+    "PIN-protected profiles require an internet connection.": "تتطلب الملفات الشخصية المحمية برمز PIN اتصالًا بالإنترنت."
   }
 }

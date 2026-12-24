@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "../ui/i18n.hpp"
 #include "session.hpp"
+#include "nuvio_account.h"
 #include <algorithm>
 #include <openssl/rand.h>
 namespace sx {
@@ -35,6 +36,7 @@ std::string initial(const std::string &name) {
 }
 } // namespace
 void Session::downloads_reset() {
+  offline_downloads_mode_ = false;
   if (download_job_)
     download_job_->cancel = true;
   if (download_probe_cancel_)
@@ -64,6 +66,40 @@ void Session::downloads_load(const json &j) {
                         : 20 * downloads::gib;
   downloads_store_ = std::make_shared<downloads::Store>(profile_dir_);
   downloads_build();
+}
+bool Session::downloads_offline_open(const json &context) {
+  const auto path = jstr(context, "path");
+  const auto profile = jobj(context, "profile");
+  if (profile_ready_ || watching || resuming_ || !signed_in() ||
+      !jbool(context, "localOnly") || prefs_.auth_key.empty() ||
+      jstr(context, "authKey") != prefs_.auth_key ||
+      jstr(context, "owner").empty() ||
+      jstr(context, "owner") != nuvio_account_user_id() ||
+      path.empty() || path != nuvio_profile_path() ||
+      !profile.contains("pin_enabled") || !profile["pin_enabled"].is_boolean() ||
+      profile["pin_enabled"] != false)
+    return false;
+  json settings;
+  if (!load_json(path + "/profile-settings.json", settings) ||
+      !jbool(jobj(settings, "video_downloads"), "enabled"))
+    return false;
+  downloads::Store saved(path);
+  const auto entries = saved.entries();
+  if (std::none_of(entries.begin(), entries.end(), [&](const downloads::Entry &e) {
+        return e.status == "ready" && !saved.playback_path(e.id).empty();
+      }))
+    return false;
+  clear_profile_views();
+  profile_dir_ = path;
+  active_profile_ = profile;
+  downloads_load(settings);
+  offline_downloads_mode_ = true;
+  // Never turn this local-file capability into a verified account profile.
+  profile_ready_ = false;
+  load_progress();
+  goto_ = Page::downloads;
+  say(i18n::tr("Offline downloads only. Connect and select a profile to use online features."), 10);
+  return true;
 }
 void Session::downloads_toggle() {
   if (!profile_ready_ || watching || resuming_)
@@ -369,7 +405,7 @@ void Session::downloads_start(const downloads::Request &request,
   downloads_build();
 }
 bool Session::downloads_play(const downloads::Entry &entry) {
-  if (!profile_ready_ || watching || resuming_ || !downloads_store_)
+  if ((!profile_ready_ && !offline_downloads_mode_) || watching || resuming_ || !downloads_store_)
     return false;
   if (downloads_store_->playback_path(entry.id).empty()) {
     say(i18n::tr("The downloaded file is missing or incomplete."), 8, true);

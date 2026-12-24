@@ -769,6 +769,15 @@
     "Loaded channels": "已加载频道",
     "Cached listings available": "有缓存节目单",
     "No cached listings": "没有缓存节目单",
-    "Last playlist refresh failed": "上次频道更新失败"
+    "Last playlist refresh failed": "上次频道更新失败",
+    "Offline downloads": "离线下载",
+    "Play saved downloads": "播放已保存的下载",
+    "Retry profiles": "重试加载个人资料",
+    "No completed downloads are available for this profile.": "此个人资料没有可用的已完成下载。",
+    "Play saved movies and episodes from the last unlocked profile on this PS5.": "播放此 PS5 上最后一个未锁定个人资料保存的电影和剧集。",
+    "Offline downloads only. Connect and select a profile to use online features.": "仅限离线下载。请连接网络并选择个人资料以使用在线功能。",
+    "Connect and select a profile before streaming.": "开始在线播放前，请连接网络并选择个人资料。",
+    "Movie and episode downloads: Settings > Downloads > Video downloads.": "电影和剧集下载：设置 > 下载 > 视频下载。",
+    "PIN-protected profiles require an internet connection.": "受 PIN 保护的个人资料需要互联网连接。"
   }
 }

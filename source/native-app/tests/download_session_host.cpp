@@ -1,6 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "download_session_boundary.hpp"
 #include <cassert>
+namespace {
+std::string cached_download_owner = "download-owner", cached_download_path;
+json cached_download_context;
+int account_library_writes = 0;
+}
+namespace iptv { bool library_type(const std::string& type) { return type == "iptv-movie" || type == "iptv-series"; } }
+std::string nuvio_account_user_id() { return cached_download_owner; }
+std::string nuvio_profile_path() { return cached_download_path; }
+ApiResult api_profiles_get(const std::string&) { ApiResult r; r.error = "Profiles offline"; return r; }
+ApiResult api_offline_download_profile(const std::string&) {
+  ApiResult r; r.ok = true; r.result = cached_download_context; return r;
+}
+ApiResult api_profile_create(const std::string&, const std::string&) { return {}; }
+ApiResult api_library_put(const std::string&, const json&) { ++account_library_writes; ApiResult r; r.ok=true; return r; }
 namespace sx {
 json download_session_regressions(const json &args) {
   Session s;
@@ -105,6 +119,63 @@ json download_session_regressions(const json &args) {
   assert(s.download_rows_.empty() && !s.download_job_ &&
          s.downloads_content.items.size() == 1);
   assert(!s.downloads_resume(resume));
-  return {{"ok", true}, {"sessionChecks", 8}};
+  Session offline;
+  offline.profile_dir_ = jstr(args, "profile");
+  offline.downloads_load({{"video_downloads", {{"enabled", true}}}});
+  offline.d_item_ = { };
+  offline.d_item_.id = "offline-movie";
+  offline.d_item_.name = "Saved movie";
+  offline.d_item_.type = "movie";
+  offline.d_streams_.push_back(stream);
+  offline.detail_download(0); offline.finish(); offline.pick(0); offline.finish();
+  assert(offline.download_rows_.size() == 1 && offline.download_rows_[0].status == "ready");
+  assert(save_json(offline.profile_dir_ + "/profile-settings.json", {{"video_downloads", {{"enabled", true}}}}));
+  cached_download_path = offline.profile_dir_;
+  offline.profile_ready_ = false;
+  offline.prefs_.auth_key = "cached-context";
+  json context{{"localOnly", true}, {"path", cached_download_path}, {"owner", cached_download_owner},
+               {"authKey", "cached-context"}, {"profile", {{"pin_enabled", false}, {"profile_index", 1}}}};
+  auto bad = context; bad["owner"] = "different-owner";
+  assert(!offline.downloads_offline_open(bad));
+  bad = context; bad["path"] = cached_download_path + "/another-profile";
+  assert(!offline.downloads_offline_open(bad));
+  bad = context; bad["authKey"] = "old-context";
+  assert(!offline.downloads_offline_open(bad));
+  bad = context; bad["profile"]["pin_enabled"] = true;
+  assert(!offline.downloads_offline_open(bad));
+  bad = context; bad["profile"].erase("pin_enabled");
+  assert(!offline.downloads_offline_open(bad));
+  cached_download_context = context;
+  offline.profiles_menu(true); offline.finish();
+  assert(offline.dropdown_open && offline.choices.front() == "Play saved downloads");
+  offline.pick(0);
+  assert(!offline.profile_ready_ && offline.offline_downloads_mode_ && offline.progress_loads == 1);
+  assert(offline.goto_ == Page::downloads && offline.jobs.empty());
+  offline.downloads_activate(1); offline.pick(0);
+  assert(offline.watching && starts_with(offline.played.url, downloads::scheme) && offline.jobs.empty());
+  offline.w_item_ = offline.d_item_;
+  offline.w_video_id_ = offline.d_video_id_;
+  offline.watch_save_progress(true,false);
+  json persisted;
+  assert(load_json(cached_download_path + "/progress.json",persisted));
+  assert(jnum(jobj(jobj(persisted,"items"),"offline-movie"),"time") == 123);
+  assert(offline.jobs.empty() && account_library_writes == 0);
+  offline.watching = false;
+  offline.detail_download(0);
+  assert(offline.jobs.empty());
+  offline.downloads_reset();
+  assert(!offline.offline_downloads_mode_ && !offline.downloads_store_);
+  assert(save_json(cached_download_path + "/profile-settings.json", {{"video_downloads", {{"enabled", false}}}}));
+  Session disabled;
+  disabled.profile_ready_ = false;
+  disabled.prefs_.auth_key = "cached-context";
+  disabled.profiles_menu(true); disabled.finish();
+  assert(!disabled.dropdown_open && !disabled.offline_downloads_mode_);
+  offline.profile_ready_ = true;
+  offline.watch_save_progress(true,false);
+  assert(offline.jobs.size() == 1);
+  offline.finish();
+  assert(account_library_writes == 1);
+  return {{"ok", true}, {"sessionChecks", 8}, {"offlineStartupChecks", 9}, {"offlineProgressChecks", 3}};
 }
 } // namespace sx

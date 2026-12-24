@@ -20,6 +20,14 @@ Nuvio Max'd runs directly on a jailbroken PS5. Sign in with your phone or use
 Guest mode, then browse your library, addons, TV playlists and media servers.
 No companion PC app is required.
 
+## Next build: offline startup
+
+The 1.0.1.12 candidate adds **Play saved downloads** after restarting without
+an account-service connection. It opens completed movies and episodes from the
+last selected unlocked profile and keeps resume locally. PIN-protected profiles
+require online verification. [How to download and play offline](source/native-app/OFFLINE_DOWNLOADS.md).
+The published downloads below remain official version 1.0.1.11.
+
 ## What's new
 
 - **Connection Health:** check your TV, guide and addon metadata connections in Settings → Live TV. Save a report without source names, private URLs or credentials.

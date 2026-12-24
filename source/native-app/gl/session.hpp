@@ -587,6 +587,7 @@ class Session
     int sports_game_watch_generation_=0;
     bool sports_game_loading_=false;
     void downloads_load(const json&);
+    bool downloads_offline_open(const json&);
     void downloads_cancel_probe();
     bool downloads_play(const downloads::Entry&);
     bool downloads_resume(const Item&);
@@ -598,6 +599,7 @@ class Session
     std::shared_ptr<downloads::Job> download_job_;
     std::shared_ptr<std::atomic<bool>> download_probe_cancel_;
     bool download_checking_=false;
+    bool offline_downloads_mode_=false;
     uint64_t download_quota_=20*downloads::gib;
     double downloads_next_tick_=0;
     unsigned download_request_=0;

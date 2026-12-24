@@ -12,6 +12,9 @@ void nuvio_pairing_cancel();
 // context key returned here, so late work cannot target another profile.
 #include "stremio.h"
 ApiResult api_profiles_get(const std::string& key);
+// Local media only: the last selected, explicitly unlocked cached profile.
+// Never refreshes credentials or selects/unlocks a server-side profile.
+ApiResult api_offline_download_profile(const std::string& key);
 ApiResult api_profile_select(const std::string& key, int profile, const std::string& pin = "");
 ApiResult api_profile_create(const std::string& key, const std::string& name);
 std::string nuvio_profile_path();

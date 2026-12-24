@@ -5,12 +5,22 @@ mkdir -p "$R/test-output/downloads"
 bash "$R/tests/download_storage.sh"
 python3 - "$R" <<'PY'
 from pathlib import Path
-import sys
+import re,sys
 r=Path(sys.argv[1]);b=r/'test-output/downloads'
 h=(r/'gl/session.hpp').read_text();a=h.index('    void downloads_load(');z=h.index('    void live_load();',a)
 (b/'download_session_fields.hpp').write_text(h[a:z])
 s=(r/'gl/session_downloads.cpp').read_text().replace('#include "session.hpp"','#include "download_session_boundary.hpp"')
 (b/'session_downloads.cpp').write_text(s)
+profiles=(r/'gl/session_profiles.cpp').read_text()
+a=profiles.index('void Session::profiles_menu(bool startup)')
+z=profiles.index('void Session::refresh_watched_views()',a)
+with (b/'session_downloads.cpp').open('a') as f:
+ f.write('\nnamespace sx {\n'+profiles[a:z]+'\n}\n')
+session=(r/'gl/session.cpp').read_text();a=session.index('void Session::save_progress()');z=session.index('\n// ---',a)
+watch=(r/'gl/session_watch.cpp').read_text();wa=watch.index('void Session::watch_save_progress(');wz=watch.index('\n// ---',wa)
+constant=re.search(r'constexpr double kSaveEvery = [^;]+;',watch).group()
+with (b/'session_downloads.cpp').open('a') as f:
+ f.write('\nnamespace sx {\n'+constant+'\n'+session[a:z]+'\n'+watch[wa:wz]+'\n}\n')
 s=(r/'gl/session_browse.cpp').read_text();a=s.index('bool Session::saved_stream(');z=s.index('\nvoid Session::continue_press(',a)
 (b/'saved_stream.cpp').write_text('#include "download_session_boundary.hpp"\nnamespace sx {\n'+s[a:z]+'\n}\n')
 PY

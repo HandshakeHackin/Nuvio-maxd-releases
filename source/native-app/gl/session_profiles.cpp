@@ -138,7 +138,8 @@ void Session::profile_choose(int id, bool locked) {
                             {"profiles", profiles_}, {"userEmail", prefs_.user_email}};
         // Save and hide the outgoing profile before the worker changes the
         // account context. The user cannot start an old stream in that gap.
-        if (restore) { save_progress(); save_profile_settings(); }
+        if (restore || offline_downloads_mode_) save_progress();
+        if (restore) save_profile_settings();
         clear_profile_views(); profile_ready_ = false; profiles_loading_ = true;
         board.status = sx::i18n::tr("Opening profile...");
         say(sx::i18n::tr("Opening profile..."));
@@ -184,9 +185,43 @@ void Session::profiles_menu(bool startup) {
     if (profiles_loading_) return;
     profiles_loading_ = true;
     const auto key = prefs_.auth_key;
-    bg<ApiResult>([key] { return api_profiles_get(key); }, [this, startup](ApiResult& r) {
+    const auto generation = profile_generation_;
+    bg<ApiResult>([key] {
+        auto result = api_profiles_get(key);
+        if (!result.ok) {
+            const auto offline = api_offline_download_profile(key);
+            if (offline.ok) {
+                const auto path = jstr(offline.result, "path");
+                json settings;
+                downloads::Store saved(path);
+                const auto entries = saved.entries();
+                if (load_json(path + "/profile-settings.json", settings) &&
+                    jbool(jobj(settings, "video_downloads"), "enabled") &&
+                    std::any_of(entries.begin(), entries.end(), [&](const downloads::Entry& e) {
+                        return e.status == "ready" && !saved.playback_path(e.id).empty();
+                    })) result.result["offlineDownloadProfile"] = offline.result;
+            }
+        }
+        return result;
+    }, [this, startup, generation](ApiResult& r) {
+        if (generation != profile_generation_ || !signed_in()) return;
         profiles_loading_ = false;
-        if (!r.ok) { say(r.error + sx::i18n::tr(". Open Settings > Account & Services > Profiles to retry."), 12.0, true); return; }
+        if (!r.ok) {
+            const auto offline = jobj(r.result, "offlineDownloadProfile");
+            if (!profile_ready_ && jbool(offline, "localOnly")) {
+                open_dropdown(sx::i18n::tr("Offline downloads"),
+                    {sx::i18n::tr("Play saved downloads"), sx::i18n::tr("Retry profiles"), sx::i18n::tr("Cancel")}, 0,
+                    [this, offline, startup, generation](int n) {
+                        if (generation != profile_generation_ || !signed_in()) return;
+                        if (n == 0 && !downloads_offline_open(offline))
+                            say(sx::i18n::tr("No completed downloads are available for this profile."), 8, true);
+                        else if (n == 1) profiles_menu(startup);
+                    });
+                dropdown.message = sx::i18n::tr("Play saved movies and episodes from the last unlocked profile on this PS5.");
+                return;
+            }
+            say(r.error + sx::i18n::tr(". Open Settings > Account & Services > Profiles to retry."), 12.0, true); return;
+        }
         profiles_ = jobj(r.result, "profiles");
         prefs_.auth_key = jstr(r.result, "authKey", prefs_.auth_key);
         std::vector<std::string> choices;

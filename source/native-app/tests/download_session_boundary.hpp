@@ -6,6 +6,9 @@
 #include "../gl/stream_json.hpp"
 #include "../gl/video_downloads.hpp"
 #include "../src/connected_services.h"
+#include "../src/iptv_library.h"
+#include "../src/trailers.h"
+#include "../gl/watched_history.hpp"
 #include "../ui/content.hpp"
 #include "../ui/overlays.hpp"
 #include <deque>
@@ -24,6 +27,31 @@ struct Session {
   std::vector<::Stream> d_streams_;
   Prefs prefs_;
   std::map<std::string, Progress> progress_;
+  std::set<std::string> watched_;
+  std::string progress_file_ = "progress.json", w_video_id_;
+  Item w_item_;
+  int w_season_ = -1, w_episode_number_ = -1;
+  bool w_trailer_ = false, library_loaded_ = false;
+  double w_last_saved_pos_ = -1;
+  json tracking_status_;
+  std::map<std::string,json> library_;
+  struct LocalPlayer { double position() const { return 123; } double duration() const { return 600; } } player_;
+  struct Episode { bool record_completion(double,double,bool force) { return force; } } w_episode_;
+  void save_progress();
+  void watch_save_progress(bool,bool);
+  void torrent_progress(bool) {}
+  void iptv_progress(bool) {}
+  std::string next_episode_id() const { return {}; }
+  void sync_watched_mark(const std::string&,const std::string&,bool,const std::string&,int,int) {}
+  json active_profile_, profiles_;
+  bool profiles_loading_ = false;
+  void profiles_menu(bool);
+  void profile_choose(int, bool) {}
+  void ask_text(std::function<void(const std::string&)>) {}
+  bool signed_in() const { return true; }
+  int progress_loads = 0;
+  void load_progress() { ++progress_loads; }
+  void clear_profile_views() { downloads_reset(); progress_.clear(); ++profile_generation_; }
   bool saved_stream(const std::string &, const std::string &, ::Stream *) const;
   void close_detail() { ++d_gen_; }
   Page page_ = Page::board;

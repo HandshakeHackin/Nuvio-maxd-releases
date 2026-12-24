@@ -1,3 +1,14 @@
+# Offline download startup — 1.0.1.12 candidate
+
+Saved movies and individual episodes can now be opened after restarting without
+a connection to the account service. The last selected unlocked profile can
+open completed local media without becoming an authenticated online profile.
+PIN profiles still require online verification.
+
+[Offline download instructions and limits](OFFLINE_DOWNLOADS.md). No dependency
+versions change. Host, native-package and physical-console verification are
+reported separately with the delivered candidate.
+
 # Live TV reliability — 1.0.1.11 test build
 
 - **Connection health:** open Settings → Live TV → Connection health to check

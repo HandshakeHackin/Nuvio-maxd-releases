@@ -1687,6 +1687,15 @@
     "refresh unverified",
     "then choose Copy text on your phone",
     "timed out",
-    "{count} countries selected"
+    "{count} countries selected",
+    "Offline downloads",
+    "Play saved downloads",
+    "Retry profiles",
+    "No completed downloads are available for this profile.",
+    "Play saved movies and episodes from the last unlocked profile on this PS5.",
+    "Offline downloads only. Connect and select a profile to use online features.",
+    "Connect and select a profile before streaming.",
+    "Movie and episode downloads: Settings > Downloads > Video downloads.",
+    "PIN-protected profiles require an internet connection."
   ]
 }

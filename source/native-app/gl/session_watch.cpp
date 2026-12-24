@@ -156,6 +156,9 @@ void Session::play_stream(const ::Stream &st, bool transcode, bool trailer)
     };
     const std::string srv = server();
     const bool offline=starts_with(st.url,downloads::scheme);
+    if(offline_downloads_mode_ && (!offline || transcode || trailer)) {
+        refuse(sx::i18n::tr("Connect and select a profile before streaming."));return;
+    }
     const auto local=offline&&downloads_store_?downloads_store_->playback_path(st.url.substr(std::char_traits<char>::length(downloads::scheme))):std::string();
     if(offline&&(local.empty()||transcode||trailer)){refuse(sx::i18n::tr("The downloaded file is missing or incomplete."));return;}
     const bool resolving = !offline&&services_.can_resolve(st);
@@ -1019,7 +1022,7 @@ void Session::watch_save_progress(bool final, bool force_finished)
     const double delta = w_last_saved_pos_ >= 0 ? std::max(0.0, std::min(pos - w_last_saved_pos_, kSaveEvery * 2)) : 0;
     w_last_saved_pos_ = pos;
 
-    if (!signed_in())
+    if (!signed_in() || offline_downloads_mode_ || !profile_ready_)
         return;
     const std::string now = iso8601_now();
     json item;

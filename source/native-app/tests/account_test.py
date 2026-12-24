@@ -1038,6 +1038,75 @@ class AccountTests(unittest.TestCase):
         self.state['locks_offline'] = False
         self.assertTrue(self.command('select_profile', auth_key=key, profile=2, pin='1234')['ok'])
 
+    def test_offline_download_profile_after_restart_does_not_unlock_account(self):
+        key = self.pair()['result']['authKey']
+        self.assertFalse(self.command('offline_download_profile', auth_key=key)['ok'])
+        selected = self.command('select_profile', auth_key=key, profile=2)
+        self.assertTrue(selected['ok'], selected)
+        key = selected['result']['authKey']
+        self.state['profiles_offline'] = True
+        self.state['locks_offline'] = True
+        self.close()
+        self.launch(self.path / 'cert.pem')
+        context = self.command('context')
+        calls = len(self.state['calls'])
+        local = self.command('offline_download_profile', auth_key=context['key'])
+        self.assertTrue(local['ok'], local)
+        self.assertTrue(local['result']['localOnly'])
+        self.assertEqual(local['result']['path'], context['path'])
+        self.assertEqual(local['result']['profile']['profile_index'], 2)
+        self.assertEqual(len(self.state['calls']), calls)
+        self.assertEqual(self.command('context'), context)
+        self.assertFalse(self.command('profiles', auth_key=context['key'])['ok'])
+        self.assertFalse(self.command('select_profile', auth_key=context['key'], profile=1)['ok'])
+        self.assertEqual(self.command('context'), context)
+        self.assertFalse(self.command('offline_download_profile', auth_key='stale-profile')['ok'])
+        self.assertFalse(self.command('offline_download_profile', auth_key='')['ok'])
+
+    def test_offline_download_profile_never_bypasses_a_pin(self):
+        key = self.pair()['result']['authKey']
+        self.state['locks'] = [{'profile_index': 2, 'pin_enabled': True}]
+        selected = self.command('select_profile', auth_key=key, profile=2, pin='1234')
+        self.assertTrue(selected['ok'], selected)
+        key = selected['result']['authKey']
+        self.assertFalse(self.command('offline_download_profile', auth_key=key)['ok'])
+        self.command('restore')
+        key = self.command('context')['key']
+        calls = len(self.state['calls'])
+        self.assertFalse(self.command('offline_download_profile', auth_key=key)['ok'])
+        self.assertEqual(len(self.state['calls']), calls)
+
+    def test_offline_download_profile_rejects_unknown_locks_and_selection_links(self):
+        key = self.pair()['result']['authKey']
+        self.command('select_profile', auth_key=key, profile=1)
+        root = self.profile_path().parent
+        cache = root / 'profiles.json'
+        rows = json.loads(cache.read_text())
+        rows[0].pop('pin_enabled')
+        cache.write_text(json.dumps(rows))
+        self.command('restore')
+        key = self.command('context')['key']
+        self.assertFalse(self.command('offline_download_profile', auth_key=key)['ok'])
+        self.command('profiles', auth_key=key)
+        selection = root / 'selection.json'
+        saved = selection.read_bytes()
+        selection.unlink()
+        target = root / 'other-selection.json'
+        target.write_bytes(saved)
+        selection.symlink_to(target)
+        self.assertFalse(self.command('offline_download_profile', auth_key=key)['ok'])
+
+    def test_offline_download_profile_does_not_follow_another_account(self):
+        key = self.pair()['result']['authKey']
+        selected = self.command('select_profile', auth_key=key, profile=2)
+        key = selected['result']['authKey']
+        self.assertTrue(self.command('offline_download_profile', auth_key=key)['ok'])
+        self.state['owner'] = 'another-owner'
+        self.pair()
+        new_key = self.command('context')['key']
+        self.assertFalse(self.command('offline_download_profile', auth_key=key)['ok'])
+        self.assertFalse(self.command('offline_download_profile', auth_key=new_key)['ok'])
+
     def test_profile_source_inheritance_separate_for_plugins_and_addons(self):
         key = self.pair()['result']['authKey']
         self.state['profiles'] = [{'profile_index': 1, 'name': 'Primary'},

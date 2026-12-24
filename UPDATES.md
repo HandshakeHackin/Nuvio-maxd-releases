@@ -1,3 +1,20 @@
+# 1.0.1.12 — offline movie and episode access
+
+Movie and individual-episode downloads already use private PS5 storage. This
+candidate adds access after restarting without an account-service connection:
+**Play saved downloads** opens completed files from the last selected unlocked
+profile, with local resume. It does not unlock an account profile or send cloud
+history changes. PIN-protected profiles still require online PIN verification.
+
+Enable **Settings → Downloads → Video downloads**, select a movie or episode's
+source, then **Options → Download video**. Keep Max'd open until finished.
+[Offline download guide](source/native-app/OFFLINE_DOWNLOADS.md).
+
+Existing private atomic files, storage limits, cancellation, deletion, direct-file
+validation and profile separation are retained. Dependency versions are unchanged.
+This candidate needs physical PS5 testing. The published official release remains
+1.0.1.11 until a new release is explicitly published.
+
 # 1.0.1.11 — official release
 
 Promoted the verified 1.0.1.11 release to official/latest on GitHub and disabled

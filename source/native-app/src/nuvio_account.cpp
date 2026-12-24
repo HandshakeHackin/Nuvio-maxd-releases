@@ -723,6 +723,32 @@ ApiResult api_profiles_get(const std::string& key) {
     if (!pull_profiles(error)) return failure(error);
     return success(context_result());
 }
+ApiResult api_offline_download_profile(const std::string& key) {
+    std::lock_guard<std::mutex> lock(mutex);
+    if (key.empty() || !valid_context(key) || owner_id().empty() || profile_root != owner_root())
+        return failure("Nuvio session changed");
+    // selection.json is written only after an online profile selection succeeds.
+    // This capability covers local videos only; normal profile APIs stay closed.
+    struct stat st{};
+    const auto selection = profile_root + "/selection.json";
+    json state;
+    if (lstat(selection.c_str(), &st) || !S_ISREG(st.st_mode) || st.st_size < 1 ||
+        st.st_size > 1024 || !load_json(selection, state) ||
+        jnum(state, "profile", 0) != active_profile || active_profile < 1 || active_profile > 6)
+        return failure("Open this profile online before using its offline downloads.");
+    const auto expected = profile_root + "/" + std::to_string(active_profile);
+    if (profile_dir != expected || lstat(expected.c_str(), &st) || !S_ISDIR(st.st_mode))
+        return failure("Saved download profile is unavailable.");
+    json selected;
+    if (profiles.is_array() && profiles.size() <= 6)
+        for (const auto& p : profiles)
+            if (jnum(p, "profile_index", 0) == active_profile) selected = p;
+    if (!selected.is_object() || !selected.contains("pin_enabled") ||
+        !selected["pin_enabled"].is_boolean() || selected["pin_enabled"] != false)
+        return failure("PIN-protected profiles require an internet connection to verify the PIN.");
+    return success(json{{"localOnly", true}, {"owner", owner_id()}, {"authKey", context_key()},
+                        {"path", expected}, {"profile", selected}});
+}
 ApiResult api_profile_select(const std::string& key, int id, const std::string& pin) {
     std::lock_guard<std::mutex> lock(mutex);
     if (!valid_context(key) || !establish_context()) return failure("Nuvio session changed");
