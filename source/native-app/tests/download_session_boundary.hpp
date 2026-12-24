@@ -31,7 +31,14 @@ struct Session {
   std::string progress_file_ = "progress.json", w_video_id_;
   Item w_item_;
   int w_season_ = -1, w_episode_number_ = -1;
-  bool w_trailer_ = false, library_loaded_ = false;
+  bool w_trailer_ = false, library_loaded_ = false, library_loading_ = false;
+  double library_refresh_at_ = 0;
+  int login_gen_ = 0, library_generation_ = 0;
+  void load_library();
+  void load_watched() {}
+  void tracking_refresh() {}
+  void refresh_board() {}
+  void refresh_library() {}
   double w_last_saved_pos_ = -1;
   json tracking_status_;
   std::map<std::string,json> library_;

@@ -17,6 +17,9 @@ z=profiles.index('void Session::refresh_watched_views()',a)
 with (b/'session_downloads.cpp').open('a') as f:
  f.write('\nnamespace sx {\n'+profiles[a:z]+'\n}\n')
 session=(r/'gl/session.cpp').read_text();a=session.index('void Session::save_progress()');z=session.index('\n// ---',a)
+la=session.index('void Session::load_library()');lz=session.index('void Session::addons_reload()',la)
+with (b/'session_downloads.cpp').open('a') as f:
+ f.write('\nnamespace sx {\n'+session[la:lz]+'\n}\n')
 watch=(r/'gl/session_watch.cpp').read_text();wa=watch.index('void Session::watch_save_progress(');wz=watch.index('\n// ---',wa)
 constant=re.search(r'constexpr double kSaveEvery = [^;]+;',watch).group()
 with (b/'session_downloads.cpp').open('a') as f:

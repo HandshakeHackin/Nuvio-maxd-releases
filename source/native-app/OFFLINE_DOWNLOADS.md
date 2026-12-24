@@ -24,7 +24,9 @@ cannot be reached at startup. It opens completed videos from the last selected
 unlocked profile on this PS5. You must have selected that profile successfully
 online before, with Video downloads enabled and completed files saved there.
 
-This mode opens local media and keeps local resume positions. It does not sign
+This mode opens local media and keeps local resume positions. A newer resume
+position for a saved file survives reconnecting; newer server progress still
+takes precedence. It does not sign
 in, unlock an account profile, stream new videos or send cloud history changes.
 Connect and open **Settings → Account & Services → Profiles** to resume online
 use. Other profiles cannot be selected through offline download access.

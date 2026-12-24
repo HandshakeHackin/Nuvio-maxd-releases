@@ -5,6 +5,7 @@ namespace {
 std::string cached_download_owner = "download-owner", cached_download_path;
 json cached_download_context;
 int account_library_writes = 0;
+json remote_download_library = json::array();
 }
 namespace iptv { bool library_type(const std::string& type) { return type == "iptv-movie" || type == "iptv-series"; } }
 std::string nuvio_account_user_id() { return cached_download_owner; }
@@ -14,6 +15,7 @@ ApiResult api_offline_download_profile(const std::string&) {
   ApiResult r; r.ok = true; r.result = cached_download_context; return r;
 }
 ApiResult api_profile_create(const std::string&, const std::string&) { return {}; }
+ApiResult api_library_get(const std::string&) { ApiResult r; r.ok=true; r.result=remote_download_library; return r; }
 ApiResult api_library_put(const std::string&, const json&) { ++account_library_writes; ApiResult r; r.ok=true; return r; }
 namespace sx {
 json download_session_regressions(const json &args) {
@@ -176,6 +178,45 @@ json download_session_regressions(const json &args) {
   assert(offline.jobs.size() == 1);
   offline.finish();
   assert(account_library_writes == 1);
-  return {{"ok", true}, {"sessionChecks", 8}, {"offlineStartupChecks", 9}, {"offlineProgressChecks", 3}};
+  // Run the real library-refresh callback: older/absent cloud state must not
+  // erase resume for a valid saved file. Newer cloud state still wins.
+  Session reconnect;
+  reconnect.profile_dir_ = cached_download_path;
+  reconnect.prefs_.auth_key = "cached-context";
+  reconnect.downloads_load({{"video_downloads", {{"enabled", true}}}});
+  const auto owned = reconnect.downloads_store_->entries().front();
+  Progress local;
+  local.type=owned.type; local.name=owned.title; local.video_id=owned.video_id;
+  local.stream_video_id=owned.video_id; local.time=123; local.duration=600; local.updated=2000;
+  ::Stream local_stream; local_stream.url=std::string(downloads::scheme)+owned.id;
+  local.stream_json=stream_to_json(local_stream).dump();
+  reconnect.progress_[owned.content_id]=local;
+  const auto remote = [&](int64_t updated, double seconds) {
+    remote_download_library=json::array({{{"_id",owned.content_id},{"type",owned.type},{"name",owned.title},
+      {"state",{{"nuvioSyncManaged",true},{"video_id",owned.video_id},{"timeOffset",seconds*1000},
+        {"duration",600000},{"lastWatchedMs",updated}}}}});
+    reconnect.load_library(); reconnect.finish();
+  };
+  remote(1000,45);
+  assert(reconnect.progress_[owned.content_id].time==123);
+  remote_download_library=json::array();
+  reconnect.load_library(); reconnect.finish();
+  assert(reconnect.progress_[owned.content_id].time==123);
+  remote(3000,90);
+  assert(reconnect.progress_[owned.content_id].time==90);
+  reconnect.progress_[owned.content_id]=local;
+  reconnect.progress_[owned.content_id].stream_json=stream_to_json(stream).dump();
+  remote(1000,45);
+  assert(reconnect.progress_[owned.content_id].time==45);
+  reconnect.progress_[owned.content_id]=local;
+  reconnect.progress_[owned.content_id].stream_video_id="another-episode";
+  remote(1000,45);
+  assert(reconnect.progress_[owned.content_id].time==45);
+  reconnect.progress_[owned.content_id]=local;
+  reconnect.downloads_store_.reset();
+  remote(1000,45);
+  assert(reconnect.progress_[owned.content_id].time==45);
+  assert(account_library_writes==1);
+  return {{"ok", true}, {"sessionChecks", 8}, {"offlineStartupChecks", 9}, {"offlineProgressChecks", 3}, {"reconnectProgressChecks", 6}};
 }
 } // namespace sx

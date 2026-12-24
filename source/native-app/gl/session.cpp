@@ -590,8 +590,22 @@ void Session::load_library()
                                   library_[id] = it;
                           }
                       if (playing_item.is_object()) library_[w_item_.id] = playing_item;
+                      // A local download may have been watched while the account
+                      // service was unavailable. Keep its newer local resume point;
+                      // a newer server edit still wins. Only an owned, present
+                      // download with a matching episode qualifies.
+                      const auto keep_download_resume = [this](const std::string& id, int64_t remote_updated) {
+                          const auto local = progress_.find(id);
+                          if (local == progress_.end() || local->second.updated <= remote_updated ||
+                              local->second.stream_video_id != local->second.video_id) return false;
+                          ::Stream stream;
+                          return saved_stream(id, local->second.video_id, &stream) && starts_with(stream.url, downloads::scheme);
+                      };
                       for (auto& [id,p] : progress_) {
                           if (watching && id == w_item_.id) continue;
+                          const auto remote = library_.find(id);
+                          const auto remote_updated = remote == library_.end() ? int64_t(0) : int64_t(jnum(jobj(remote->second, "state"), "lastWatchedMs"));
+                          if (keep_download_resume(id, remote_updated)) continue;
                           if (!library_.count(id) || !jbool(jobj(library_[id],"state"),"nuvioSyncManaged")) { p.time = 0; p.up_next.clear(); }
                       }
                       for (const auto& [id, item] : library_)
@@ -599,6 +613,7 @@ void Session::load_library()
                           if (watching && id == w_item_.id) continue;
                           const auto& state = jobj(item, "state");
                           if (!jbool(state, "nuvioSyncManaged")) continue;
+                          if (keep_download_resume(id, int64_t(jnum(state, "lastWatchedMs")))) continue;
                           Progress& p = progress_[id];
                           const auto video = jstr(state, "video_id");
                           if (video != p.video_id) p.up_next.clear();
