@@ -1,0 +1,16 @@
+{
+  "compiledCommit": "923627d4b002ab312afd31df4bdf73549cd1dfe7",
+  "sourceCommit": "923627d4b002ab312afd31df4bdf73549cd1dfe7",
+  "changedFilesAfterCompilation": [],
+  "productionInputsUnchanged": true,
+  "completeNativeBuildExit": 0,
+  "fixtureOnlyMetadataRefresh": false,
+  "fullAppRecompiledFromFinalSource": true,
+  "ebootSha256": "be1359f6f2ad45ef5bb0c5629ffb1c0be1e662b4bc6d7cb16aeb202a989d8e46",
+  "sourceDirty": false,
+  "retainedInitialCandidates": [
+    "retained-0261",
+    "output",
+    "evidence-initial-92e1301"
+  ]
+}
