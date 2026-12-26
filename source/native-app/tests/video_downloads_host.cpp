@@ -83,7 +83,8 @@ int main() {
         auto job = std::make_shared<sx::downloads::Job>();
         job->id = id;
         std::thread cancel;
-        const auto threshold = uint64_t(jnum(j, "cancel_after"));
+        const auto threshold = uint64_t(jnum(j, "cancel_after",jnum(j,"pause_after")));
+        job->discard = jnum(j,"cancel_after")>0;
         if (threshold)
           cancel = std::thread([job, threshold] {
             while (!job->done) {
@@ -103,6 +104,14 @@ int main() {
         result["downloaded"] = job->bytes.load();
       } else
         result["ok"] = false;
+    } else if(action=="enqueue") {
+      const auto p=sx::downloads::probe(request);
+      sx::downloads::Entry e;e.id=id;e.content_id="tt-fixture";e.type="movie";e.title="Offline fixture";e.video_id=e.content_id;
+      result["ok"]=store.enqueue(e,p,uint64_t(jnum(j,"quota",double(sx::downloads::gib))));
+    } else if(action=="save-subtitle") {
+      std::string error;result["ok"]=store.save_subtitle(id,jstr(j,"lang","eng"),jstr(j,"label","English"),jstr(j,"text"),uint64_t(jnum(j,"quota",double(sx::downloads::gib))),error);result["error"]=error;
+    } else if(action=="subtitles") {
+      result["subtitles"]=json::array();for(const auto &sub:store.subtitles(id))result["subtitles"].push_back({{"id",sub.id},{"lang",sub.lang},{"text",sub.text}});
     } else if (action == "erase")
       result["ok"] = store.erase(id);
     else if (action == "decode")
@@ -114,7 +123,7 @@ int main() {
       result["items"].push_back({{"id", e.id},
                                  {"status", e.status},
                                  {"bytes", e.bytes},
-                                 {"error", e.error}});
+                                 {"error", e.error},{"received",e.received},{"partial_owned",e.partial_owned},{"saved_subtitles",e.subtitles.size()}});
     result["available"] = !store.playback_path(id).empty();
     std::cout << result.dump() << '\n';
     return 0;

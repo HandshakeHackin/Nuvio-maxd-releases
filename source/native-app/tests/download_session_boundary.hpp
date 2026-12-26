@@ -11,6 +11,7 @@
 #include "../gl/watched_history.hpp"
 #include "../ui/content.hpp"
 #include "../ui/overlays.hpp"
+#include "../src/subtitles.h"
 #include <deque>
 #include <functional>
 #include <optional>
@@ -42,7 +43,17 @@ struct Session {
   double w_last_saved_pos_ = -1;
   json tracking_status_;
   std::map<std::string,json> library_;
-  struct LocalPlayer { double position() const { return 123; } double duration() const { return 600; } } player_;
+#include "download_watchsub_fields.hpp"
+  std::vector<WatchSub> w_subs_;
+  ::Stream w_stream_;
+  bool w_menu_dirty_=false;
+  int auto_subtitle_calls=0;
+  void watch_auto_subtitles(){++auto_subtitle_calls;}
+  std::vector<std::shared_ptr<::Addon>> addons_;
+  void open_title(const Title &,const std::string &) { ++source_pages; }
+  int source_pages=0;
+  struct LocalRenderer {std::string text;bool external(int,const std::string &s,const std::string &){text=s;return true;}};
+  struct LocalPlayer { LocalRenderer renderer;double position() const { return 123; } double duration() const { return 600; } LocalRenderer &subtitle_renderer(){return renderer;} } player_;
   struct Episode { bool record_completion(double,double,bool force) { return force; } } w_episode_;
   void save_progress();
   void watch_save_progress(bool,bool);

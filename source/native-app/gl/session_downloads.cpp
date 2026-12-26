@@ -2,6 +2,8 @@
 #include "../ui/i18n.hpp"
 #include "session.hpp"
 #include "nuvio_account.h"
+#include "http.h"
+#include "subtitles.h"
 #include <algorithm>
 #include <openssl/rand.h>
 namespace sx {
@@ -21,6 +23,8 @@ std::string download_id() {
 std::string status_label(const std::string &s) {
   return i18n::tr(s == "ready"         ? "Ready offline"
                   : s == "downloading" ? "Downloading"
+                  : s == "queued" ? "Queued"
+                  : s == "source-needed" ? "Choose source to continue"
                   : s == "cancelled"   ? "Cancelled"
                   : s == "interrupted" ? "Interrupted"
                                        : "Failed");
@@ -37,6 +41,8 @@ std::string initial(const std::string &name) {
 } // namespace
 void Session::downloads_reset() {
   offline_downloads_mode_ = false;
+  if(download_subtitle_cancel_)*download_subtitle_cancel_=true;
+  download_sources_.clear();download_queue_.clear();download_queue_paused_=false;
   if (download_job_)
     download_job_->cancel = true;
   if (download_probe_cancel_)
@@ -110,6 +116,8 @@ void Session::downloads_toggle() {
       download_job_->cancel = true;
     if (download_probe_cancel_)
       *download_probe_cancel_ = true;
+    download_sources_.clear();download_queue_.clear();download_queue_paused_=false;
+    if(download_subtitle_cancel_)*download_subtitle_cancel_=true;
     if (page_ == Page::downloads)
       goto_ = Page::settings;
   }
@@ -136,9 +144,10 @@ void Session::downloads_limit() {
           return;
         uint64_t used = 0;
         if (downloads_store_)
-          for (const auto &e : downloads_store_->entries())
-            if (e.status == "ready")
-              used += e.bytes;
+          for (const auto &e : downloads_store_->entries()) {
+            if(e.status=="ready"||e.status=="queued"||e.status=="downloading"||e.partial_owned)used+=e.bytes;
+            for(const auto &sub:e.subtitles)used+=sub.bytes;
+          }
         if (used > sizes[size_t(n)] * downloads::gib) {
           say(i18n::tr("Delete some downloads before lowering this limit."), 7);
           return;
@@ -166,16 +175,17 @@ void Session::downloads_build() {
   }
   download_rows_ = downloads_store_->entries();
   uint64_t used = 0;
-  for (const auto &e : download_rows_)
-    if (e.status == "ready")
-      used += e.bytes;
+  for (const auto &e : download_rows_) {
+    if (e.status == "ready" || e.status == "queued" || e.status == "downloading" || e.partial_owned) used += e.bytes;
+    for(const auto &sub:e.subtitles)used+=sub.bytes;
+  }
   Addon header;
   header.name = i18n::tr("Downloads");
   header.initial = "D";
   header.version = downloads::size_label(used) + " / " +
                    downloads::size_label(download_quota_);
-  header.description = i18n::tr("Movies and episodes saved on this PS5. Keep "
-                                "Max'd open until downloads finish.");
+  header.description = i18n::tr(download_queue_paused_ ? "Download queue paused. Select this row to resume." :
+      "Movies and episodes saved on this PS5. Keep Max'd open until downloads finish.");
   downloads_content.items.push_back(header);
   for (const auto &e : download_rows_) {
     Addon row;
@@ -184,7 +194,7 @@ void Session::downloads_build() {
     row.initial = initial(e.title);
     row.colour = e.status == "ready" ? 0x138b69 : 0x334b75;
     row.version =
-        status_label(e.status) + " · " + downloads::size_label(e.bytes);
+        status_label(e.status=="queued" && !download_sources_.count(e.id)?"source-needed":e.status) + " · " + downloads::size_label(e.bytes);
     if (e.status == "downloading" && download_job_ && download_job_->id == e.id)
       row.version += " · " +
                      std::to_string(int(std::min(
@@ -195,6 +205,8 @@ void Session::downloads_build() {
         e.episode.empty()
             ? i18n::tr("Select to play offline, cancel or delete.")
             : e.episode;
+    if(!e.subtitles.empty())row.description += std::string(" · ") + i18n::tr("Saved subtitles") + ": " + std::to_string(e.subtitles.size());
+    if(e.status!="ready" && e.received)row.description += " · " + downloads::size_label(e.received) + " " + i18n::tr("saved");
     if (!e.error.empty())
       row.description += std::string(" · ") + i18n::tr(e.error.c_str());
     downloads_content.items.push_back(std::move(row));
@@ -208,6 +220,7 @@ void Session::downloads_tick() {
   if (now < downloads_next_tick_)
     return;
   downloads_next_tick_ = now + 1;
+  downloads_pump();
   if (page_ == Page::downloads || download_job_)
     downloads_build();
 }
@@ -241,10 +254,8 @@ void Session::detail_download(int index) {
     say(i18n::tr("Enable Video downloads in Settings first."), 7);
     return;
   }
-  if (download_checking_ || downloads::Store::busy() ||
-      (download_job_ && !download_job_->done)) {
-    say(i18n::tr("Wait for the current download to finish or cancel it first."),
-        7);
+  if (download_checking_ || download_sources_.size() >= 20) {
+    say(i18n::tr("Wait for the source check or free a place in the download queue."), 7);
     return;
   }
   if (d_item_.type == "tv") {
@@ -280,10 +291,11 @@ void Session::detail_download(int index) {
                       sports::clean(v.title, 120);
     }
   for (const auto &e : downloads_store_->entries())
-    if (e.status == "ready" && e.content_id == entry.content_id &&
-        e.type == entry.type && e.video_id == entry.video_id) {
-      say(i18n::tr("This video is already in Downloads."), 7);
-      return;
+    if (e.content_id == entry.content_id && e.type == entry.type && e.video_id == entry.video_id) {
+      if(e.status=="ready" || download_sources_.count(e.id)) {
+        say(i18n::tr("This video is already in Downloads."),7);return;
+      }
+      entry.id=e.id;
     }
   const auto profile = profile_generation_, request = ++download_request_;
   const auto services = services_generation_;
@@ -358,51 +370,50 @@ void Session::detail_download(int index) {
                 "finished. You can cancel or delete it in Downloads.");
       });
 }
-void Session::downloads_start(const downloads::Request &request,
-                              downloads::Entry entry,
+void Session::downloads_start(const downloads::Request &request, downloads::Entry entry,
                               const downloads::Probe &probe) {
-  if (!downloads_visible || !downloads_store_ || downloads::Store::busy() ||
-      watching)
-    return;
-  uint64_t used = 0;
-  for (const auto &e : downloads_store_->entries())
-    if (e.status == "ready")
-      used += e.bytes;
-  if (used > download_quota_ || probe.bytes > download_quota_ - used) {
-    say(i18n::tr("This video exceeds the remaining download limit. Delete "
-                 "videos or raise the storage limit."),
-        9, true);
-    return;
+  if(!profile_ready_ || offline_downloads_mode_ || !downloads_visible || !downloads_store_ || watching ||
+      download_sources_.size()>=20 || download_sources_.count(entry.id))return;
+  if(!downloads_store_->enqueue(entry,probe,download_quota_)) {
+    say(i18n::tr("This video exceeds the remaining download limit. Delete videos or raise the storage limit."),9,true);return;
   }
-  const auto store = downloads_store_;
-  const auto job = std::make_shared<downloads::Job>();
-  job->id = entry.id;
-  download_job_ = job;
-  const auto quota = download_quota_;
-  const auto profile = profile_generation_;
-  bg<bool>(
-      [store, job, request, entry, probe, quota] {
-        const bool ok = store->download(request, entry, probe, quota, job);
-        job->done = true;
-        return ok;
-      },
-      [this, job, profile](bool &ok) {
-        if (profile != profile_generation_ || download_job_ != job)
-          return;
-        download_job_.reset();
-        downloads_build();
-        if (!ok && !job->error.empty()) {
-          say(i18n::tr(job->error.c_str()), 9, !job->cancel);
-          return;
-        }
-        say(i18n::tr(ok ? "Download ready for offline playback."
-                        : "Download stopped. Open Downloads for details; check "
-                          "storage and choose the source again if needed."),
-            9, !ok);
-      });
-  goto_ = Page::downloads;
-  downloads_next_tick_ = 0;
-  downloads_build();
+  download_sources_[entry.id]={request,entry,probe};download_queue_.push_back(entry.id);
+  downloads_pump();goto_=Page::downloads;downloads_next_tick_=0;downloads_build();
+}
+void Session::downloads_pump() {
+  if(!profile_ready_ || offline_downloads_mode_ || !downloads_visible || !downloads_store_ ||
+      download_queue_paused_ || download_job_ || downloads::Store::busy() || watching || resuming_)return;
+  while(!download_queue_.empty()) {
+    const auto id=download_queue_.front();download_queue_.erase(download_queue_.begin());
+    const auto found=download_sources_.find(id);if(found==download_sources_.end())continue;
+    const auto pending=found->second;const auto store=downloads_store_;
+    const auto job=std::make_shared<downloads::Job>();job->id=id;download_job_=job;
+    const auto quota=download_quota_;const auto profile=profile_generation_;
+    bg<bool>([store,job,pending,quota] {
+      auto current=downloads::probe(pending.request,&job->cancel);
+      if(!current.ok() || current.bytes!=pending.probe.bytes){
+        job->error=current.ok()?"The source file size changed. Choose the source again.":current.error;
+        current=pending.probe;
+        // The transfer still validates the headers and never publishes a partial file.
+      }
+      const auto ok=store->download(pending.request,pending.entry,current,quota,job);job->done=true;return ok;
+    },[this,job,profile,id](bool &ok) {
+      if(profile!=profile_generation_ || download_job_!=job)return;
+      download_job_.reset();
+      if(!downloads_visible){downloads_build();return;}
+      if(!ok && !job->discard && (job->interrupted || job->cancel)) {
+        download_queue_paused_=true;
+        if(std::find(download_queue_.begin(),download_queue_.end(),id)==download_queue_.end())download_queue_.insert(download_queue_.begin(),id);
+      } else {
+        download_sources_.erase(id);
+        if(job->discard && downloads_store_)downloads_store_->erase(id);
+      }
+      downloads_build();
+      say(i18n::tr(ok?"Download ready for offline playback.":job->error.empty()?"Download stopped. Open Downloads for details; check storage and choose the source again if needed.":job->error.c_str()),9,!ok&&!job->cancel);
+      downloads_pump();
+    });
+    break;
+  }
 }
 bool Session::downloads_play(const downloads::Entry &entry) {
   if ((!profile_ready_ && !offline_downloads_mode_) || watching || resuming_ || !downloads_store_)
@@ -463,20 +474,20 @@ void Session::downloads_activate(int index) {
   if (!downloads_store_ || watching || resuming_)
     return;
   if (index == 0) {
-    downloads_limit();
+    if(!profile_ready_){say(i18n::tr("Connect and select a profile before streaming."),7);return;}
+    open_dropdown(i18n::tr("Download queue"),
+      {i18n::tr(download_queue_paused_?"Resume queue":"Pause queue"),i18n::tr("Download storage limit")},0,
+      [this](int n){if(n==0){download_queue_paused_=!download_queue_paused_;if(download_queue_paused_&&download_job_)download_job_->cancel=true;downloads_pump();downloads_build();}else if(n==1)downloads_limit();});
     return;
   }
   if (index < 1 || size_t(index - 1) >= download_rows_.size())
     return;
   const auto entry = download_rows_[size_t(index - 1)];
   const auto profile = profile_generation_;
-  if (entry.status == "downloading") {
-    open_dropdown(entry.title, {i18n::tr("Cancel download")}, 0,
-                  [this, profile, entry](int n) {
-                    if (n == 0 && profile == profile_generation_ &&
-                        download_job_ && download_job_->id == entry.id)
-                      download_job_->cancel = true;
-                  });
+  if (download_job_ && download_job_->id==entry.id) {
+    open_dropdown(entry.title,{i18n::tr("Pause download"),i18n::tr("Cancel download")},0,
+      [this,profile,entry](int n){if(n<0||profile!=profile_generation_||!download_job_||download_job_->id!=entry.id)return;
+        download_queue_paused_=n==0;download_job_->discard=n==1;download_job_->cancel=true;});
     return;
   }
   const bool ready = entry.status == "ready";
@@ -484,6 +495,7 @@ void Session::downloads_activate(int index) {
   if (ready)
     choices.push_back(i18n::tr("Play offline"));
   choices.push_back(i18n::tr("Delete download"));
+  choices.push_back(i18n::tr(ready?"Save subtitles":download_sources_.count(entry.id)?"Resume download":"Choose source"));
   open_dropdown(entry.title, choices, 0, [this, profile, entry, ready](int n) {
     if (n < 0 || profile != profile_generation_ || !downloads_store_)
       return;
@@ -491,18 +503,76 @@ void Session::downloads_activate(int index) {
       downloads_play(entry);
       return;
     }
+    if(n==(ready?2:1)) {
+      if(!profile_ready_ || offline_downloads_mode_){say(i18n::tr("Connect and select a profile before streaming."),7);return;}
+      if(ready){downloads_subtitles(entry);return;}
+      if(download_sources_.count(entry.id)) {
+        download_queue_.erase(std::remove(download_queue_.begin(),download_queue_.end(),entry.id),download_queue_.end());
+        download_queue_.insert(download_queue_.begin(),entry.id);download_queue_paused_=false;downloads_pump();downloads_build();return;
+      }
+      Item item;item.id=entry.content_id;item.type=entry.type;item.name=entry.title;item.video_id=entry.video_id;
+      open_title(make_title(item,false),entry.video_id);return;
+    }
     open_dropdown(i18n::tr("Delete download?"),
                   {i18n::tr("Delete download"), i18n::tr("Cancel")}, 1,
                   [this, profile, entry](int pick) {
                     if (pick != 0 || profile != profile_generation_ ||
                         !downloads_store_)
                       return;
+                    download_queue_.erase(std::remove(download_queue_.begin(),download_queue_.end(),entry.id),download_queue_.end());
+                    download_sources_.erase(entry.id);
                     if (!downloads_store_->erase(entry.id))
                       say(i18n::tr("Could not delete the download. Cancel any "
                                    "active download first."),
                           8, true);
                     downloads_build();
                   });
+  });
+}
+void Session::downloads_subtitles(const downloads::Entry &entry) {
+  if(!profile_ready_ || offline_downloads_mode_ || !downloads_store_ || entry.status!="ready")return;
+  if(download_subtitle_cancel_)*download_subtitle_cancel_=true;
+  const auto cancel=std::make_shared<std::atomic<bool>>(false);download_subtitle_cancel_=cancel;
+  std::vector<std::pair<std::string,std::string>> sources;
+  for(const auto &addon:addons_)if(addon->supports("subtitles",entry.type,entry.video_id)) {
+    sources.push_back({addon->name,addon->resource_url("subtitles",entry.type,entry.video_id)});if(sources.size()==4)break;
+  }
+  const auto profile=profile_generation_;
+  say(i18n::tr("Looking for subtitles to save..."),5);
+  bg<std::vector<SubtitleTrack>>([sources,cancel] {
+    std::vector<SubtitleTrack> tracks;
+    for(const auto &source:sources) {
+      if(*cancel)break;
+      json response;std::string error;
+      if(!fetch_json(source.second,response,error,8))continue;
+      for(auto track:parse_subtitles(response,source.first)){tracks.push_back(std::move(track));if(tracks.size()==80)return tracks;}
+    }
+    return tracks;
+  },[this,profile,entry,cancel](std::vector<SubtitleTrack> &tracks) {
+    if(*cancel || profile!=profile_generation_ || !profile_ready_ || !downloads_store_)return;
+    if(tracks.empty()){say(i18n::tr("No subtitle files are available for this video."),8);return;}
+    std::vector<std::string> labels;for(const auto &track:tracks)labels.push_back(track.label+" · "+track.addon);
+    open_dropdown(i18n::tr("Save subtitles"),labels,0,[this,profile,entry,tracks](int n){
+      if(profile==profile_generation_ && n>=0 && n<int(tracks.size()))downloads_save_subtitle(entry,tracks[size_t(n)]);
+    });
+  });
+}
+void Session::downloads_save_subtitle(const downloads::Entry &entry,const SubtitleTrack &track) {
+  if(!profile_ready_ || offline_downloads_mode_ || !downloads_store_)return;
+  const auto store=downloads_store_;const auto quota=download_quota_;const auto profile=profile_generation_;
+  const auto cancel=download_subtitle_cancel_;
+  struct Result {bool ok=false;std::string error;};
+  bg<Result>([store,quota,entry,track,cancel] {
+    Result result;if(cancel&&*cancel)return result;
+    auto response=http_get_subtitle(track.url,cancel.get());
+    if(!response.ok()){result.error="Could not download the subtitles.";return result;}
+    if(cancel&&*cancel)return result;
+    result.ok=store->save_subtitle(entry.id,language_to_iso639_2(track.lang),track.label,to_utf8(response.body,track.lang),quota,result.error);
+    return result;
+  },[this,profile,cancel](Result &result){
+    if(profile!=profile_generation_ || (cancel&&*cancel))return;
+    say(i18n::tr(result.ok?"Subtitles saved for offline playback.":result.error.empty()?"Could not save the subtitles.":result.error.c_str()),8,!result.ok);
+    downloads_build();
   });
 }
 } // namespace sx

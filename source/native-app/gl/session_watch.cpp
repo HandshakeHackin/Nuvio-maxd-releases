@@ -297,6 +297,7 @@ void Session::play_stream(const ::Stream &st, bool transcode, bool trailer)
     w_episode_tick_ = now_seconds();
     if (w_episode_cancel_) *w_episode_cancel_ = true;
     w_episode_cancel_ = std::make_shared<std::atomic<bool>>(false);
+    if(w_offline_)watch_load_saved_subtitles();
     if(!w_offline_&&!w_trailer_ && w_item_.type != "tv" && w_item_.type != "media-video" && w_item_.type != "torrent" && !iptv::library_type(w_item_.type)) watch_load_segments(w_season_, w_episode_number_);
     if (detail.series && !w_trailer_)
         if (const auto* next = episode_playback::next_video(d_meta_.videos, w_video_id_, now_epoch_ms())) w_next_ = *next;
@@ -1557,6 +1558,20 @@ void Session::watch_select_sub(int index)
             });
     }
     w_menu_dirty_ = true;
+}
+
+void Session::watch_load_saved_subtitles() {
+    if(!w_offline_ || !downloads_store_ || !starts_with(w_stream_.url,downloads::scheme))return;
+    const auto id=w_stream_.url.substr(std::char_traits<char>::length(downloads::scheme));
+    for(const auto &saved:downloads_store_->subtitles(id)) {
+        WatchSub sub;sub.label=std::string(i18n::tr("Saved subtitles"))+" · "+saved.label;sub.lang=saved.lang;
+        sub.url="maxd-saved-subtitle://"+saved.id;sub.rich_text=saved.text;
+        sub.cues=parse_subtitle_file(saved.text);if(sub.cues.empty())continue;
+        sub.rich_id=-2-int(w_subs_.size());
+        if(!player_.subtitle_renderer().external(sub.rich_id,sub.rich_text,sub.lang))sub.rich_id=-1;
+        w_subs_.push_back(std::move(sub));
+    }
+    watch_auto_subtitles();w_menu_dirty_=true;
 }
 
 void Session::watch_load_addon_subtitles()

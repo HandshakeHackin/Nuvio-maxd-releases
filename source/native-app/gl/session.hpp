@@ -595,6 +595,15 @@ class Session
     void downloads_tick();
     void downloads_build();
     void downloads_start(const downloads::Request&,downloads::Entry,const downloads::Probe&);
+    void downloads_pump();
+    void downloads_subtitles(const downloads::Entry&);
+    void downloads_save_subtitle(const downloads::Entry&,const SubtitleTrack&);
+    void watch_load_saved_subtitles();
+    struct PendingDownload { downloads::Request request; downloads::Entry entry; downloads::Probe probe; };
+    std::map<std::string,PendingDownload> download_sources_;
+    std::vector<std::string> download_queue_;
+    bool download_queue_paused_=false;
+    std::shared_ptr<std::atomic<bool>> download_subtitle_cancel_;
     std::shared_ptr<downloads::Store> downloads_store_;
     std::shared_ptr<downloads::Job> download_job_;
     std::shared_ptr<std::atomic<bool>> download_probe_cancel_;

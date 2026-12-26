@@ -5,6 +5,11 @@
 #include "feature_http.h"
 #include "http.h"
 #include "http_credentials.hpp"
+#include "subtitles.h"
+#include <openssl/sha.h>
+#include <openssl/rand.h>
+#include <functional>
+#include <thread>
 #include <algorithm>
 #include <cerrno>
 #include <charconv>
@@ -23,7 +28,25 @@ namespace sx::downloads {
 namespace {
 std::mutex disk;
 std::atomic<bool> active{false};
+std::string active_dir, active_id;
 constexpr uint64_t reserve = 256u << 20;
+constexpr uint64_t max_subtitle_bytes = 8u << 20;
+std::string digest(const std::string &value) {
+  unsigned char hash[SHA256_DIGEST_LENGTH];
+  SHA256(reinterpret_cast<const unsigned char *>(value.data()), value.size(), hash);
+  std::string out;
+  constexpr const char *hex = "0123456789abcdef";
+  for (auto b : hash) { out += hex[b >> 4]; out += hex[b & 15]; }
+  return out;
+}
+bool strong_etag(const std::string &s) {
+  return s.size() >= 2 && s.size() <= 512 && s.front() == '"' && s.back() == '"' &&
+         std::all_of(s.begin(), s.end(), [](unsigned char c) { return c >= 32 && c < 127; });
+}
+std::string resume_key(const std::string &url, const std::string &etag) {
+  if (!strong_etag(etag)) return {};
+  return digest(url.substr(0,url.find('#')) + "\n" + etag);
+}
 bool id_ok(const std::string &id) {
   return id.size() == 32 && std::all_of(id.begin(), id.end(), [](char c) {
            return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
@@ -32,6 +55,14 @@ bool id_ok(const std::string &id) {
 std::string path(const std::string &dir, const std::string &id,
                  bool part = false) {
   return id_ok(id) ? dir + "/" + id + (part ? ".part" : ".video") : "";
+}
+std::string subpath(const std::string &dir, const std::string &video, const std::string &sub) {
+  return id_ok(video) && id_ok(sub) ? dir + "/" + video + "-" + sub + ".subtitle" : "";
+}
+uint64_t partial_size(const std::string &p) {
+  struct stat s{};
+  return lstat(p.c_str(), &s) == 0 && S_ISREG(s.st_mode) && s.st_size > 0
+             ? uint64_t(s.st_size) : 0;
 }
 bool regular(const std::string &p, uint64_t bytes = 0) {
   struct stat s{};
@@ -74,21 +105,16 @@ bool persist(const std::string &dir, const std::vector<Entry> &list) {
   if (!f)
     return false;
   json items = json::array();
-  for (const auto &e : list)
-    items.push_back({{"id", e.id},
-                     {"content_id", e.content_id},
-                     {"type", e.type},
-                     {"title", e.title},
-                     {"video_id", e.video_id},
-                     {"episode", e.episode},
-                     {"status", e.status},
-                     {"error", e.error},
-                     {"bytes", e.bytes},
-                     {"added", e.added},
-                     {"season", e.season},
-                     {"number", e.number},
-                     {"display_season", e.display_season},
-                     {"display_number", e.display_number}});
+  for (const auto &e : list) {
+    json subs = json::array();
+    for (const auto &sub : e.subtitles)
+      subs.push_back({{"id",sub.id},{"lang",sub.lang},{"label",sub.label},{"bytes",sub.bytes},{"sha256",sub.sha256}});
+    items.push_back({{"id",e.id},{"content_id",e.content_id},{"type",e.type},{"title",e.title},
+      {"video_id",e.video_id},{"episode",e.episode},{"status",e.status},{"error",e.error},
+      {"bytes",e.bytes},{"received",e.received},{"partial_owned",e.partial_owned},
+      {"resume_token",e.resume_token},{"subtitles",subs},{"added",e.added},
+      {"season",e.season},{"number",e.number},{"display_season",e.display_season},{"display_number",e.display_number}});
+  }
   const auto raw = json{{"schema", 1}, {"items", items}}.dump();
   bool ok = fwrite(raw.data(), 1, raw.size(), f) == raw.size();
   ok = fflush(f) == 0 && ok;
@@ -176,6 +202,23 @@ std::vector<Entry> read(const std::string &dir, bool *valid = nullptr) {
     }
     e.bytes = uint64_t(bytes);
     e.added = int64_t(added);
+    const auto received = jnum(j,"received");
+    e.received = std::isfinite(received) && received >= 0 && received <= bytes ? uint64_t(received) : 0;
+    e.partial_owned = jbool(j,"partial_owned");
+    e.resume_token = jstr(j,"resume_token");
+    if (!e.resume_token.empty() && (e.resume_token.size()!=64 || !std::all_of(e.resume_token.begin(),e.resume_token.end(),[](char c){return (c>='0'&&c<='9')||(c>='a'&&c<='f');}))) {
+      if (valid) *valid=false;
+      continue;
+    }
+    const auto &subs = jobj(j,"subtitles");
+    if (!subs.is_null() && (!subs.is_array() || subs.size()>4)) { if(valid)*valid=false; continue; }
+    if (subs.is_array()) for (const auto &row : subs) {
+      SavedSubtitle sub;
+      sub.id=jstr(row,"id");sub.lang=jstr(row,"lang").substr(0,16);sub.label=jstr(row,"label").substr(0,120);
+      sub.sha256=jstr(row,"sha256");const auto size=jnum(row,"bytes");
+      if (!id_ok(sub.id) || sub.sha256.size()!=64 || size<1 || size>max_subtitle_bytes || !std::isfinite(size)) { if(valid)*valid=false; continue; }
+      sub.bytes=uint64_t(size);e.subtitles.push_back(std::move(sub));
+    }
     out.push_back(std::move(e));
   }
   return out;
@@ -202,7 +245,11 @@ bool manifest(const std::string &url, const std::string &mime) {
 struct Transfer {
   long status = 0;
   uint64_t length = 0, range = 0, count = 0, expected = 0;
-  std::string location, mime, encoding, head, error, dir;
+  std::string location, mime, encoding, head, error, dir, etag, if_range, target;
+  uint64_t offset = 0, range_start = 0, range_end = 0;
+  bool range_valid = false, retryable = false, restart = false, prepared = false;
+  std::function<bool(const std::string&)> prepare;
+  std::chrono::steady_clock::time_point deadline=std::chrono::steady_clock::time_point::max();
   FILE *file = nullptr;
   bool probing = false;
   const std::atomic<bool> *cancel = nullptr;
@@ -215,7 +262,9 @@ size_t headers(char *p, size_t a, size_t b, void *opaque) {
     return 0;
   std::string s(p, n);
   if (starts_with(s, "HTTP/")) {
-    t.length = t.range = 0;
+    t.length = t.range = t.range_start = t.range_end = 0;
+    t.range_valid = false;
+    t.etag.clear();
     t.location.clear();
     t.mime.clear();
     t.encoding.clear();
@@ -235,12 +284,18 @@ size_t headers(char *p, size_t a, size_t b, void *opaque) {
     t.location = v;
   else if (k == "content-type")
     t.mime = v;
+  else if (k == "etag")
+    t.etag = strong_etag(v) ? v : "";
   else if (k == "content-encoding")
     t.encoding = lower(v);
-  else if (k == "content-range") {
-    const auto slash = v.find('/');
-    if (slash != std::string::npos)
-      t.range = decimal(v.substr(slash + 1));
+  else if (k == "content-range" && starts_with(v,"bytes ")) {
+    const auto dash=v.find('-',6), slash=v.find('/',6);
+    if (dash!=std::string::npos && slash!=std::string::npos && dash<slash) {
+      const auto first=v.substr(6,dash-6),last=v.substr(dash+1,slash-dash-1),total=v.substr(slash+1);
+      t.range_start=decimal(first);t.range_end=decimal(last);t.range=decimal(total);
+      t.range_valid=!first.empty() && std::all_of(first.begin(),first.end(),[](char c){return c>='0'&&c<='9';}) &&
+        t.range>t.range_end && t.range_end>=t.range_start && t.range<=max_file_bytes;
+    }
   }
   return n;
 }
@@ -256,15 +311,23 @@ size_t body(char *p, size_t a, size_t b, void *opaque) {
     t.head.append(p, take);
     return t.head.size() >= 512 ? 0 : n;
   }
-  if (t.status != 200 || manifest("", t.mime) ||
-      (!t.encoding.empty() && t.encoding != "identity")) {
-    t.error = "This source is not a complete direct video file.";
-    return 0;
+  const bool resumed=t.offset>0;
+  if (resumed && t.status==200) { t.restart=true; return 0; }
+  if ((resumed ? t.status!=206 : t.status!=200) || manifest("",t.mime) ||
+      (!t.encoding.empty() && t.encoding!="identity")) {
+    t.error="This source is not a complete direct video file.";return 0;
   }
-  if (!t.expected || n > t.expected - t.count ||
-      (t.length && t.length != t.expected)) {
-    t.error = "The source file size changed. Choose the source again.";
-    return 0;
+  if (resumed && (!t.range_valid || t.range_start!=t.offset || t.range_end!=t.expected-1 ||
+      t.range!=t.expected || t.if_range.empty() || t.etag!=t.if_range)) {
+    t.error="The source changed. Choose the video source again.";return 0;
+  }
+  if (!t.expected || t.count>t.expected || n>t.expected-t.count ||
+      (t.length && t.length!=t.expected-t.offset)) {
+    t.error="The source file size changed. Choose the source again.";return 0;
+  }
+  if (!t.prepared) {
+    t.prepared=true;
+    if (t.prepare && !t.prepare(t.etag)) { t.error="Could not save download recovery data.";return 0; }
   }
   if (t.count == 0 || t.count / (16u << 20) != (t.count + n) / (16u << 20))
     if (!space(t.dir, n)) {
@@ -315,8 +378,8 @@ bool request(const Request &request, bool head, Transfer &t) {
   }
   auto target = request.url;
   const bool secure = starts_with(origin, "https:");
-  const auto deadline = std::chrono::steady_clock::now() +
-                        std::chrono::seconds(t.probing ? 15 : 10800);
+  const auto deadline = std::min(t.deadline, std::chrono::steady_clock::now() +
+                        std::chrono::seconds(t.probing ? 15 : 10800));
   for (int hop = 0; hop < 9; ++hop) {
     if (!feature_http::safe_url(target, secure)) {
       t.error = "Download redirect used an unsupported or insecure address.";
@@ -342,6 +405,7 @@ bool request(const Request &request, bool head, Transfer &t) {
       t.error = "Could not start the download connection.";
       return false;
     }
+    t.target=target;
     http_setup_handle(c);
     curl_easy_setopt(c, CURLOPT_URL, target.c_str());
     curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 0L);
@@ -361,10 +425,12 @@ bool request(const Request &request, bool head, Transfer &t) {
     curl_easy_setopt(c, CURLOPT_XFERINFODATA, &t);
     curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
     curl_easy_setopt(c, CURLOPT_NOBODY, head ? 1L : 0L);
-    if (t.probing && !head)
-      curl_easy_setopt(c, CURLOPT_RANGE, "0-511");
+    std::string range;
+    if (t.probing && !head) curl_easy_setopt(c, CURLOPT_RANGE, "0-511");
+    else if (t.offset) { range=std::to_string(t.offset)+"-";curl_easy_setopt(c,CURLOPT_RANGE,range.c_str()); }
     curl_slist *list = nullptr;
     list = curl_slist_append(list, "Accept-Encoding: identity");
+    if (t.offset && strong_etag(t.if_range)) list=curl_slist_append(list,("If-Range: "+t.if_range).c_str());
     if (http_credentials::origin(target) == origin)
       for (const auto &h : http_credentials::filter(request.headers, target)) {
         const auto colon = h.find(':');
@@ -373,7 +439,7 @@ bool request(const Request &request, bool head, Transfer &t) {
           continue;
         const auto key = lower(trim(h.substr(0, colon)));
         if (key == "host" || key == "range" || key == "content-length" ||
-            key == "accept-encoding" || key == "connection")
+            key == "accept-encoding" || key == "connection" || key == "if-range" || key == "if-match")
           continue;
         list = curl_slist_append(list, h.c_str());
       }
@@ -402,7 +468,10 @@ bool request(const Request &request, bool head, Transfer &t) {
         (rc == CURLE_OK || (rc == CURLE_WRITE_ERROR && t.head.size() == 512)) &&
         (t.status == 200 || t.status == 206))
       return true;
-    if (rc != CURLE_OK || t.status != 200) {
+    t.retryable=rc==CURLE_PARTIAL_FILE || rc==CURLE_RECV_ERROR || rc==CURLE_SEND_ERROR ||
+      rc==CURLE_COULDNT_CONNECT || rc==CURLE_COULDNT_RESOLVE_HOST || rc==CURLE_OPERATION_TIMEDOUT ||
+      t.status==429 || t.status==500 || t.status==502 || t.status==503 || t.status==504;
+    if (rc != CURLE_OK || t.status != (t.offset?206:200)) {
       if (t.error.empty())
         t.error = t.status >= 400
                       ? "Download source returned HTTP " +
@@ -455,181 +524,214 @@ Probe probe(const Request &r, const std::atomic<bool> *cancel) {
   if (!ok)
     p.error =
         t.error.empty() ? "Could not check the source file size." : t.error;
-  else if (!bytes || bytes > max_file_bytes)
+  else if ((t.status==206 && !t.range_valid) || !bytes || bytes > max_file_bytes)
     p.error =
         "The source must report a complete video file no larger than 100 GB.";
   else if (!t.head.empty() && !video_header(t.head))
     p.error = "The source did not return a supported video file.";
   else
     p.bytes = bytes;
+  p.etag=t.etag;p.effective_url=t.target;
   return p;
 }
 bool Store::busy() { return active.load(); }
 std::vector<Entry> Store::entries() const {
   std::lock_guard<std::mutex> lock(disk);
-  bool valid = false;
-  auto list = read(dir_, &valid);
-  bool changed = false;
-  if (valid && !active)
-    for (auto &e : list)
-      if (e.status == "downloading") {
-        e.status = regular(path(dir_, e.id), e.bytes) ? "ready" : "interrupted";
-        e.error = e.status == "ready"
-                      ? ""
-                      : "Download interrupted. Choose the source again.";
-        unlink(path(dir_, e.id, true).c_str());
-        changed = true;
-      }
-  if (changed)
-    persist(dir_, list);
+  bool valid=false;auto list=read(dir_,&valid);bool changed=false;
+  if (valid && !active) for (auto &e:list) if(e.status=="downloading") {
+    e.status=regular(path(dir_,e.id),e.bytes)?"ready":"interrupted";
+    e.received=e.partial_owned?partial_size(path(dir_,e.id,true)):0;
+    if(e.received>e.bytes)e.received=0;
+    e.error=e.status=="ready"?"":"Download interrupted. Resume or choose the source again.";
+    changed=true;
+  }
+  if(changed)persist(dir_,list);
   return list;
 }
-bool Store::download(const Request &r, Entry e, const Probe &p, uint64_t quota,
-                     const std::shared_ptr<Job> &job) {
-  if (!job)
-    return false;
-  if (job->cancel || !id_ok(e.id) || !p.ok() || p.bytes > max_file_bytes ||
-      active.exchange(true)) {
-    job->done = true;
-    return false;
+namespace {
+uint64_t reserved_bytes(const std::vector<Entry> &list,const std::string &except={}) {
+  uint64_t used=0;
+  for(const auto &e:list) {
+    if(e.id!=except && (e.status=="ready"||e.status=="queued"||e.status=="downloading"||e.partial_owned))used+=e.bytes;
+    for(const auto &sub:e.subtitles)used+=sub.bytes;
   }
+  return used;
+}
+}
+bool Store::enqueue(Entry e,const Probe &p,uint64_t quota) {
+  if(!id_ok(e.id)||!p.ok()||p.bytes>max_file_bytes||quota>max_file_bytes)return false;
+  std::lock_guard<std::mutex> lock(disk);
+  bool valid=false;auto list=read(dir_,&valid);if(!valid)return false;
+  auto it=std::find_if(list.begin(),list.end(),[&](const auto &x){return x.id==e.id;});
+  if(it!=list.end() && (it->status=="ready" || (active && active_dir==dir_ && active_id==e.id) ||
+      it->content_id!=e.content_id || it->video_id!=e.video_id || it->type!=e.type))return false;
+  const auto used=reserved_bytes(list,e.id);
+  if(used>quota||p.bytes>quota-used||(it==list.end()&&list.size()>=128))return false;
+  if(it==list.end()) {e.added=now_epoch_ms();e.bytes=p.bytes;e.status="queued";e.error.clear();list.push_back(e);}
+  else {if(it->bytes!=p.bytes)it->resume_token.clear();it->bytes=p.bytes;it->received=std::min(it->received,it->bytes);it->status="queued";it->error.clear();}
+  return persist(dir_,list);
+}
+bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,const std::shared_ptr<Job> &job) {
+  if(!job)return false;
+  if(job->cancel||!id_ok(e.id)||!p.ok()||p.bytes>max_file_bytes){job->done=true;return false;}
+  {std::lock_guard<std::mutex> lock(disk);if(active.exchange(true)){job->done=true;return false;}active_dir=dir_;active_id=e.id;}
   struct Release {
     std::shared_ptr<Job> job;
-    ~Release() {
-      active = false;
-      job->done = true;
-    }
+    ~Release(){std::lock_guard<std::mutex> lock(disk);active_dir.clear();active_id.clear();active=false;job->done=true;}
   } release{job};
-  const auto finish = [&](const std::string &status, const std::string &error) {
-    std::lock_guard<std::mutex> lock(disk);
-    bool valid = false;
-    auto list = read(dir_, &valid);
-    if (!valid) {
-      job->error =
-          "The download library could not be read. Keep your saved files.";
-      return false;
-    }
-    bool found = false;
-    for (auto &row : list)
-      if (row.id == e.id) {
-        found = true;
-        row.status = status;
-        row.error = error;
-      }
-    return found && persist(dir_, list);
+  const auto update=[&](const std::function<void(Entry&)> &change) {
+    std::lock_guard<std::mutex> lock(disk);bool valid=false;auto list=read(dir_,&valid);
+    if(!valid)return false;
+    for(auto &row:list)if(row.id==e.id){change(row);return persist(dir_,list);}
+    return false;
   };
   {
-    std::lock_guard<std::mutex> lock(disk);
-    bool valid = false;
-    auto list = read(dir_, &valid);
-    if (!valid) {
-      job->error =
-          "The download library could not be read. Keep your saved files.";
-      return false;
+    std::lock_guard<std::mutex> lock(disk);active_dir=dir_;active_id=e.id;
+    bool valid=false;auto list=read(dir_,&valid);
+    if(!valid){job->error="The download library could not be read. Keep your saved files.";return false;}
+    auto it=std::find_if(list.begin(),list.end(),[&](const auto &x){return x.id==e.id;});
+    const auto used=reserved_bytes(list,e.id);
+    if(quota>max_file_bytes||used>quota||p.bytes>quota-used||(it==list.end()&&list.size()>=128)) {
+      job->error="Download limit reached. Delete videos or raise the storage limit.";return false;
     }
-    uint64_t used = 0;
-    for (const auto &x : list)
-      if (x.status == "ready")
-        used += x.bytes;
-    if (list.size() >= 128 || quota > max_file_bytes || used > quota ||
-        p.bytes > quota - used) {
-      job->error =
-          "Download limit reached. Delete videos or raise the storage limit.";
-      job->done = true;
-      return false;
+    if(it!=list.end()) {
+      if(it->status=="ready"||it->content_id!=e.content_id||it->video_id!=e.video_id||it->type!=e.type)return false;
+      e=*it;
     }
-    if (!directory(dir_)) {
-      job->error = "Could not create the profile's download folder.";
-      return false;
+    if(!directory(dir_)){job->error="Could not create the profile's download folder.";return false;}
+    if(e.bytes!=p.bytes)e.resume_token.clear();
+    e.bytes=p.bytes;e.status="downloading";e.error.clear();if(!e.added)e.added=now_epoch_ms();
+    if(it==list.end())list.push_back(e);else *it=e;
+    if(!persist(dir_,list)){job->error="Could not save the download library.";return false;}
+  }
+  const auto partial=path(dir_,e.id,true);
+  std::string error;bool retryable=false,ok=false;
+  const auto end=std::chrono::steady_clock::now()+std::chrono::hours(3);
+  for(int attempt=0;attempt<3 && !job->cancel && std::chrono::steady_clock::now()<end;++attempt) {
+    if(attempt)for(int tick=0;tick<attempt*20 && !job->cancel;++tick)std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    if(job->cancel)break;
+    Probe current=attempt?probe(r,&job->cancel):p;
+    if(!current.ok() || current.bytes!=p.bytes){error=current.ok()?"The source file size changed. Choose the source again.":current.error;break;}
+    uint64_t offset=e.partial_owned?partial_size(partial):0;
+    const auto token=resume_key(current.effective_url.empty()?r.url:current.effective_url,current.etag);
+    const bool resume=offset>=512 && offset<p.bytes && !token.empty() && token==e.resume_token;
+    if(e.partial_owned && !resume) {
+      struct stat st{};
+      if(lstat(partial.c_str(),&st)==0 && (!S_ISREG(st.st_mode)||unlink(partial.c_str())!=0)){error="The partial download could not be reopened.";break;}
+      e.partial_owned=false;e.resume_token.clear();offset=0;
     }
-    const auto free = storage_free_bytes(dir_);
-    if (!free) {
-      job->error = "Free storage could not be checked on this PS5.";
-      return false;
+    FILE *file=nullptr;
+    if(resume) {
+      struct stat st{};
+      if(lstat(partial.c_str(),&st)==0 && S_ISREG(st.st_mode) && uint64_t(st.st_size)==offset) {
+        int flags=O_WRONLY|O_APPEND;
+#ifdef O_NOFOLLOW
+        flags|=O_NOFOLLOW;
+#endif
+        const int fd=open(partial.c_str(),flags);
+        if(fd>=0){file=fdopen(fd,"ab");if(!file)close(fd);}
+      }
+    } else file=exclusive(partial);
+    if(!file){error="Could not create or reopen the private download file.";break;}
+    e.partial_owned=true;
+    if(!update([&](Entry &row){row.partial_owned=true;row.status="downloading";row.received=offset;})) {
+      fclose(file);error="Could not save download recovery data.";break;
     }
-    if (*free < p.bytes + reserve) {
-      job->error = "Not enough free storage for this download.";
-      return false;
+    if(!space(dir_,p.bytes-offset)){fclose(file);error="Not enough free storage for this download.";break;}
+    Transfer t;t.deadline=end;t.file=file;t.expected=p.bytes;t.offset=t.count=offset;t.cancel=&job->cancel;t.job=job;t.dir=dir_;
+    if(resume) {
+      FILE *prior=fopen(partial.c_str(),"rb");char h[512];const auto n=prior?fread(h,1,sizeof(h),prior):0;if(prior)fclose(prior);
+      t.head.assign(h,n);t.if_range=current.etag;
+      if(!video_header(t.head)){fclose(file);error="The partial video file changed. Choose the source again.";break;}
     }
-    if (std::any_of(list.begin(), list.end(),
-                    [&](const auto &x) { return x.id == e.id; })) {
-      job->done = true;
-      return false;
-    }
-    e.bytes = p.bytes;
-    e.status = "downloading";
-    e.error.clear();
-    e.added = now_epoch_ms();
-    list.push_back(e);
-    if (!persist(dir_, list)) {
-      job->done = true;
-      return false;
+    t.prepare=[&](const std::string &etag) {
+      const auto next=resume_key(t.target,etag);
+      if(offset && (next.empty()||next!=e.resume_token))return false;
+      e.resume_token=next;
+      return update([&](Entry &row){row.resume_token=next;});
+    };
+    job->bytes=offset;
+    ok=request(r,false,t);
+    ok=fflush(file)==0&&ok;ok=fsync(fileno(file))==0&&ok;ok=fclose(file)==0&&ok;t.file=nullptr;
+    e.received=partial_size(partial);job->bytes=e.received;
+    if(!update([&](Entry &row){row.received=std::min(e.received,row.bytes);row.resume_token=e.resume_token;})) {error="Could not save download recovery data.";ok=false;break;}
+    if(job->cancel){ok=false;break;}
+    if(ok && (t.count!=p.bytes || !video_header(t.head))){ok=false;t.retryable=true;t.error="The video download was incomplete.";}
+    if(ok)break;
+    error=t.error;retryable=t.retryable||t.restart;
+    if(t.restart){e.resume_token.clear();continue;}
+    if(!retryable)break;
+  }
+  if(ok) {
+    struct stat st{};
+    if(lstat(path(dir_,e.id).c_str(),&st)==0 || errno!=ENOENT || rename(partial.c_str(),path(dir_,e.id).c_str())!=0)ok=false;
+    if(ok && !update([&](Entry &row){row.status="ready";row.error.clear();row.received=row.bytes;row.partial_owned=false;row.resume_token.clear();})) {
+      unlink(path(dir_,e.id).c_str());ok=false;
     }
   }
-  Transfer t;
-  t.expected = p.bytes;
-  t.cancel = &job->cancel;
-  t.job = job;
-  t.dir = dir_;
-  t.file = exclusive(path(dir_, e.id, true));
-  const bool owns_partial = t.file != nullptr;
-  bool ok = t.file && request(r, false, t);
-  if (ok && (t.count != p.bytes || !video_header(t.head))) {
-    t.error = "The video download was incomplete.";
-    ok = false;
+  if(!ok) {
+    const auto received=e.partial_owned?partial_size(partial):0;
+    const bool keep=e.partial_owned && received>0 && !job->discard;
+    if(e.partial_owned && !keep) {struct stat st{};if(lstat(partial.c_str(),&st)==0 && S_ISREG(st.st_mode))unlink(partial.c_str());}
+    job->interrupted=!job->discard && (job->cancel||retryable);
+    job->error=job->discard?"Download cancelled.":job->interrupted?"Download interrupted. Resume when connected.":
+      error.empty()?"Could not finish the download. Check storage and choose the source again.":error;
+    update([&](Entry &row){row.status=job->discard?"cancelled":job->interrupted?"interrupted":"failed";row.error=job->error;
+      row.partial_owned=keep;row.received=keep?std::min(received,row.bytes):0;if(!keep)row.resume_token.clear();});
   }
-  if (t.file) {
-    ok = fflush(t.file) == 0 && ok;
-    ok = fsync(fileno(t.file)) == 0 && ok;
-    ok = fclose(t.file) == 0 && ok;
-    t.file = nullptr;
-  }
-  if (job->cancel)
-    ok = false;
-  if (ok) {
-    struct stat s{};
-    if (lstat(path(dir_, e.id).c_str(), &s) == 0 ||
-        rename(path(dir_, e.id, true).c_str(), path(dir_, e.id).c_str()) != 0)
-      ok = false;
-  }
-  if (ok && !finish("ready", "")) {
-    unlink(path(dir_, e.id).c_str());
-    ok = false;
-  }
-  if (!ok) {
-    if (owns_partial)
-      unlink(path(dir_, e.id, true).c_str());
-    job->error = t.error.empty() ? "Could not finish the download. Check "
-                                   "storage and choose the source again."
-                                 : t.error;
-    finish(job->cancel ? "cancelled" : "failed", job->error);
-  }
-  job->done = true;
   return ok;
 }
 bool Store::erase(const std::string &id) {
-  if (!id_ok(id) || active)
-    return false;
+  if(!id_ok(id))return false;
   std::lock_guard<std::mutex> lock(disk);
-  bool valid = false;
-  auto list = read(dir_, &valid);
-  if (!valid)
-    return false;
-  auto it = std::find_if(list.begin(), list.end(),
-                         [&](const auto &e) { return e.id == id; });
-  if (it == list.end())
-    return false;
-  for (bool part : {false, true}) {
-    auto p = path(dir_, id, part);
-    struct stat s{};
-    if (lstat(p.c_str(), &s) == 0) {
-      if (!S_ISREG(s.st_mode) || unlink(p.c_str()) != 0)
-        return false;
-    } else if (errno != ENOENT)
-      return false;
+  if(active && active_dir==dir_ && active_id==id)return false;
+  bool valid=false;auto list=read(dir_,&valid);if(!valid)return false;
+  auto it=std::find_if(list.begin(),list.end(),[&](const auto &e){return e.id==id;});if(it==list.end())return false;
+  std::vector<std::string> owned={path(dir_,id)};
+  if(it->partial_owned)owned.push_back(path(dir_,id,true));
+  for(const auto &sub:it->subtitles)owned.push_back(subpath(dir_,id,sub.id));
+  for(const auto &file:owned){struct stat st{};if(lstat(file.c_str(),&st)==0){if(!S_ISREG(st.st_mode))return false;}else if(errno!=ENOENT)return false;}
+  for(const auto &file:owned){if(unlink(file.c_str())!=0&&errno!=ENOENT)return false;}
+  list.erase(it);return persist(dir_,list);
+}
+bool Store::save_subtitle(const std::string &id,const std::string &lang,const std::string &label,
+                          const std::string &utf8,uint64_t quota,std::string &error) {
+  if(!id_ok(id)||utf8.empty()||utf8.size()>max_subtitle_bytes || parse_subtitle_file(utf8,false).empty()) {
+    error="That subtitle file is empty or unreadable";return false;
   }
-  list.erase(it);
-  return persist(dir_, list);
+  std::lock_guard<std::mutex> lock(disk);bool valid=false;auto list=read(dir_,&valid);
+  auto it=std::find_if(list.begin(),list.end(),[&](const auto &e){return e.id==id&&e.status=="ready";});
+  if(!valid||it==list.end()||!regular(path(dir_,id),it->bytes)){error="The downloaded file is missing or incomplete.";return false;}
+  SavedSubtitle sub;sub.lang=lang.substr(0,16);sub.label=label.substr(0,120);
+  if(sub.label.find("://")!=std::string::npos)sub.label="Subtitles";
+  sub.sha256=digest(utf8);sub.id=digest(sub.lang+"\n"+sub.sha256).substr(0,32);sub.bytes=utf8.size();
+  if(std::any_of(it->subtitles.begin(),it->subtitles.end(),[&](const auto &old){return old.id==sub.id;}))return true;
+  if(it->subtitles.size()>=4){error="Up to four subtitle files can be saved with each video.";return false;}
+  const auto used=reserved_bytes(list);
+  if(quota>max_file_bytes||used>quota||sub.bytes>quota-used||!space(dir_,sub.bytes)) {error="Not enough free storage for saved subtitles.";return false;}
+  const auto target=subpath(dir_,id,sub.id);unsigned char random[8];
+  if(RAND_bytes(random,sizeof(random))!=1){error="Could not save the subtitles.";return false;}
+  const auto tmp=target+"."+digest(std::string(reinterpret_cast<char*>(random),sizeof(random))).substr(0,16)+".new";
+  struct stat st{};if(lstat(target.c_str(),&st)==0){error="Could not save the subtitles.";return false;}
+  FILE *file=exclusive(tmp);if(!file){error="Could not save the subtitles.";return false;}
+  bool ok=fwrite(utf8.data(),1,utf8.size(),file)==utf8.size();ok=fflush(file)==0&&ok;ok=fsync(fileno(file))==0&&ok;ok=fclose(file)==0&&ok;
+  if(ok)ok=rename(tmp.c_str(),target.c_str())==0;
+  if(ok){it->subtitles.push_back(sub);ok=persist(dir_,list);if(!ok)unlink(target.c_str());}
+  if(!ok){unlink(tmp.c_str());error="Could not save the subtitles.";}
+  return ok;
+}
+std::vector<SavedSubtitle> Store::subtitles(const std::string &id) const {
+  std::vector<SavedSubtitle> out;if(!id_ok(id))return out;
+  std::lock_guard<std::mutex> lock(disk);
+  for(const auto &entry:read(dir_))if(entry.id==id&&entry.status=="ready"&&regular(path(dir_,id),entry.bytes))
+    for(auto sub:entry.subtitles) {
+      const auto file=subpath(dir_,id,sub.id);if(!regular(file,sub.bytes)||sub.bytes>max_subtitle_bytes)continue;
+      FILE *f=fopen(file.c_str(),"rb");if(!f)continue;
+      std::string body(size_t(sub.bytes)+1,'\0');const auto n=fread(body.data(),1,body.size(),f);const bool good=!ferror(f);fclose(f);body.resize(n);
+      if(!good||n!=sub.bytes||digest(body)!=sub.sha256||parse_subtitle_file(body,false).empty())continue;
+      sub.text=std::move(body);out.push_back(std::move(sub));
+    }
+  return out;
 }
 std::string Store::playback_path(const std::string &id) const {
   if (!id_ok(id))

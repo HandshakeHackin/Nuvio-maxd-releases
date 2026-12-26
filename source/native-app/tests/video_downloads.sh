@@ -9,6 +9,8 @@ import re,sys
 r=Path(sys.argv[1]);b=r/'test-output/downloads'
 h=(r/'gl/session.hpp').read_text();a=h.index('    void downloads_load(');z=h.index('    void live_load();',a)
 (b/'download_session_fields.hpp').write_text(h[a:z])
+wa=h.index('    struct WatchSub');wz=h.index('    void play_stream(',wa)
+(b/'download_watchsub_fields.hpp').write_text(h[wa:wz])
 s=(r/'gl/session_downloads.cpp').read_text().replace('#include "session.hpp"','#include "download_session_boundary.hpp"')
 (b/'session_downloads.cpp').write_text(s)
 profiles=(r/'gl/session_profiles.cpp').read_text()
@@ -21,17 +23,20 @@ la=session.index('void Session::load_library()');lz=session.index('void Session:
 with (b/'session_downloads.cpp').open('a') as f:
  f.write('\nnamespace sx {\n'+session[la:lz]+'\n}\n')
 watch=(r/'gl/session_watch.cpp').read_text();wa=watch.index('void Session::watch_save_progress(');wz=watch.index('\n// ---',wa)
+sa=watch.index('void Session::watch_load_saved_subtitles()');sz=watch.index('void Session::watch_load_addon_subtitles()',sa)
+with (b/'session_downloads.cpp').open('a') as f:
+ f.write('\nnamespace sx {\n'+watch[sa:sz]+'\n}\n')
 constant=re.search(r'constexpr double kSaveEvery = [^;]+;',watch).group()
 with (b/'session_downloads.cpp').open('a') as f:
  f.write('\nnamespace sx {\n'+constant+'\n'+session[a:z]+'\n'+watch[wa:wz]+'\n}\n')
 s=(r/'gl/session_browse.cpp').read_text();a=s.index('bool Session::saved_stream(');z=s.index('\nvoid Session::continue_press(',a)
 (b/'saved_stream.cpp').write_text('#include "download_session_boundary.hpp"\nnamespace sx {\n'+s[a:z]+'\n}\n')
 PY
-${HOST_CXX:-g++} -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread \
+${HOST_CXX:-g++} -std=c++20 -O1 -g -ffunction-sections -fdata-sections -DHAVE_FRIBIDI -Wall -Wextra -Werror -pthread \
   -I"$R/test-output/downloads" -I"$R/tests" -I"$R/ui" -I"$R/third_party/hui/src" -I"$R/gl" -I"$R/src" -I"$R/third_party" \
   "$R/tests/video_downloads_host.cpp" "$R/gl/video_downloads.cpp" "$R/gl/download_storage.cpp" \
   "$R/tests/download_session_host.cpp" "$R/test-output/downloads/session_downloads.cpp" "$R/test-output/downloads/saved_stream.cpp" "$R/gl/sports_hub.cpp" \
-  "$R/src/http.cpp" "$R/src/feature_http.cpp" "$R/src/util.cpp" \
-  $(pkg-config --cflags --libs libcurl openssl libavformat libavcodec libavutil) \
-  -o "$R/test-output/downloads/downloads-host"
+  "$R/src/http.cpp" "$R/src/feature_http.cpp" "$R/src/util.cpp" "$R/src/subtitles.cpp" "$R/src/bidi.cpp" "$R/src/stremio.cpp" \
+  $(pkg-config --cflags --libs libcurl openssl libavformat libavcodec libavutil fribidi) \
+  -Wl,--gc-sections -o "$R/test-output/downloads/downloads-host"
 python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host"

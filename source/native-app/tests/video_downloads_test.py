@@ -16,6 +16,8 @@ REQUESTS = []
 LOCK = threading.Lock()
 VIDEO = b''
 OTHER = ''
+COUNTS = {}
+SRT = '1\n00:00:00,000 --> 00:00:01,500\nSaved subtitle — مرحبا 日本語\n'
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -40,6 +42,28 @@ class Handler(http.server.BaseHTTPRequestHandler):
         route = self.path.split('?')[0]
         with LOCK:
             REQUESTS.append((self.command, self.path, dict(self.headers)))
+        if route.startswith('/subtitles/movie/'):
+            body = json.dumps({'subtitles': [{'id': 'fixture-caption', 'lang': 'eng',
+                 'url': 'http://' + self.headers['Host'] + '/captions'}]}).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            if not head:
+                self.wfile.write(body)
+            return
+        if route == '/captions':
+            body = SRT.encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/x-subrip; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            if not head:
+                self.wfile.write(body)
+            return
+        if route.startswith('/range-'):
+            self.range_file(route, head)
+            return
         if route == '/head405' and head:
             self.send_response(405)
             self.send_header('Content-Length', '0')
@@ -100,6 +124,55 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ssl.SSLError):
             pass
 
+    def range_file(self, route, head):
+        with LOCK:
+            previous = COUNTS.get(route, 0)
+            if not head:
+                COUNTS[route] = previous + 1
+        body = VIDEO * 100
+        etag = '"fixture-v1"'
+        if route == '/range-new-etag' and previous:
+            etag = '"fixture-v2"'
+            body = body[:-1] + bytes([body[-1] ^ 1])
+        if route == '/range-weak':
+            etag = 'W/' + etag
+        offset = 0
+        range_header = self.headers.get('Range', '')
+        status = 200
+        if range_header and route != '/range-ignore':
+            offset = int(range_header.removeprefix('bytes=').split('-')[0])
+            status = 206
+        total = len(body)
+        payload = body[offset:]
+        self.send_response(status)
+        self.send_header('Content-Type', 'video/mp4')
+        self.send_header('Content-Length', str(len(payload)))
+        self.send_header('Accept-Ranges', 'bytes')
+        if route != '/range-no-etag':
+            self.send_header('ETag', etag)
+        if status == 206:
+            start = offset + (1 if route == '/range-bad' else 0)
+            self.send_header('Content-Range', f'bytes {start}-{total-1}/{total}')
+        self.end_headers()
+        if head:
+            return
+        drop = route in ('/range-drop', '/range-ignore', '/range-bad', '/range-new-etag', '/range-no-etag', '/range-weak') and previous == 0
+        if route == '/range-twice':
+            drop = previous < 2
+        if drop:
+            payload = payload[:len(payload)//3]
+            self.close_connection = True
+        try:
+            if route == '/range-slow':
+                for start in range(0, len(payload), 4096):
+                    self.wfile.write(payload[start:start+4096])
+                    self.wfile.flush()
+                    time.sleep(.005)
+            else:
+                self.wfile.write(payload)
+        except (BrokenPipeError, ConnectionResetError, ssl.SSLError):
+            pass
+
 
 def server(tls=None):
     s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
@@ -148,6 +221,7 @@ class Downloads(unittest.TestCase):
         self.profile = Path(self.temp.name)
         with LOCK:
             REQUESTS.clear()
+            COUNTS.clear()
 
     def tearDown(self):
         self.temp.cleanup()
@@ -195,6 +269,8 @@ class Downloads(unittest.TestCase):
         self.assertEqual(r['offlineStartupChecks'], 9)
         self.assertEqual(r['offlineProgressChecks'], 3)
         self.assertEqual(r['reconnectProgressChecks'], 6)
+        self.assertEqual(r['queueChecks'], 8)
+        self.assertEqual(r['savedSubtitleSessionChecks'], 4)
 
     def test_fallback_range_probe_uses_total_length(self):
         r = self.call(**self.args(route='/head405'))
@@ -244,7 +320,7 @@ class Downloads(unittest.TestCase):
     def test_truncated_download_is_never_ready(self):
         r = self.call(**self.args(route='/short'))
         self.assertFalse(r['ok'])
-        self.assertEqual(r['items'][0]['status'], 'failed')
+        self.assertEqual(r['items'][0]['status'], 'interrupted')
         self.assertFalse(list(self.library.glob('*.video')))
 
     def test_size_change_between_probe_and_get_is_rejected(self):
@@ -281,7 +357,7 @@ class Downloads(unittest.TestCase):
         r = self.call(**self.args(action='list'))
         self.assertEqual(r['items'][0]['status'], 'interrupted')
         self.assertFalse(r['available'])
-        self.assertFalse(list(self.library.glob('*.part')))
+        self.assertTrue(list(self.library.glob('*.part')))
 
     def test_profiles_do_not_share_files_or_library(self):
         self.assertTrue(self.call(**self.args())['ok'])
@@ -349,6 +425,145 @@ class Downloads(unittest.TestCase):
                 self.assertFalse(self.call(**self.args(route=route))['probe_ok'])
         with LOCK:
             self.assertLessEqual(sum(route == '/redirect-loop' for _, route, _ in REQUESTS), 18)
+
+
+    def range_requests(self):
+        with LOCK:
+            return [h for method, route, h in REQUESTS if method == 'GET' and route.startswith('/range-')]
+
+    def test_disconnect_resumes_with_validated_range_and_exact_video(self):
+        r = self.call(**self.args(route='/range-drop'))
+        self.assertTrue(r['ok'])
+        rows = self.range_requests()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1]['If-Range'], '"fixture-v1"')
+        self.assertTrue(rows[1]['Range'].startswith('bytes='))
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), VIDEO*100)
+
+    def test_multiple_disconnects_are_bounded_and_keep_exact_bytes(self):
+        r = self.call(**self.args(route='/range-twice'))
+        self.assertTrue(r['ok'])
+        self.assertEqual(len(self.range_requests()), 3)
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), VIDEO*100)
+
+    def test_ignored_range_restarts_without_appending_a_second_file(self):
+        r = self.call(**self.args(route='/range-ignore'))
+        self.assertTrue(r['ok'])
+        rows = self.range_requests()
+        self.assertEqual(len(rows), 3)
+        self.assertIn('Range', rows[1])
+        self.assertNotIn('Range', rows[2])
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), VIDEO*100)
+
+    def test_invalid_content_range_never_publishes_or_changes_partial(self):
+        r = self.call(**self.args(route='/range-bad'))
+        self.assertFalse(r['ok'])
+        partial = (self.library/('a'*32+'.part')).read_bytes()
+        self.assertEqual(partial, (VIDEO*100)[:len(partial)])
+        self.assertEqual(len(self.range_requests()), 2)
+        self.assertFalse(r['available'])
+
+    def test_changed_etag_discards_owned_partial_and_restarts(self):
+        r = self.call(**self.args(route='/range-new-etag'))
+        self.assertTrue(r['ok'])
+        self.assertTrue(all('Range' not in h for h in self.range_requests()))
+        body = VIDEO*100
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), body[:-1]+bytes([body[-1]^1]))
+
+    def test_absent_or_weak_validator_restarts_without_range(self):
+        for route in ['/range-no-etag', '/range-weak']:
+            with self.subTest(route=route):
+                self.temp.cleanup()
+                self.temp = tempfile.TemporaryDirectory(prefix='nuvio-range-no-validator-')
+                self.profile = Path(self.temp.name)
+                with LOCK:
+                    REQUESTS.clear()
+                r = self.call(**self.args(route=route))
+                self.assertTrue(r['ok'])
+                self.assertTrue(all('Range' not in h for h in self.range_requests()))
+
+    def test_paused_download_survives_process_restart_and_resumes(self):
+        url = self.base + '/range-slow?token=private-fixture-token'
+        first = self.call(**self.args(url=url, pause_after=8192))
+        self.assertFalse(first['ok'])
+        self.assertEqual(first['items'][0]['status'], 'interrupted')
+        saved = (self.library/('a'*32+'.part')).stat().st_size
+        self.assertGreater(saved, 0)
+        self.assertFalse(first['available'])
+        raw = (self.library/'library.json').read_text()
+        self.assertNotIn('private-fixture-token', raw)
+        self.assertNotIn(self.base, raw)
+        with LOCK:
+            REQUESTS.clear()
+        second = self.call(**self.args(url=url))
+        self.assertTrue(second['ok'])
+        rows = self.range_requests()
+        self.assertEqual(rows[0]['Range'], f'bytes={saved}-')
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), VIDEO*100)
+
+    def test_different_source_query_never_appends_to_old_partial(self):
+        first = self.call(**self.args(route='/range-slow?asset=one', pause_after=8192))
+        self.assertFalse(first['ok'])
+        with LOCK:
+            REQUESTS.clear()
+        self.assertTrue(self.call(**self.args(route='/range-slow?asset=two'))['ok'])
+        self.assertNotIn('Range', self.range_requests()[0])
+
+    def test_queue_reserves_quota_and_keeps_source_secrets_out_of_metadata(self):
+        a = self.call(**self.args(action='enqueue', route='/file?token=queue-secret'))
+        self.assertTrue(a['ok'])
+        self.assertEqual(a['items'][0]['status'], 'queued')
+        b = self.call(**self.args(action='enqueue', id='b'*32, quota=len(VIDEO)*2-1))
+        self.assertFalse(b['ok'])
+        self.assertEqual(len(b['items']), 1)
+        self.assertNotIn('queue-secret', (self.library/'library.json').read_text())
+        self.assertFalse(list(self.library.glob('*.part')))
+
+    def test_saved_subtitles_reload_offline_private_and_profile_scoped(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        result = self.call(**self.args(action='save-subtitle', text=SRT))
+        self.assertTrue(result['ok'])
+        files = list(self.library.glob('*.subtitle'))
+        self.assertEqual(len(files), 1)
+        self.assertEqual(files[0].stat().st_mode & 0o777, 0o600)
+        self.assertEqual(files[0].read_text(), SRT)
+        offline = self.call(**self.args(action='subtitles', url=''))
+        self.assertEqual(offline['subtitles'][0]['text'], SRT)
+        other = self.profile/'another-profile'
+        other.mkdir()
+        self.assertEqual(self.call(**self.args(action='subtitles', profile=str(other), url=''))['subtitles'], [])
+        self.assertNotIn(self.base, (self.library/'library.json').read_text())
+
+    def test_subtitle_validation_size_quota_and_video_preservation(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        for text in ['<html>denied</html>', '', 'x'*(8*1024*1024+1)]:
+            self.assertFalse(self.call(**self.args(action='save-subtitle', text=text))['ok'])
+        self.assertFalse(self.call(**self.args(action='save-subtitle', text=SRT, quota=len(VIDEO)))['ok'])
+        self.assertTrue(self.call(**self.args(action='decode'))['ok'])
+        self.assertFalse(list(self.library.glob('*.subtitle')))
+
+    def test_subtitle_corruption_and_symlinks_are_rejected_before_video_delete(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        self.assertTrue(self.call(**self.args(action='save-subtitle', text=SRT))['ok'])
+        file = next(self.library.glob('*.subtitle'))
+        file.write_text('X'*file.stat().st_size)
+        self.assertEqual(self.call(**self.args(action='subtitles'))['subtitles'], [])
+        file.unlink()
+        keep = self.profile/'keep.txt'
+        keep.write_text('untouched')
+        file.symlink_to(keep)
+        self.assertFalse(self.call(**self.args(action='erase'))['ok'])
+        self.assertEqual(keep.read_text(), 'untouched')
+        self.assertTrue((self.library/('a'*32+'.video')).exists())
+
+    def test_subtitle_limit_and_delete_remove_only_owned_files(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        for i in range(4):
+            self.assertTrue(self.call(**self.args(action='save-subtitle', text=SRT+str(i)))['ok'])
+        self.assertFalse(self.call(**self.args(action='save-subtitle', text=SRT+'fifth'))['ok'])
+        self.assertTrue(self.call(**self.args(action='erase'))['ok'])
+        self.assertFalse(list(self.library.glob('*.subtitle')))
+        self.assertFalse(list(self.library.glob('*.video')))
 
 
 if __name__ == '__main__':
