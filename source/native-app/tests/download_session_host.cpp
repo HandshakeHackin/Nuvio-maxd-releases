@@ -254,6 +254,14 @@ json download_session_regressions(const json &args) {
   queued.downloads_start(qr,extra,qp);assert(queued.download_sources_.size()==20);
   queued.downloads_reset();assert(queued.download_sources_.empty()&&queued.download_queue_.empty());
 
+  Session toggled;
+  toggled.profile_dir_=cached_download_path+"/toggle-profile";assert(make_dirs(toggled.profile_dir_));
+  toggled.downloads_load({{"video_downloads",{{"enabled",true}}}});
+  toggled.downloads_start(qr,ticket('a'),qp);toggled.downloads_toggle();toggled.downloads_toggle();
+  toggled.downloads_start(qr,ticket('b'),qp);toggled.finish();
+  assert(!toggled.download_queue_paused_ && toggled.download_queue_.empty() && toggled.download_sources_.empty());
+  assert(toggled.downloads_store_->entries().back().status=="ready");
+
   Session captions;
   captions.profile_dir_=cached_download_path+"/caption-profile";assert(make_dirs(captions.profile_dir_));
   captions.downloads_load({{"video_downloads",{{"enabled",true}}}});
@@ -268,12 +276,14 @@ json download_session_regressions(const json &args) {
   const auto subs=captions.downloads_store_->subtitles(saved_video.id);assert(subs.size()==1);
   captions.w_offline_=true;captions.offline_downloads_mode_=true;captions.profile_ready_=false;
   captions.w_stream_.url=std::string(downloads::scheme)+saved_video.id;
-  captions.watch_load_saved_subtitles();
+  captions.watch_load_saved_subtitles();captions.finish();
   assert(captions.w_subs_.size()==1 && !captions.w_subs_[0].cues.empty() && captions.jobs.empty());
   assert(captions.player_.renderer.text==subs[0].text && captions.auto_subtitle_calls==1);
   captions.downloads_subtitles(saved_video);assert(captions.jobs.empty());
-  captions.downloads_reset();++captions.profile_generation_;captions.w_subs_.clear();captions.watch_load_saved_subtitles();
+  captions.w_subs_.clear();captions.watch_load_saved_subtitles();++captions.w_gen_;captions.finish();
   assert(captions.w_subs_.empty());
-  return {{"ok", true}, {"sessionChecks", 8}, {"offlineStartupChecks", 9}, {"offlineProgressChecks", 3}, {"reconnectProgressChecks", 6}, {"queueChecks",8}, {"savedSubtitleSessionChecks",4}};
+  captions.watch_load_saved_subtitles();captions.downloads_reset();++captions.profile_generation_;captions.finish();
+  assert(captions.w_subs_.empty());
+  return {{"ok", true}, {"sessionChecks", 8}, {"offlineStartupChecks", 9}, {"offlineProgressChecks", 3}, {"reconnectProgressChecks", 6}, {"queueChecks",9}, {"savedSubtitleSessionChecks",5}};
 }
 } // namespace sx

@@ -47,6 +47,7 @@ struct Session {
   std::vector<WatchSub> w_subs_;
   ::Stream w_stream_;
   bool w_menu_dirty_=false;
+  int w_gen_=0;
   int auto_subtitle_calls=0;
   void watch_auto_subtitles(){++auto_subtitle_calls;}
   std::vector<std::shared_ptr<::Addon>> addons_;

@@ -1562,16 +1562,27 @@ void Session::watch_select_sub(int index)
 
 void Session::watch_load_saved_subtitles() {
     if(!w_offline_ || !downloads_store_ || !starts_with(w_stream_.url,downloads::scheme))return;
-    const auto id=w_stream_.url.substr(std::char_traits<char>::length(downloads::scheme));
-    for(const auto &saved:downloads_store_->subtitles(id)) {
-        WatchSub sub;sub.label=std::string(i18n::tr("Saved subtitles"))+" · "+saved.label;sub.lang=saved.lang;
-        sub.url="maxd-saved-subtitle://"+saved.id;sub.rich_text=saved.text;
-        sub.cues=parse_subtitle_file(saved.text);if(sub.cues.empty())continue;
-        sub.rich_id=-2-int(w_subs_.size());
-        if(!player_.subtitle_renderer().external(sub.rich_id,sub.rich_text,sub.lang))sub.rich_id=-1;
-        w_subs_.push_back(std::move(sub));
-    }
-    watch_auto_subtitles();w_menu_dirty_=true;
+    const auto store=downloads_store_;const auto url=w_stream_.url;const auto gen=w_gen_;
+    const auto id=url.substr(std::char_traits<char>::length(downloads::scheme));
+    bg<std::vector<WatchSub>>([store,id] {
+        std::vector<WatchSub> tracks;
+        for(auto &saved:store->subtitles(id)) {
+            WatchSub sub;sub.label=saved.label;sub.lang=saved.lang;
+            sub.url="maxd-saved-subtitle://"+saved.id;sub.rich_text=std::move(saved.text);
+            sub.cues=parse_subtitle_file(sub.rich_text);if(sub.cues.empty())continue;
+            tracks.push_back(std::move(sub));
+        }
+        return tracks;
+    },[this,url,gen](std::vector<WatchSub> &tracks) {
+        if(gen!=w_gen_ || url!=w_stream_.url || !w_offline_)return;
+        for(auto &sub:tracks) {
+            sub.label=std::string(i18n::tr("Saved subtitles"))+" · "+sub.label;
+            sub.rich_id=-2-int(w_subs_.size());
+            if(!player_.subtitle_renderer().external(sub.rich_id,sub.rich_text,sub.lang))sub.rich_id=-1;
+            w_subs_.push_back(std::move(sub));
+        }
+        watch_auto_subtitles();w_menu_dirty_=true;
+    });
 }
 
 void Session::watch_load_addon_subtitles()

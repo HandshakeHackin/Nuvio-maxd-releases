@@ -22,6 +22,12 @@ No companion PC app is required.
 
 ## Next build: offline startup
 
+The upcoming **1.0.1.13 test build** adds a download queue, recovery of
+interrupted downloads and saved subtitle files for offline playback. Add movie
+or episode sources to the queue, pause/resume from Downloads, and choose
+**Save subtitles** on a completed video before going offline. Keep Max'd open
+while files download. [Setup and limits](source/native-app/OFFLINE_DOWNLOADS.md).
+
 The 1.0.1.12 candidate adds **Play saved downloads** after restarting without
 an account-service connection. It opens completed movies and episodes from the
 last selected unlocked profile and keeps resume locally. PIN-protected profiles

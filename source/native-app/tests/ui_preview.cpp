@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
     }else if(mode=="downloads"){
         bool visible=true;env.downloads_visible=&visible;env.sports_visible=&visible;env.torrents_visible=&visible;env.iptv_visible=&visible;env.media_servers_visible=&visible;
         sx::AddonsContent content;sx::Addon header;header.name=sx::i18n::tr("Downloads");header.initial="D";header.version="3.40 GB / 20.00 GB";header.description=sx::i18n::tr("Movies and episodes saved on this PS5. Keep Max'd open until downloads finish.");content.items.push_back(header);
-        for(const auto& pair:std::vector<std::pair<std::string,std::string>>{{"A Quiet Evening","Ready offline"},{"The Journey · S2 E3","Downloading"},{"Night Skies","Interrupted"}}){sx::Addon row;row.name=pair.first;row.initial=row.name.substr(0,1);row.version=std::string(sx::i18n::tr(pair.second.c_str()))+" · 1.70 GB";row.description=sx::i18n::tr("Select to play offline, cancel or delete.");row.colour=pair.second=="Ready offline"?0x138b69:0x334b75;content.items.push_back(row);}
+        for(const auto& pair:std::vector<std::pair<std::string,std::string>>{{"A Quiet Evening","Ready offline"},{"The Journey · S2 E3","Downloading"},{"Night Skies","Interrupted"},{"Tomorrow’s Adventure","Queued"}}){sx::Addon row;row.name=pair.first;row.initial=row.name.substr(0,1);row.version=std::string(sx::i18n::tr(pair.second.c_str()))+" · 1.70 GB";row.description=sx::i18n::tr("Select to play offline, cancel or delete.");row.colour=pair.second=="Ready offline"?0x138b69:0x334b75;content.items.push_back(row);}
         sx::Addons page(env,sx::Page::downloads);page.set_content(&content);page.enter();hui::InputFrame idle;for(int n=0;n<90;++n)page.update(idle,1.0f/60);hui::gfx::BackdropSpec backdrop;page.draw(list,backdrop);
         env.downloads_visible=env.sports_visible=env.torrents_visible=env.iptv_visible=env.media_servers_visible=nullptr;
     }else if(mode=="offline-downloads"){
@@ -133,6 +133,12 @@ int main(int argc, char** argv) {
         d.options={sx::i18n::tr("Play saved downloads"),sx::i18n::tr("Retry profiles"),sx::i18n::tr("Cancel")};
         d.message=sx::i18n::tr("Play saved movies and episodes from the last unlocked profile on this PS5.");
         sx::draw_dropdown(list,env,d,1);
+    }else if(mode=="download-queue"){
+        sx::DropdownState d;d.title=sx::i18n::tr("Download queue");d.options={sx::i18n::tr("Resume queue"),sx::i18n::tr("Download storage limit")};
+        d.message=sx::i18n::tr("Download queue: select sources for movies or episodes; files download one at a time.");sx::draw_dropdown(list,env,d,1);
+    }else if(mode=="download-subtitles"){
+        sx::DropdownState d;d.title=sx::i18n::tr("Save subtitles");d.options={"English · OpenSubtitles","Arabic · OpenSubtitles","Japanese · OpenSubtitles","Korean · OpenSubtitles"};
+        d.message=sx::i18n::tr("Save subtitle files from Downloads before going offline.");sx::draw_dropdown(list,env,d,1);
     }else if(mode=="download-confirm"){
         sx::DropdownState d;d.title=sx::i18n::tr("Save video offline");d.options={sx::i18n::tr("Download video"),sx::i18n::tr("Cancel")};d.message="The Journey · S2 E3 · 1.70 GB\n"+std::string(sx::i18n::tr("Movies and episodes saved on this PS5. Keep Max'd open until downloads finish."));sx::draw_dropdown(list,env,d,1);
     }else if(mode=="playlist-refresh") {

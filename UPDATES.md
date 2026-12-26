@@ -1,5 +1,20 @@
 # 1.0.1.12 — offline movie and episode access
 
+## 1.0.1.13 test candidate — download queue, recovery and saved subtitles
+
+- Queue up to 20 selected movie/episode sources; download one file at a time.
+- Pause/resume the queue and retain private partial files across interruptions.
+- Retry connection failures up to three times. Resume only with compatible byte
+  ranges, an unchanged strong validator and the same final source URL; restart
+  or stop safely when the source changes.
+- Save up to four validated subtitle files per completed video and play them
+  offline through the normal subtitle picker.
+- Keep per-profile files, quotas, cancellation, atomic completion and offline
+  startup/PIN behavior. No source URLs or request headers are persisted.
+- After an app restart, select fresh sources for queued or interrupted files.
+- Test candidate: physical PS5 behavior remains unconfirmed. Dependencies unchanged.
+
+
 Movie and individual-episode downloads already use private PS5 storage. This
 candidate adds access after restarting without an account-service connection:
 **Play saved downloads** opens completed files from the last selected unlocked

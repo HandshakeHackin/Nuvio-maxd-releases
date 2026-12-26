@@ -615,11 +615,15 @@ shows progress, offline playback, cancellation and deletion. This build saves
 complete direct files and cached debrid file links in this PS5's saved storage,
 separately for each profile. Set the storage limit in Settings; completed videos
 are never automatically deleted. Keep the app open until finished. Completed
-videos survive a restart; an interrupted download needs its source selected again.
-Live channels, streaming playlists and USB download storage are not included.
+videos survive a restart. Version 1.0.1.13 queues up to 20 selected sources,
+keeps private partial files and retries recoverable connection failures. Choose
+fresh sources after an app restart; compatible partial files are reused. Live
+channels, streaming playlists and USB download storage are not included.
 
-Embedded audio/subtitle tracks remain in the saved video. Separate addon subtitle
-files are not downloaded; choose an embedded-subtitle source when needed offline.
+Embedded audio/subtitle tracks remain in the video. Choose **Downloads → a
+completed video → Save subtitles** to save selected external captions before
+going offline. See [offline downloads](OFFLINE_DOWNLOADS.md) for queue controls,
+recovery, storage limits and supported subtitle files.
 
 
 ### Pick for Me

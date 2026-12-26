@@ -401,7 +401,7 @@ void Session::downloads_pump() {
       if(profile!=profile_generation_ || download_job_!=job)return;
       download_job_.reset();
       if(!downloads_visible){downloads_build();return;}
-      if(!ok && !job->discard && (job->interrupted || job->cancel)) {
+      if(!ok && !job->discard && (job->interrupted || job->cancel) && download_sources_.count(id)) {
         download_queue_paused_=true;
         if(std::find(download_queue_.begin(),download_queue_.end(),id)==download_queue_.end())download_queue_.insert(download_queue_.begin(),id);
       } else {
@@ -478,6 +478,7 @@ void Session::downloads_activate(int index) {
     open_dropdown(i18n::tr("Download queue"),
       {i18n::tr(download_queue_paused_?"Resume queue":"Pause queue"),i18n::tr("Download storage limit")},0,
       [this](int n){if(n==0){download_queue_paused_=!download_queue_paused_;if(download_queue_paused_&&download_job_)download_job_->cancel=true;downloads_pump();downloads_build();}else if(n==1)downloads_limit();});
+    dropdown.message=i18n::tr("Download queue: select sources for movies or episodes; files download one at a time.");
     return;
   }
   if (index < 1 || size_t(index - 1) >= download_rows_.size())
@@ -555,6 +556,7 @@ void Session::downloads_subtitles(const downloads::Entry &entry) {
     open_dropdown(i18n::tr("Save subtitles"),labels,0,[this,profile,entry,tracks](int n){
       if(profile==profile_generation_ && n>=0 && n<int(tracks.size()))downloads_save_subtitle(entry,tracks[size_t(n)]);
     });
+    dropdown.message=i18n::tr("Save subtitle files from Downloads before going offline.");
   });
 }
 void Session::downloads_save_subtitle(const downloads::Entry &entry,const SubtitleTrack &track) {

@@ -42,9 +42,9 @@ if [ -z "${PREVIEW_MODES:-}" ]; then
     modes+=(watched-movie watched-movie-unmarked watched-home watched-person)
     modes+=(search-field-focus controller-mapping controller-actions controller-mapped-hints controller-top-nav)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-search-field-focus" "$language-controller-mapping" "$language-controller-actions");done
-    modes+=(game-panel game-panel-stats game-panel-hidden downloads download-confirm offline-downloads pick-for-me pick-for-me-result pick-for-me-busy pick-for-me-empty pick-for-me-all-nav pick-for-me-sports ar-pick-for-me-all-nav ja-pick-for-me-all-nav ko-pick-for-me-all-nav)
+    modes+=(game-panel game-panel-stats game-panel-hidden downloads download-confirm offline-downloads download-queue download-subtitles pick-for-me pick-for-me-result pick-for-me-busy pick-for-me-empty pick-for-me-all-nav pick-for-me-sports ar-pick-for-me-all-nav ja-pick-for-me-all-nav ko-pick-for-me-all-nav)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-pick-for-me" "$language-pick-for-me-result");done
-    for language in de es fr ar zh-Hans ja ko;do modes+=("$language-game-panel" "$language-downloads" "$language-download-confirm" "$language-offline-downloads");done
+    for language in de es fr ar zh-Hans ja ko;do modes+=("$language-game-panel" "$language-downloads" "$language-download-confirm" "$language-offline-downloads" "$language-download-queue" "$language-download-subtitles");done
     modes+=(age-movie age-series age-fallback age-missing age-country ar-age-country ar-age-movie zh-Hans-age-series ja-age-movie ko-age-series)
     modes+=(integrity-warning integrity-credits integrity-verified)
     modes+=(start-page channel-options backup-channels hidden-channels)
