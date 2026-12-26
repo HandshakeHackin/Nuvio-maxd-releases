@@ -1,0 +1,68 @@
+{
+  "publicationCommit": "d1cf39c0df96e6305d499b3271a882b4f2a23fa1",
+  "sourceCommit": "b9875eff7784e2ded32155b3f38e6a17742a0686",
+  "checkedAt": "2026-12-26T21:07:06.042209+00:00",
+  "allPublicDownloadsMatch": true,
+  "files": {
+    "ARTIFACT_VERIFICATION.json": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/ARTIFACT_VERIFICATION.json",
+      "bytes": 906,
+      "sha256": "99a7e75acbd9a66fa3dc02ad2b0dd3e1fbfad181048270aa7da44f62b0db06b0",
+      "matchesVerifiedLocalFile": true
+    },
+    "BUILD_VERIFICATION.json": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/BUILD_VERIFICATION.json",
+      "bytes": 5996,
+      "sha256": "5bb68b32209e5f0c96a31c320728f15bcd14bfbe069dc9b4a1d82234e628606e",
+      "matchesVerifiedLocalFile": true
+    },
+    "CI_VERIFICATION.json": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/CI_VERIFICATION.json",
+      "bytes": 3973,
+      "sha256": "e0bf1d13ff5dbd622bcbd27af00aed97d877e2cbb1a030eba62702c8ae840232",
+      "matchesVerifiedLocalFile": true
+    },
+    "COMPILATION_PROVENANCE.json": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/COMPILATION_PROVENANCE.json",
+      "bytes": 514,
+      "sha256": "0e0832092e4423c0f60262705734de13ab4d5375d1a8b510e0c50da852e132ca",
+      "matchesVerifiedLocalFile": true
+    },
+    "NuvioMaxd-1.0.1.13-source.tar.gz": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/NuvioMaxd-1.0.1.13-source.tar.gz",
+      "bytes": 48129637,
+      "sha256": "602e35fcf87904203c29d11b0b6d6479fcf6f74ea88bfbe0ecf5102593aa8edf",
+      "matchesVerifiedLocalFile": true
+    },
+    "PPSA99288.ffpfsc": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/PPSA99288.ffpfsc",
+      "bytes": 50790400,
+      "sha256": "aa068e6b65f1805c6975ebb60ea983054825a1e88df3e37cbe1624f3f4295fc7",
+      "matchesVerifiedLocalFile": true
+    },
+    "PPSA99288.zip": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/PPSA99288.zip",
+      "bytes": 48319668,
+      "sha256": "f01929afb0c0187a9adefe7efca5d9d4a2c1e52f7e522ceef41ec86aa520085f",
+      "matchesVerifiedLocalFile": true
+    },
+    "README.md": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/README.md",
+      "bytes": 4057,
+      "sha256": "1c520232e6d5b62b7da270a603d747c270a6185390ec48332d708338d3b1f28b",
+      "matchesVerifiedLocalFile": true
+    },
+    "SHA256SUMS.txt": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/SHA256SUMS.txt",
+      "bytes": 795,
+      "sha256": "9b8dc2e64533be657fe390c29c82fb5baa138388f383d4bf048f5bf8d2fe1b17",
+      "matchesVerifiedLocalFile": true
+    },
+    "TARGETED_VERIFICATION.json": {
+      "url": "https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/TARGETED_VERIFICATION.json",
+      "bytes": 2025,
+      "sha256": "8a88fd470a4716960c50687e7ffd3d721927af1342884917cf906a10007756b4",
+      "matchesVerifiedLocalFile": true
+    }
+  }
+}
