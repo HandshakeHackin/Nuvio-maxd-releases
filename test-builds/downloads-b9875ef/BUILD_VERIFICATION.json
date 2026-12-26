@@ -1,0 +1,200 @@
+{
+  "version": "1.0.1.13-native",
+  "sourceCommit": "b9875eff7784e2ded32155b3f38e6a17742a0686",
+  "contentVersion": "07.001.013",
+  "titleId": "PPSA99288",
+  "delivery": "Versioned branch test build; no app Release or store update",
+  "completeNativeCompilationPassed": true,
+  "compiledFromSameCleanSource": true,
+  "exactSourceHostedCi": {
+    "headSha": "b9875eff7784e2ded32155b3f38e6a17742a0686",
+    "queriedByExactCommit": true,
+    "triggerEvent": "push",
+    "runId": 52004287897,
+    "runUrl": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/52004287897",
+    "status": "completed",
+    "conclusion": "success",
+    "verifiedAt": "2026-12-26T21:05:05.333Z",
+    "jobs": [
+      {
+        "id": 160791558907,
+        "name": "account-and-transport",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 52004287897,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Install host dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Build pinned QuickJS provider test engine",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Test account, catalogs, stream cards, navigation, decoder setup and GPU video",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Check Plex and existing media-server connections",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Render controller dialogs and update guidance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Check whitespace",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 160791559296,
+        "name": "vlc-playback",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 52004287897,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Install real VLC and codec development libraries",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Test VLC file playback, authenticated HTTP/HLS, seeking and cancellation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      }
+    ],
+    "renderedUiScenes": 414,
+    "allRenderedGlErrorsZero": true,
+    "accountTests": 101,
+    "downloadTests": 33,
+    "reportedPythonTestSuiteCounts": [
+      3,
+      20,
+      14,
+      4,
+      4,
+      12,
+      101,
+      33
+    ],
+    "finalCommitSeenInBothJobLogs": true
+  },
+  "targetedDownloadTests": 33,
+  "productionQueueCases": 9,
+  "productionSavedSubtitleCases": 7,
+  "localMenuScenesWithoutGlErrors": 414,
+  "hostedUiScenesWithoutGlErrors": 414,
+  "coreLocales": 8,
+  "catalogTests": 12,
+  "glyphRasters": 4902,
+  "shutdownOrderingPassed": true,
+  "localFullSuiteCompleted": false,
+  "localFullSuiteLimitation": "Preserved workspace disk is full; legacy fixtures hardcode /tmp. Localization fixture ran with only its temporary path changed. Full exact-source suite passed on GitHub.",
+  "dependencyVersionsUnchanged": true,
+  "trackedComponents": 47,
+  "dependencyHashesVerifiedBeforeAndAfterBuild": true,
+  "zipContainsPPSA99288EbootBin": true,
+  "zipAllFilesVerified": 198,
+  "nativeImageDeepExtractionMatches": true,
+  "sourceArchiveMatchesCommit": true,
+  "sourceArchiveFilesVerified": 1284,
+  "providerBundlesVerified": 20,
+  "signedRelease": false,
+  "hardwareVerified": false,
+  "artifacts": {
+    "PPSA99288.zip": {
+      "bytes": 48319668,
+      "sha256": "f01929afb0c0187a9adefe7efca5d9d4a2c1e52f7e522ceef41ec86aa520085f"
+    },
+    "PPSA99288.ffpfsc": {
+      "bytes": 50790400,
+      "sha256": "aa068e6b65f1805c6975ebb60ea983054825a1e88df3e37cbe1624f3f4295fc7"
+    },
+    "NuvioMaxd-1.0.1.13-source.tar.gz": {
+      "bytes": 48129637,
+      "sha256": "602e35fcf87904203c29d11b0b6d6479fcf6f74ea88bfbe0ecf5102593aa8edf"
+    }
+  }
+}

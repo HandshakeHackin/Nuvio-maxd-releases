@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "b9875eff7784e2ded32155b3f38e6a17742a0686",
+  "downloadTestsPassed": 33,
+  "productionQueueCases": 9,
+  "productionSavedSubtitleCases": 7,
+  "productionOfflineStartupCases": 9,
+  "productionLocalProgressCases": 3,
+  "productionReconnectCases": 6,
+  "menuScenes": 414,
+  "menuGlErrorsZero": true,
+  "coreLocales": 8,
+  "catalogTests": 12,
+  "glyphRasters": 4902,
+  "shutdownOrderingPassed": true,
+  "localizationCancellationFixtureTmpAdaptation": {
+    "reason": "Existing fixture hardcodes /tmp; preserved workspace disk is full",
+    "productionCodeChanged": false,
+    "fixtureSource": "source/native-app/tests/localization_cancel.cpp",
+    "originalSha256": "e03d2d2e0a07ad1f2191d02b1e903aac53168b00000c6c032e2dfbbdb3162c05",
+    "adaptedSha256": "ab7e5f30ffe3d1d0f4a8b8152309193c9f947dd96a2b19b319dc93e0535aff1d",
+    "onlyChange": "temporary directory prefix moved to task RAM tmp",
+    "downloadChecksAlreadyPassed": 33,
+    "noSourceChangedAfterPassingDownloadRun": true
+  },
+  "pinnedDependencyVersionsUnchanged": true,
+  "hardwareVerified": false,
+  "fullLocalSuiteRun": false,
+  "fullSuiteUsesExactCommitGitHubActions": true,
+  "staleSubtitleLookupDialogsRejected": true,
+  "localUiChecksBeforeFinalLookupGuard": false,
+  "localUiCheckScope": "Complete final-source menu matrix, including eight-language queue/subtitle scenes",
+  "sportsFixturePassed": true,
+  "sportsFixtureScopeCorrected": true,
+  "initialFeatureMenuScenes": 51,
+  "additionalCompatibilityChecks": [
+    "continue_watching",
+    "episode",
+    "subtitle_sync_session",
+    "playback_recovery",
+    "instant_playback",
+    "library_artwork"
+  ],
+  "localUiResume": {
+    "sourceCommit": "b9875eff7784e2ded32155b3f38e6a17742a0686",
+    "initialExit": 134,
+    "missingFixture": "test-output/live-health-session/ui-scenes.json",
+    "fixtureGeneratedBy": "tests/live_health_session.sh",
+    "initialCompletedScenes": 329,
+    "remainingScenes": 85,
+    "productionCodeChanged": false,
+    "sameCompiledPreviewBinary": true
+  }
+}

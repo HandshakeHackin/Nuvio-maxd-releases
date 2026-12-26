@@ -1,0 +1,28 @@
+{
+  "scope": "Artifact verification; exact-source hosted CI recorded separately",
+  "version": "1.0.1.13-native",
+  "sourceCommit": "b9875eff7784e2ded32155b3f38e6a17742a0686",
+  "sourceDirty": false,
+  "files": 198,
+  "sourceFiles": 1284,
+  "signedRelease": false,
+  "zipAllFilesMatch": true,
+  "nativeImageDeepExtractionMatches": true,
+  "sourceArchiveMatchesCommit": true,
+  "providerBundlesVerified": 20,
+  "hostChecksRecordedSeparately": true,
+  "artifacts": {
+    "PPSA99288.zip": {
+      "bytes": 48319668,
+      "sha256": "f01929afb0c0187a9adefe7efca5d9d4a2c1e52f7e522ceef41ec86aa520085f"
+    },
+    "PPSA99288.ffpfsc": {
+      "bytes": 50790400,
+      "sha256": "aa068e6b65f1805c6975ebb60ea983054825a1e88df3e37cbe1624f3f4295fc7"
+    },
+    "NuvioMaxd-1.0.1.13-source.tar.gz": {
+      "bytes": 48129637,
+      "sha256": "602e35fcf87904203c29d11b0b6d6479fcf6f74ea88bfbe0ecf5102593aa8edf"
+    }
+  }
+}

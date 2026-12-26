@@ -1,0 +1,14 @@
+{
+  "compiledCommit": "b9875eff7784e2ded32155b3f38e6a17742a0686",
+  "sourceCommit": "b9875eff7784e2ded32155b3f38e6a17742a0686",
+  "sourceDirty": false,
+  "fullAppRecompiledFromFinalSource": true,
+  "completeNativeBuildExit": 0,
+  "ebootSha256": "7e44ac12f0ed8629b62afe80c293c83d07b9e3c1d56cec6914d131f4d9d8e521",
+  "dependenciesReverifiedAfterBuild": true,
+  "originalWorkspacesAndToolchainsPreserved": true,
+  "parentCandidatesRetained": [
+    "output at source2771a3d",
+    "output-final at source8f8e85b"
+  ]
+}
