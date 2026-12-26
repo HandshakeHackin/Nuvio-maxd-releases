@@ -7,7 +7,7 @@ python3 - "$R" "$B" <<'PYGEN'
 from pathlib import Path
 import sys
 r,b=map(Path,sys.argv[1:]);h=(r/'gl/session.hpp').read_text()
-(b/'sports_session_fields.hpp').write_text(h[h.index('    bool sports_valid('):h.index('    void live_load();')])
+(b/'sports_session_fields.hpp').write_text(h[h.index('    bool sports_valid('):h.index('    void downloads_load(')])
 source=(r/'gl/session.cpp').read_text()
 start=source.index('    set(kSportsEnable,')
 end=source.index('\n',source.index('    group("Sports Hub",',start))
