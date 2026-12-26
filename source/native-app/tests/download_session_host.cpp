@@ -264,7 +264,7 @@ json download_session_regressions(const json &args) {
 
   Session captions;
   captions.profile_dir_=cached_download_path+"/caption-profile";assert(make_dirs(captions.profile_dir_));
-  captions.downloads_load({{"video_downloads",{{"enabled",true}}}});
+  captions.downloads_load({{"video_downloads",{{"enabled",true}}}});captions.page_=Page::downloads;
   captions.downloads_start(qr,ticket('a'),qp);captions.finish();
   auto addon=std::make_shared<::Addon>();addon->name="Fixture subtitles";
   addon->base=stream.url.substr(0,stream.url.rfind('/'));addon->types={"movie"};
@@ -274,6 +274,11 @@ json download_session_regressions(const json &args) {
   assert(captions.dropdown_open && captions.dropdown.title=="Save subtitles");
   captions.pick(0);captions.finish();
   const auto subs=captions.downloads_store_->subtitles(saved_video.id);assert(subs.size()==1);
+  captions.downloads_subtitles(saved_video);captions.page_=Page::board;captions.finish();
+  assert(!captions.dropdown_open);
+  captions.page_=Page::downloads;captions.downloads_subtitles(saved_video);captions.watching=true;++captions.w_gen_;captions.finish();
+  assert(!captions.dropdown_open);captions.watching=false;
+
   captions.w_offline_=true;captions.offline_downloads_mode_=true;captions.profile_ready_=false;
   captions.w_stream_.url=std::string(downloads::scheme)+saved_video.id;
   captions.watch_load_saved_subtitles();captions.finish();
@@ -284,6 +289,6 @@ json download_session_regressions(const json &args) {
   assert(captions.w_subs_.empty());
   captions.watch_load_saved_subtitles();captions.downloads_reset();++captions.profile_generation_;captions.finish();
   assert(captions.w_subs_.empty());
-  return {{"ok", true}, {"sessionChecks", 8}, {"offlineStartupChecks", 9}, {"offlineProgressChecks", 3}, {"reconnectProgressChecks", 6}, {"queueChecks",9}, {"savedSubtitleSessionChecks",5}};
+  return {{"ok", true}, {"sessionChecks", 8}, {"offlineStartupChecks", 9}, {"offlineProgressChecks", 3}, {"reconnectProgressChecks", 6}, {"queueChecks",9}, {"savedSubtitleSessionChecks",7}};
 }
 } // namespace sx

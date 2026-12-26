@@ -531,14 +531,15 @@ void Session::downloads_activate(int index) {
   });
 }
 void Session::downloads_subtitles(const downloads::Entry &entry) {
-  if(!profile_ready_ || offline_downloads_mode_ || !downloads_store_ || entry.status!="ready")return;
+  if(!profile_ready_ || offline_downloads_mode_ || !downloads_store_ || entry.status!="ready" ||
+      watching || resuming_ || page_!=Page::downloads)return;
   if(download_subtitle_cancel_)*download_subtitle_cancel_=true;
   const auto cancel=std::make_shared<std::atomic<bool>>(false);download_subtitle_cancel_=cancel;
   std::vector<std::pair<std::string,std::string>> sources;
   for(const auto &addon:addons_)if(addon->supports("subtitles",entry.type,entry.video_id)) {
     sources.push_back({addon->name,addon->resource_url("subtitles",entry.type,entry.video_id)});if(sources.size()==4)break;
   }
-  const auto profile=profile_generation_;
+  const auto profile=profile_generation_;const auto playback=w_gen_;
   say(i18n::tr("Looking for subtitles to save..."),5);
   bg<std::vector<SubtitleTrack>>([sources,cancel] {
     std::vector<SubtitleTrack> tracks;
@@ -549,8 +550,9 @@ void Session::downloads_subtitles(const downloads::Entry &entry) {
       for(auto track:parse_subtitles(response,source.first)){tracks.push_back(std::move(track));if(tracks.size()==80)return tracks;}
     }
     return tracks;
-  },[this,profile,entry,cancel](std::vector<SubtitleTrack> &tracks) {
-    if(*cancel || profile!=profile_generation_ || !profile_ready_ || !downloads_store_)return;
+  },[this,profile,playback,entry,cancel](std::vector<SubtitleTrack> &tracks) {
+    if(*cancel || profile!=profile_generation_ || !profile_ready_ || !downloads_store_ ||
+        playback!=w_gen_ || watching || resuming_ || page_!=Page::downloads)return;
     if(tracks.empty()){say(i18n::tr("No subtitle files are available for this video."),8);return;}
     std::vector<std::string> labels;for(const auto &track:tracks)labels.push_back(track.label+" · "+track.addon);
     open_dropdown(i18n::tr("Save subtitles"),labels,0,[this,profile,entry,tracks](int n){

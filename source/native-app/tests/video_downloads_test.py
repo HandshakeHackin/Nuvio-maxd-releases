@@ -270,7 +270,7 @@ class Downloads(unittest.TestCase):
         self.assertEqual(r['offlineProgressChecks'], 3)
         self.assertEqual(r['reconnectProgressChecks'], 6)
         self.assertEqual(r['queueChecks'], 9)
-        self.assertEqual(r['savedSubtitleSessionChecks'], 5)
+        self.assertEqual(r['savedSubtitleSessionChecks'], 7)
 
     def test_fallback_range_probe_uses_total_length(self):
         r = self.call(**self.args(route='/head405'))
