@@ -20,9 +20,9 @@ Nuvio Max'd runs directly on a jailbroken PS5. Sign in with your phone or use
 Guest mode, then browse your library, addons, TV playlists and media servers.
 No companion PC app is required.
 
-## Next build: issue fixes
+## Test build: 1.0.1.14
 
-The **1.0.1.14 source candidate** adds:
+The **1.0.1.14 test build** adds:
 
 - **Keyboard choices:** Latin ABC order and separate keyboard shortcuts in Settings → Controls → Search keyboard.
 - **SIMKL fixes:** resume records, Next Up and library posters.
@@ -33,8 +33,8 @@ subtitles and offline startup from the previous candidates.
 [Download setup and limits](source/native-app/OFFLINE_DOWNLOADS.md) ·
 [Keyboard settings](source/native-app/KEYBOARD_SETTINGS.md).
 
-The candidate still needs a native PS5 build and console testing. Published
-official downloads below remain **1.0.1.11**.
+[Download the test ZIP](https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/refs/heads/builds/v1.0.1.14/test-builds/issues33-36-b1651dc/PPSA99288.zip). This is an unsigned, unconfirmed test build.
+Official downloads remain **1.0.1.11**.
 
 ## What's new
 
