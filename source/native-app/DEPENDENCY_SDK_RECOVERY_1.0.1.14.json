@@ -1,0 +1,78 @@
+{
+  "version": "1.0.1.14",
+  "purpose": "Recover a reproducible SDK on isolated GitHub-hosted runners without changing application libraries or source versions.",
+  "diagnosis": {
+    "upstream": "https://github.com/llvm/llvm-project/blob/llvmorg-23.1.6/clang/lib/Driver/ToolChains/PS4CPU.cpp",
+    "defaultLinkerFlag": "--build-id=uuid",
+    "observedCleanCurlDifferences": [
+      ".note.gnu.build-id"
+    ],
+    "replacementLinkerFlag": "-Wl,--build-id=sha1",
+    "buildIdIsSymbolMetadata": true,
+    "artifactIntegrityRemains": "SHA-256"
+  },
+  "sdkArchiveSha256": "5fac64093d0e3e69f2584ce7935f24f703f622d9681f1495c85b9f00d1291a2c",
+  "compilerArchiveSha256": "59e14234f145927f982b50627e8bafaf2fca50151b7d973d6a0b40796ddcfe9a",
+  "sourceRecipeSha256": "4c790b0757e0b2fe948c3f2b0bea19ef1d585a2a7f9c907d94bde3998d8bf3f9",
+  "deterministicUtilityRecipe": "tools/rebuild_sdk_cli.sh",
+  "deterministicUtilityRecipeSha256": "d47cfd5aab8ef8436f88fab8aeb1d9df574738d164668f484fd12fe66ec2fbe8",
+  "previousUnreproducibleUtilityPins": {
+    "target/user/homebrew/bin/curl": "57430410115bd88c32bdcbeb77360f9291c7034fe0bbb3e244d656a633dc23ac",
+    "target/user/homebrew/bin/iconv": "a4518b80394ce884f90702713f0716c8e08daca965c1975c45af4d03b8be84e5",
+    "target/user/homebrew/bin/psl": "f4f62d9d5c56306fc2a6124450bb0e72122f83fb7e5c1b14238bdecb131cd7c5"
+  },
+  "sources": {
+    "libiconv": {
+      "version": "1.19.1",
+      "archive": "libiconv-1.19.1.tar.gz",
+      "url": "https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.19.1.tar.gz",
+      "sha256": "9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab",
+      "verification": "Official HTTPS source archive; record SHA-256 and immutable tag provenance"
+    },
+    "libpsl": {
+      "version": "0.23.3",
+      "archive": "libpsl-0.23.3.tar.gz",
+      "url": "https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz",
+      "sha256": "93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be",
+      "verification": "GitHub published asset digest"
+    },
+    "curl": {
+      "version": "8.23.0",
+      "archive": "curl-8.23.0.tar.xz",
+      "url": "https://curl.se/download/curl-8.23.0.tar.xz",
+      "sha256": "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5"
+    }
+  },
+  "outputs": {
+    "target/user/homebrew/bin/curl": {
+      "sha256": "5d78ded74453f670cf26fb2a6c14a915e3bc8f8effa966a0bff79df0429a2e74",
+      "independentCleanBuildSha256": "5d78ded74453f670cf26fb2a6c14a915e3bc8f8effa966a0bff79df0429a2e74",
+      "buildId": "1ed12e0f4ba1a0631784703360ccbfe71f443bbd",
+      "bytes": 8610864
+    },
+    "target/user/homebrew/bin/iconv": {
+      "sha256": "a79a05ebefce6f22249aa7852c5b4602cd38f0a368189153aa88dc54becb76c3",
+      "independentCleanBuildSha256": "a79a05ebefce6f22249aa7852c5b4602cd38f0a368189153aa88dc54becb76c3",
+      "buildId": "8929593b3cae5cf1c768b856c6708ae0b7864a41",
+      "bytes": 1305584
+    },
+    "target/user/homebrew/bin/psl": {
+      "sha256": "129dfee6a4ac962b8f69d44d6b45843b5afbd835f1a28e750b87d5628f46615a",
+      "independentCleanBuildSha256": "129dfee6a4ac962b8f69d44d6b45843b5afbd835f1a28e750b87d5628f46615a",
+      "buildId": "513c1f1c434ff6778946795b7594f1226752a7db",
+      "bytes": 179488
+    }
+  },
+  "independentCleanBuildsIdentical": true,
+  "retainedApplicationDependencyPins": 765,
+  "retainedDependencyPinsAllMatched": true,
+  "coreSdkArchiveLinkInputsVerified": 49,
+  "evidence": {
+    "sdkInputAndRuntimeComparison": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/52136969641",
+    "coreArchiveComparison": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/52138508742",
+    "independentUtilityBuilds": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/52139790656"
+  },
+  "utilitiesShippedInApp": false,
+  "failedOriginalWorkspaceModified": false,
+  "hardwareVerified": false
+}

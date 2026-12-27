@@ -16,9 +16,10 @@ export LLVM_CONFIG="$W4/llvm23/bin/llvm-config"
 export JOBS=4
 trap 'python3 "$ROOT/tools/ps5_sdk_diagnostics.py" "$W5/sdk" "$W4" "$RUNNER_TEMP/ps5-sdk-diagnostics" || true' ERR
 if [[ ! -f "$W5/verified-sdk.json" ]]; then
-  [[ ! -e "$W4/sdk" && ! -e "$W5/sdk" ]] || {
-    echo 'Incomplete cached SDK; refusing to overwrite it.' >&2; exit 2;
-  }
+  if [[ -d "$W4/sdk" && -d "$W5/sdk" ]]; then
+    python3 "$ROOT/tools/prepare_dependency_refresh.py" "$W4" --verify-only
+  else
+    [[ ! -e "$W4/sdk" && ! -e "$W5/sdk" ]] || { echo 'Incomplete SDK pair; refusing to overwrite it.' >&2; exit 2; }
   mkdir -p "$W4"
   python3 -m venv "$W4/host-venv"
   "$W4/host-venv/bin/python" -m pip install --disable-pip-version-check -r "$ROOT/tools/dependency-refresh-host-requirements.txt"
@@ -38,6 +39,8 @@ if [[ ! -f "$W5/verified-sdk.json" ]]; then
   export REFRESH_COMPONENTS=ffmpeg
   bash "$ROOT/tools/build_dependency_refresh.sh" "$W5"
   unset REFRESH_COMPONENTS
+  fi
+  bash "$ROOT/tools/rebuild_sdk_cli.sh" "$W4" "$W5/sdk"
   python3 "$ROOT/tools/validate_build_dependencies.py" "$W5/sdk" "$GL_SDK"
   python3 - "$ROOT/dependencies.json" "$W5/verified-sdk.json" <<'PY'
 import hashlib,json,sys

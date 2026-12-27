@@ -30,6 +30,7 @@ jobs:
           python3 source/native-app/tools/build_locales.py --check
           python3 source/native-app/tools/validate_app_version.py
           bash -n source/native-app/tools/github_ps5_bootstrap.sh
+          bash -n source/native-app/tools/rebuild_sdk_cli.sh
           python3 -c "import ast,pathlib; ast.parse(pathlib.Path('source/native-app/tools/verify_test_package.py').read_text()); ast.parse(pathlib.Path('source/native-app/tools/ps5_sdk_diagnostics.py').read_text())"
       - name: Test keyboard editing and profile settings
         run: |

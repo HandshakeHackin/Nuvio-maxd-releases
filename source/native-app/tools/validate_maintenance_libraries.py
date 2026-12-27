@@ -18,6 +18,14 @@ if rebuild:=maintenance.get('artifactRebuild'):
     assert receipt['independentCleanRebuildsIdentical'] is True
     for name,output in receipt['outputs'].items():
         assert output['sha256']==output['independentCleanBuildSha256']==maintenance['targetFileSha256'][name], 'Rebuild output pin differs'
+if cli:=maintenance.get('sdkCliRebuild'):
+    file=root/cli['receipt']
+    assert hashlib.sha256(file.read_bytes()).hexdigest()==cli['receiptSha256'], 'SDK utility recovery receipt differs'
+    record=json.loads(file.read_text())
+    assert record['independentCleanBuildsIdentical'] is True
+    assert record['deterministicUtilityRecipeSha256']==maintenance['extraRecipeSha256'][record['deterministicUtilityRecipe']]
+    for name,output in record['outputs'].items():
+        assert output['sha256']==output['independentCleanBuildSha256']==maintenance['targetFileSha256'][name], 'SDK utility rebuild output differs'
 for name,digest in maintenance['targetFileSha256'].items():
     assert hashlib.sha256((sdk/name).read_bytes()).hexdigest()==digest, (
         'Maintenance dependency differs: '+name+

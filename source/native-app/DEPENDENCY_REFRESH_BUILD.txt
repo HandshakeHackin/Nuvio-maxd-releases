@@ -1,3 +1,12 @@
+1.0.1.14 fresh-runner SDK recovery
+
+See SDK_RECOVERY_1.0.1.14.md and tools/github_ps5_bootstrap.sh.
+All application dependency/source versions stay fixed. Three SDK-only utility
+executables now use deterministic linker build IDs, with two independent clean
+rebuilds and their previous raw pins preserved in the recovery receipt. Run the
+normal strict dependency verifier before compiling; do not bypass mismatches.
+The failed original workspace is never accessed by the recovery workflow.
+
 1.0.1.10 subtitle DNS candidate
 
 No dependency versions change. Strictly recheck pinned sources and native outputs.

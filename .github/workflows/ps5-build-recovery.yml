@@ -7,6 +7,8 @@ on:
       - 'source/native-app/tools/github_ps5_bootstrap.sh'
       - 'source/native-app/tools/verify_test_package.py'
       - 'source/native-app/tools/ps5_sdk_diagnostics.py'
+      - 'source/native-app/tools/rebuild_sdk_cli.sh'
+      - 'source/native-app/dependencies.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,7 +52,18 @@ jobs:
             /workspace/nuvio-1.0.1.5-toolchain/sdk
             /workspace/nuvio-1.0.1.5-toolchain/verified-sdk.json
             /workspace/nuvio-opengl-1.0.2
-          key: ps5-ubuntu24-py312-v2-${{ hashFiles('source/native-app/dependencies.json', 'source/native-app/tools/build_dependency_refresh.sh', 'source/native-app/tools/prepare_dependency_refresh.py', 'source/native-app/tools/dependency-refresh-host-requirements.txt') }}
+          key: ps5-ubuntu24-py312-v3-${{ hashFiles('source/native-app/dependencies.json', 'source/native-app/tools/build_dependency_refresh.sh', 'source/native-app/tools/prepare_dependency_refresh.py', 'source/native-app/tools/dependency-refresh-host-requirements.txt') }}
+      - uses: actions/cache/restore@v6.1.0
+        if: steps.sdk.outputs.cache-hit != 'true'
+        with:
+          path: |
+            /workspace/nuvio-upgrade-toolchain/downloads
+            /workspace/nuvio-upgrade-toolchain/llvm23
+            /workspace/nuvio-upgrade-toolchain/host-venv
+            /workspace/nuvio-upgrade-toolchain/host-tools
+            /workspace/nuvio-upgrade-toolchain/sdk
+            /workspace/nuvio-1.0.1.5-toolchain/sdk
+          key: ps5-quarantine-52136969641
       - name: Rebuild and verify pinned SDK
         run: bash source/native-app/tools/github_ps5_bootstrap.sh
       - uses: actions/cache/save@v6.1.0

@@ -46,7 +46,53 @@
       "target/lib/libSceAgcDriver.so": "a128a7d79ffe46820d3c4a8adc24ace69376a71f16d66e4244dee15caa44f18e",
       "target/user/homebrew/include/quickjs/quickjs.h": "2165f47772af9faee1798999a599fa9de850d1bf0259502dade1c25d4a588316",
       "target/user/homebrew/lib/quickjs/libquickjs.a": "99772f9e9999479d36151b4df31868f25f8264960432fe8616850a4f0d0a7b6e",
-      "target/user/homebrew/lib/libcurl.a": "c29815b2e111e12c68975626b7d53418533d0718b18ee229943081068c11527d"
+      "target/user/homebrew/lib/libcurl.a": "c29815b2e111e12c68975626b7d53418533d0718b18ee229943081068c11527d",
+      "target/lib/libSceIpmi.so": "7a15706c881e57d09024d887e857cc14e78a79bb4b9ba56370b194d7907c6358",
+      "target/lib/libSceSsl.so": "b13d07413529d45378c97f20054ea6ac5bacca2e30274a925f49fbed6752f54d",
+      "target/lib/libufs.a": "f8b28123f0d7b228a3c19500ca05ca673f4b70ab6c082c86d7bc83e33a70e221",
+      "target/lib/crtendS.o": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "target/lib/libSceKeyboard.so": "3f86008e37ad0f5ee3885ddf05a13ec806d29ea684d26c24215dcf1f7bc78975",
+      "target/lib/libSceSysCore.so": "43e9487de44d51d7eacfedacc1129b5a9fcd5f8966f71ba4fb1e4e4ddff0d40b",
+      "target/lib/libdl.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "target/lib/libSceRandom.so": "deb43cb9aabaaac0a653b87fee6b52f73fa63fede50877bed93d675dea0043fc",
+      "target/lib/libSceGLSlimVSH.so": "d788fd23abac40a87a18cb0b65c647663033a12ffa3ee0efa7c3bf473d2eca81",
+      "target/lib/libkernel_stub_weak.so": "266c51203325ab218750af68bd339622466cd980ae2e86ae868166a628917117",
+      "target/lib/libSceAudioOut.so": "85c83136dc22b4d610791d0716b3b9dd3bf043c28f8399e29338c9c5d1d4f7f4",
+      "target/lib/libc++experimental.a": "f875447fe729b05d814e9839c72da6a01e03da9c28197a4f814b293f1e2c5d37",
+      "target/lib/libSceSystemService.so": "2f0ef160e33b5810760a06cb9e7cc079d8b925019c451a011ae7ccbfc84e32be",
+      "target/lib/libc++.a": "b8737e6bd1be50dcd8a79efe1747c63171cd6c93a9d1d93f4aafe23d1335e2c4",
+      "target/lib/libSceVideoOut.so": "5a6ea69630dd290e9c5973d53dd665b62aa07e4c7cffb17b8b73715c0d5a9470",
+      "target/lib/libmonosgen-2.0.so": "7bae1c4c1b0ce37fa54465c7cc1ef0f532ddc8534fefa12e8ae13dfbf9df2b25",
+      "target/lib/libSceRegMgr.so": "8c95f4dc3a426419348167f37b3a85e3847538fc92fa36ec3a7ed549831559e7",
+      "target/lib/crtbegin.o": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "target/lib/libunwind.a": "0e7f2f52b269889a520325cccfe0f04191dc78217c5f8a1f39765aeac2dc12f9",
+      "target/lib/libSceNetCtl.so": "1a7a2129af9136b4f9ca708e418f9f9c8244d52f97adae774abfb056d5a5d644",
+      "target/lib/crt1.o": "5a5ba34cc55f8325517ac897db868570779dc80972508d424f1a251ef29b5b05",
+      "target/lib/libSceRemoteplay.so": "91cf5964186b318a6129a2af41b3be3e792f7588c0de7f1eb302f6e50fef39c2",
+      "target/lib/libSceHttp2.so": "9326fc35dcc0a03d972ca271eac3564979a017931019b62065b4e1ae10f623df",
+      "target/lib/libSceUserService.so": "272d2397228f0b65d9bf25e42b16b43417312632e9038fae714be19789612a1b",
+      "target/lib/crtend.o": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "target/lib/libSceSysmodule.so": "ebe335bd300c993200745eaf49fcc82f6ffa5e481f36db5b821d92b993e876d5",
+      "target/lib/libkernel_sys.so": "4cac93afd35c4f0cd34dc16daedf743ebb5691bb8dc0176c29dbc6cf9573f3a2",
+      "target/lib/libkernel_web.so": "266c51203325ab218750af68bd339622466cd980ae2e86ae868166a628917117",
+      "target/lib/libSceGnmDriverForNeoMode.so": "454065e2f51dd777e4ed79a289fff35d43b1fcc6c06b721d53ad04e9144db0c4",
+      "target/lib/libSceFsInternalForVsh.so": "19e5b26e958f46d10c6d6370f83f58f01bedab7b0fb6cc77f93b9c2ef1b3145e",
+      "target/lib/crti.o": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "target/lib/libc_stub_weak.so": "584bfabbb1b2d81322a93c3eb98dbf37b515a58ba66cc1e5f6fb93165d5bf544",
+      "target/lib/libSceHttp.so": "2d914b3ab6b13aa522d303c6eca89f713e57a7e3b1f89ff487e03c3e21abe162",
+      "target/lib/libSceNet.so": "0465429119ae0d48d3a462ab3442e480b161235518fd4868c432d15c9583e271",
+      "target/lib/libSceAppInstUtil.so": "cbe93db741b9fb674c2b44865af96f3197f0a79956e9bd328f27cacf19e23898",
+      "target/lib/libpthread.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "target/lib/libSceGnmDriver.so": "1bbc14493ef4b6ddf5c7406d336161aa5ecb35d25ec6418f349caef63ca552ed",
+      "target/lib/libc++abi.a": "74eab105ded284d755d2ec16aeedfcc55e1956c39f8906ad52bb1533b5c2757c",
+      "target/lib/libSceLibcInternal.so": "584bfabbb1b2d81322a93c3eb98dbf37b515a58ba66cc1e5f6fb93165d5bf544",
+      "target/lib/libScePosixForWebKit.so": "92f0f44d3ea5f2d6f8c494fc8fb8d9542037bedaf52ff857499d387a959420f8",
+      "target/lib/libc.a": "da521a59f3e40686f33ee423ed0f960a2785a14dc7d71f8a61dfe7fbbd583856",
+      "target/lib/libSceImeDialog.so": "8696df4ba5a9593a437e8a4de0469f1f6ebf905ae0edf88331376e3c495ca6e9",
+      "target/lib/crtn.o": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "target/lib/crtbeginS.o": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "target/lib/libScePad.so": "e737bf3588d02757a2a5d86755583222e701ec54fbbda143481c509505457549",
+      "target/lib/libSceNotification.so": "20ef748567b9d7b07b3c97ce786986992ed522b58f87c0b4f361b6e5f950b6ac"
     },
     "librarySetNote": "SDK 0.45 headers/stubs with PacBrew 0.41.1 prefix, LLVM 23.1.6, and isolated checksum-pinned refreshed networking/font/XML/codec overlay; graphics release remains 1.0.2.",
     "pacbrewArchive": {
@@ -411,13 +457,13 @@
     },
     "recipe": "tools/build_dependency_refresh.sh",
     "targetFileSha256": {
-      "target/user/homebrew/bin/curl": "57430410115bd88c32bdcbeb77360f9291c7034fe0bbb3e244d656a633dc23ac",
+      "target/user/homebrew/bin/curl": "5d78ded74453f670cf26fb2a6c14a915e3bc8f8effa966a0bff79df0429a2e74",
       "target/user/homebrew/bin/curl-config": "d5b563bb0c8f96a15deb13a997a1868ad0e3d92a9f588da9ca25fad5cc8fe3f8",
       "target/user/homebrew/bin/external-ip.sh": "98d504914b4653e10ac3299756f9a22602b376f0835f68b21e735af1edb9e107",
-      "target/user/homebrew/bin/iconv": "a4518b80394ce884f90702713f0716c8e08daca965c1975c45af4d03b8be84e5",
+      "target/user/homebrew/bin/iconv": "a79a05ebefce6f22249aa7852c5b4602cd38f0a368189153aa88dc54becb76c3",
       "target/user/homebrew/bin/libpng-config": "42684be259e10e93b37f68319fb73d09ff6471d67b4fb71cbed7ab1f07f30fe2",
       "target/user/homebrew/bin/libpng16-config": "42684be259e10e93b37f68319fb73d09ff6471d67b4fb71cbed7ab1f07f30fe2",
-      "target/user/homebrew/bin/psl": "f4f62d9d5c56306fc2a6124450bb0e72122f83fb7e5c1b14238bdecb131cd7c5",
+      "target/user/homebrew/bin/psl": "129dfee6a4ac962b8f69d44d6b45843b5afbd835f1a28e750b87d5628f46615a",
       "target/user/homebrew/bin/psl-make-dafsa": "c598aeee7a0359fc3d67c0bdcd4345c315fc7dab7d5770ac0f57be65901c9617",
       "target/user/homebrew/bin/wcurl": "7aa2b82925e314578fff272bf6775a6e56f891182b42e11a3ecfd2cac5ea3927",
       "target/user/homebrew/bin/xml2-config": "e1791afd59fbaa124df2091123cbfc9c605ed7cf309f63e9606a732fc8efbebd",
@@ -1231,7 +1277,8 @@
     ],
     "extraRecipeSha256": {
       "tools/normalize_ffmpeg_configuration.py": "8e2af39f53a6ed566de72905a0b0343bc58db6f296c8baf03b4ccd534a905c2c",
-      "tools/prepare_subtitle_fallback.py": "0c35dff5f7c07996803671cfb2efd94a9070853cba2e4bc925b3e37a3d747191"
+      "tools/prepare_subtitle_fallback.py": "0c35dff5f7c07996803671cfb2efd94a9070853cba2e4bc925b3e37a3d747191",
+      "tools/rebuild_sdk_cli.sh": "d47cfd5aab8ef8436f88fab8aeb1d9df574738d164668f484fd12fe66ec2fbe8"
     },
     "artifactRebuild": {
       "receipt": "DEPENDENCY_REBUILD_1.0.1.5.json",
@@ -1243,7 +1290,11 @@
         "sha256": "4fedaaee55e24dd6575cb1e22283556b0ff080f3b81e685d63659385842ffe4a",
         "scope": "Use SDK arc4random_buf for XML hash randomization; do not fall back to time/address entropy on PS5."
       }
-    ]
+    ],
+    "sdkCliRebuild": {
+      "receipt": "DEPENDENCY_SDK_RECOVERY_1.0.1.14.json",
+      "receiptSha256": "d3b0645d32da324571448b447e85356895b234e5e3d4aab5b1df595f9ef14ab7"
+    }
   },
   "upstreamAdaptations20261102": {
     "baseRelease": "1.0.0.5",
