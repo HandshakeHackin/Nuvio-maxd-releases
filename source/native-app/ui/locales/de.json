@@ -1716,6 +1716,22 @@
     "Could not create or reopen the private download file.": "Die private Download-Datei konnte nicht erstellt oder erneut geöffnet werden.",
     "The partial download could not be reopened.": "Der Teildownload konnte nicht erneut geöffnet werden.",
     "The partial video file changed. Choose the source again.": "Die unvollständige Videodatei hat sich geändert. Die Quelle erneut wählen.",
-    "Could not save the download library.": "Die Download-Bibliothek konnte nicht gespeichert werden."
+    "Could not save the download library.": "Die Download-Bibliothek konnte nicht gespeichert werden.",
+    "Search keyboard": "Suchbildschirm-Tastatur",
+    "Keyboard layout": "Tastaturlayout",
+    "Language default": "Sprachstandard",
+    "Alphabetical (Latin)": "Alphabetisch (Latein)",
+    "Shift": "Groß/Klein",
+    "Previous language": "Vorherige Sprache",
+    "Next language": "Nächste Sprache",
+    "Reset keyboard settings": "Tastatureinstellungen zurücksetzen",
+    "Could not save keyboard settings. Previous controls restored.": "Tastatureinstellungen konnten nicht gespeichert werden. Die bisherigen Tasten wurden wiederhergestellt.",
+    "Choose the keyboard layout and shortcuts. Confirm, Back, Options and Triangle keep their standard actions.": "Wähle Tastaturlayout und Tastenkürzel. Bestätigen, Zurück, Options und Dreieck behalten ihre Standardfunktionen.",
+    "Alphabetical order applies to Latin keyboards. Other languages keep their normal order.": "Die alphabetische Reihenfolge gilt für lateinische Tastaturen. Andere Sprachen behalten ihre normale Reihenfolge.",
+    "Keyboard layout and shortcuts are saved for this profile.": "Tastaturlayout und Tastenkürzel werden für dieses Profil gespeichert.",
+    "L1": "L1",
+    "R1": "R1",
+    "L2": "L2",
+    "R2": "R2"
   }
 }

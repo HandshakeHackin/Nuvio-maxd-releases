@@ -47,6 +47,7 @@
 #include "audio/cues.hpp"
 #include "core/input.hpp"
 #include "search_keyboard.hpp"
+#include "search_keyboard_settings.hpp"
 
 #include <array>
 #include <atomic>
@@ -396,6 +397,9 @@ class Session
     void sync_source(const std::string& url, bool plugin, bool remove, bool automatic = false);
     void remote_menu();
     void controller_menu();
+    void keyboard_menu();
+    bool keyboard_save(const search_keyboard::Preferences& before);
+    search_keyboard::Preferences search_keyboard_preferences_;
     bool controller_save(const controller::Bindings& before);
     controller::Bindings controller_bindings_=controller::defaults();
     controller::Mapper controller_mapper_;

@@ -732,7 +732,7 @@
     " changed": " 件変更",
     "Search · press OK": "検索 · OKを押す",
     "Triangle": "三角ボタン",
-    "Square": "四角ボタン",
+    "Square": "□ボタン",
     "Touchpad": "タッチパッド",
     "Triangle action (Search / Audio)": "三角の操作（検索 / 音声）",
     "Square action": "四角の操作",
@@ -809,6 +809,22 @@
     "Could not create or reopen the private download file.": "個別のダウンロードファイルを作成または再度開けませんでした。",
     "The partial download could not be reopened.": "未完了のダウンロードを再度開けませんでした。",
     "The partial video file changed. Choose the source again.": "未完了の動画ファイルが変更されました。ソースを選び直してください。",
-    "Could not save the download library.": "ダウンロードライブラリを保存できませんでした。"
+    "Could not save the download library.": "ダウンロードライブラリを保存できませんでした。",
+    "Search keyboard": "検索キーボード",
+    "Keyboard layout": "キーボード配列",
+    "Language default": "言語の標準配列",
+    "Alphabetical (Latin)": "アルファベット順（ラテン文字）",
+    "Shift": "大文字/小文字",
+    "Previous language": "前の言語",
+    "Next language": "次の言語",
+    "Reset keyboard settings": "キーボード設定をリセット",
+    "Could not save keyboard settings. Previous controls restored.": "キーボード設定を保存できませんでした。以前の操作設定に戻しました。",
+    "Choose the keyboard layout and shortcuts. Confirm, Back, Options and Triangle keep their standard actions.": "配列とショートカットを選びます。決定、戻る、Options、△は標準の操作を維持します。",
+    "Alphabetical order applies to Latin keyboards. Other languages keep their normal order.": "アルファベット順はラテン文字のキーボードに適用されます。他の言語は標準の順序を維持します。",
+    "Keyboard layout and shortcuts are saved for this profile.": "キーボード配列とショートカットはプロフィールごとに保存されます。",
+    "L1": "L1",
+    "R1": "R1",
+    "L2": "L2",
+    "R2": "R2"
   }
 }

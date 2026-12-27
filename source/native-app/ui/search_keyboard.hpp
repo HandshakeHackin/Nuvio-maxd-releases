@@ -64,17 +64,39 @@ inline void compose(std::u32string& s,char32_t c) {
  }
  s+=c;
 }
+enum class Layout {language,alphabetical};
+enum class Shortcut {none,erase,shift,previous_language,next_language,space};
+inline constexpr hui::Action shortcut_buttons[]={hui::Action::west,hui::Action::page_prev,hui::Action::page_next,hui::Action::jump_prev,hui::Action::jump_next};
+inline constexpr const char* button_ids[]={"square","l1","r1","l2","r2"};
+inline constexpr const char* button_labels[]={"Square","L1","R1","L2","R2"};
+inline constexpr const char* shortcut_ids[]={"none","delete","shift","previous_language","next_language","space"};
+inline const char* shortcut_label(Shortcut action){
+ switch(action){case Shortcut::erase:return "Delete";case Shortcut::shift:return "Shift";case Shortcut::previous_language:return "Previous language";case Shortcut::next_language:return "Next language";case Shortcut::space:return "Space";default:return "None";}
+}
+struct Preferences {
+ Layout layout=Layout::language;
+ std::array<Shortcut,5> shortcuts{Shortcut::shift,Shortcut::previous_language,Shortcut::next_language,Shortcut::none,Shortcut::none};
+ bool operator==(const Preferences&)const=default;
+};
 struct Suggestion {std::string id,type,name,year;};
 enum class Event {none,changed,language,submit,system,cancel};
 struct State {
  std::string title,text,status;
+ Preferences preferences;
  std::size_t language=0;
  bool shift=false, suggestions_enabled=false;
  int row=0,col=0,suggestion=-1;
  std::vector<Suggestion> suggestions;
  std::vector<std::u32string> rows()const {
   std::u32string chars=U"1234567890-.";
-  chars+=shift?languages[language].upper:languages[language].lower;
+  const auto& lang=languages[language];
+  const auto selected=shift?lang.upper:lang.lower;
+  const std::string_view code=lang.code;
+  if(preferences.layout==Layout::alphabetical && (code=="en"||code=="de"||code=="es"||code=="fr"||code=="zh-Hans") && lang.lower.size()==selected.size()){
+   std::vector<std::size_t> order;for(std::size_t n=0;n<lang.lower.size();++n)order.push_back(n);
+   std::stable_sort(order.begin(),order.end(),[&](auto a,auto b){return lang.lower[a]<lang.lower[b];});
+   for(auto n:order)chars+=selected[n];
+  }else chars+=selected;
   chars+=U"'!?&:()/+";
   std::vector<std::u32string> result;
   for(std::size_t n=0;n<chars.size();n+=12)result.emplace_back(chars.substr(n,12));
@@ -98,8 +120,17 @@ struct State {
   if(in.is_pressed(Action::back))return Event::cancel;
   if(in.is_pressed(Action::menu))return Event::system;
   if(in.is_pressed(Action::north))return Event::submit;
-  if(in.is_pressed(Action::page_prev)||in.is_pressed(Action::page_next)){cycle(in.is_pressed(Action::page_prev)?-1:1);return Event::language;}
-  if(in.is_pressed(Action::west)){shift=!shift;clamp();return Event::none;}
+  for(std::size_t n=0;n<std::size(shortcut_buttons);++n)if(in.is_pressed(shortcut_buttons[n])){
+   const auto before=text;
+   switch(preferences.shortcuts[n]){
+    case Shortcut::erase:erase();return before!=text?Event::changed:Event::none;
+    case Shortcut::shift:shift=!shift;clamp();return Event::none;
+    case Shortcut::previous_language:cycle(-1);return Event::language;
+    case Shortcut::next_language:cycle(1);return Event::language;
+    case Shortcut::space:append(U' ');return before!=text?Event::changed:Event::none;
+    default:break;
+   }
+  }
   const auto keys=rows();
   if(suggestion>=0){
    if(in.nav==Direction::left)suggestion=-1;

@@ -19,6 +19,7 @@ class Session {
 public:
  bool watching=false,pin_open=false,search_keyboard_open=false,addons_loading_=false;
  search_keyboard::State search_entry;
+  search_keyboard::Preferences search_keyboard_preferences_;
  SearchIme ime_;
  unsigned profile_generation_=0;
  std::vector<std::unique_ptr<::Addon>> addons_;

@@ -809,6 +809,22 @@
     "Could not create or reopen the private download file.": "تعذّر إنشاء ملف التنزيل الخاص أو إعادة فتحه.",
     "The partial download could not be reopened.": "تعذّر إعادة فتح التنزيل الجزئي.",
     "The partial video file changed. Choose the source again.": "تغيّر ملف الفيديو الجزئي. اختر المصدر من جديد.",
-    "Could not save the download library.": "تعذّر حفظ مكتبة التنزيلات."
+    "Could not save the download library.": "تعذّر حفظ مكتبة التنزيلات.",
+    "Search keyboard": "لوحة مفاتيح البحث",
+    "Keyboard layout": "تخطيط لوحة المفاتيح",
+    "Language default": "تخطيط اللغة الافتراضي",
+    "Alphabetical (Latin)": "أبجدي (لاتيني)",
+    "Shift": "تبديل حالة الأحرف",
+    "Previous language": "اللغة السابقة",
+    "Next language": "اللغة التالية",
+    "Reset keyboard settings": "إعادة ضبط لوحة المفاتيح",
+    "Could not save keyboard settings. Previous controls restored.": "تعذر حفظ إعدادات لوحة المفاتيح. تمت استعادة الأزرار السابقة.",
+    "Choose the keyboard layout and shortcuts. Confirm, Back, Options and Triangle keep their standard actions.": "اختر التخطيط والاختصارات. تحتفظ أزرار التأكيد والرجوع وOptions والمثلث بوظائفها المعتادة.",
+    "Alphabetical order applies to Latin keyboards. Other languages keep their normal order.": "ينطبق الترتيب الأبجدي على لوحات المفاتيح اللاتينية. تحتفظ اللغات الأخرى بترتيبها المعتاد.",
+    "Keyboard layout and shortcuts are saved for this profile.": "يتم حفظ تخطيط لوحة المفاتيح واختصاراتها لهذا الملف الشخصي.",
+    "L1": "L1",
+    "R1": "R1",
+    "L2": "L2",
+    "R2": "R2"
   }
 }

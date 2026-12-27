@@ -809,6 +809,22 @@
     "Could not create or reopen the private download file.": "No se pudo crear o volver a abrir el archivo privado de descarga.",
     "The partial download could not be reopened.": "No se pudo volver a abrir la descarga parcial.",
     "The partial video file changed. Choose the source again.": "El archivo de vídeo parcial ha cambiado. Elige la fuente de nuevo.",
-    "Could not save the download library.": "No se pudo guardar la biblioteca de descargas."
+    "Could not save the download library.": "No se pudo guardar la biblioteca de descargas.",
+    "Search keyboard": "Teclado de búsqueda",
+    "Keyboard layout": "Distribución del teclado",
+    "Language default": "Predeterminada del idioma",
+    "Alphabetical (Latin)": "Alfabética (latina)",
+    "Shift": "Mayúsculas",
+    "Previous language": "Idioma anterior",
+    "Next language": "Idioma siguiente",
+    "Reset keyboard settings": "Restablecer teclado",
+    "Could not save keyboard settings. Previous controls restored.": "No se pudo guardar el teclado. Se restauraron los controles anteriores.",
+    "Choose the keyboard layout and shortcuts. Confirm, Back, Options and Triangle keep their standard actions.": "Elige la distribución y los atajos. Confirmar, Atrás, Options y Triángulo mantienen sus acciones habituales.",
+    "Alphabetical order applies to Latin keyboards. Other languages keep their normal order.": "El orden alfabético se aplica a teclados latinos. Los demás idiomas conservan su orden habitual.",
+    "Keyboard layout and shortcuts are saved for this profile.": "La distribución y los atajos se guardan para este perfil.",
+    "L1": "L1",
+    "R1": "R1",
+    "L2": "L2",
+    "R2": "R2"
   }
 }

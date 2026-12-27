@@ -22,6 +22,7 @@ void Session::load_profile_settings() {
     json j;
     load_json(profile_dir_ + "/profile-settings.json", j);
     controller_bindings_=controller::load(j);
+    search_keyboard_preferences_=search_keyboard::load_settings(j);
     prefs_.age_rating_country=age_ratings::load_preference(j);
     prefs_.start_page=start_page::choices[start_page::index(jstr(j,"start_page"))].id;
     top_navigation=jbool(j,"top_navigation",false);
@@ -56,6 +57,7 @@ void Session::save_profile_settings() {
     j["top_navigation"]=top_navigation;
     controller::save(j,controller_bindings_);
     j["search_keyboard_language"]=search_keyboard_language_;
+    search_keyboard::save_settings(j,search_keyboard_preferences_);
     source_policy::save(j,prefs_.source_preferences);
     sports::save(j,sports_prefs_);
     j["movie_picker"]=movie_picker::save(picker_filters_);
@@ -69,6 +71,7 @@ void Session::save_profile_settings() {
 }
 void Session::clear_profile_views() {
     controller_bindings_=controller::defaults();
+    search_keyboard_preferences_={};
     ime_.cancel();text_done_=nullptr;
     features_reset();
     person_leave();*cast_cancel_=true;++cast_generation_;detail_seed_.reset();

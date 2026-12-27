@@ -732,7 +732,7 @@
     " changed": " 项已更改",
     "Search · press OK": "搜索 · 按 OK",
     "Triangle": "三角键",
-    "Square": "方块键",
+    "Square": "方块",
     "Touchpad": "触摸板",
     "Triangle action (Search / Audio)": "三角键操作（搜索 / 音轨）",
     "Square action": "方块键操作",
@@ -809,6 +809,22 @@
     "Could not create or reopen the private download file.": "无法创建或重新打开私有下载文件。",
     "The partial download could not be reopened.": "无法重新打开未完成的下载。",
     "The partial video file changed. Choose the source again.": "未完成的视频文件已更改。请重新选择来源。",
-    "Could not save the download library.": "无法保存下载库。"
+    "Could not save the download library.": "无法保存下载库。",
+    "Search keyboard": "搜索键盘",
+    "Keyboard layout": "键盘布局",
+    "Language default": "语言默认布局",
+    "Alphabetical (Latin)": "字母顺序（拉丁字母）",
+    "Shift": "大小写",
+    "Previous language": "上一种语言",
+    "Next language": "下一种语言",
+    "Reset keyboard settings": "重置键盘设置",
+    "Could not save keyboard settings. Previous controls restored.": "无法保存键盘设置。已恢复原来的按键设置。",
+    "Choose the keyboard layout and shortcuts. Confirm, Back, Options and Triangle keep their standard actions.": "选择键盘布局和快捷键。确认、返回、Options和三角键保留原有功能。",
+    "Alphabetical order applies to Latin keyboards. Other languages keep their normal order.": "字母顺序适用于拉丁字母键盘。其他语言保留原有顺序。",
+    "Keyboard layout and shortcuts are saved for this profile.": "键盘布局和快捷键按当前个人资料保存。",
+    "L1": "L1",
+    "R1": "R1",
+    "L2": "L2",
+    "R2": "R2"
   }
 }

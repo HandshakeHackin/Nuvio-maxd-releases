@@ -96,7 +96,7 @@ enum SettingIndex
     kTopNavigation,
     kLiveRefresh,
     kDownloadsEnable,kDownloadsOpen,kDownloadsLimit,
-    kControllerButtons,
+    kControllerButtons,kKeyboardSettings,
     kConnectionHealth,kSmartRecovery,kLiveTimeshift,
     kSettingCount
 };
@@ -951,7 +951,8 @@ void Session::refresh_settings()
     group("Downloads",{kDownloadsEnable,kDownloadsOpen,kDownloadsLimit});
     group("Torrents",{kTorrents,kTorrentOptions});
     set(kControllerButtons,Kind::action,i18n::tr("Controller button mapping"),std::to_string(controller::count(controller_bindings_))+i18n::tr(" changed"),i18n::tr("Change controller shortcuts for this profile. Select, Back and navigation stay available. Dialogs and keyboards use standard controls. You can reset the mappings at any time."));
-    group("Controls",{kControllerButtons,kRemoteButtons});
+    set(kKeyboardSettings,Kind::action,i18n::tr("Search keyboard"),i18n::tr(search_keyboard_preferences_.layout==search_keyboard::Layout::alphabetical?"Alphabetical (Latin)":"Language default"),i18n::tr("Choose the keyboard layout and shortcuts. Confirm, Back, Options and Triangle keep their standard actions."));
+    group("Controls",{kControllerButtons,kKeyboardSettings,kRemoteButtons});
     set(kTvdb,Kind::action,i18n::tr("TheTVDB episode ordering"),"",i18n::tr("Use your TVDB API key, then choose an episode order from a series title menu."));
     set(kConfigBackup,Kind::action,i18n::tr("Configuration backup and sync"),"",i18n::tr("Encrypted profile configuration backups. Account sessions and playback history are excluded."));
     group("App & Updates", {kStartPage,kTopNavigation,kTvdb,kConfigBackup,kUiLanguage,kBuildIntegrity,kReleaseNotes,kDiagnostics,kMetadataCredits,kDonation,kInstallSource,kUpdates,kExit});
@@ -1052,6 +1053,7 @@ void Session::settings_activate(int row)
         break;
     case kRemoteButtons:remote_menu();break;
     case kControllerButtons:controller_menu();break;
+    case kKeyboardSettings:keyboard_menu();break;
     case kSourceOptions: source_options();break;
     case kTorrentOptions: torrent_menu(true);break;
     case kTorrents:

@@ -27,7 +27,14 @@ void draw_search_keyboard(hui::gfx::DrawList& list,const Env& env,const search_k
   text(list,env.fonts.semibold,env.fonts.semibold.font->fit(s.name,27,565),1250,y+31,27,theme::ink);
   text(list,env.fonts.regular,env.fonts.regular.font->fit(i18n::media_type(s.type)+(s.year.empty()?"":" · "+s.year),20,565),1250,y+58,20,theme::ink_2);
  }
- text(list,env.fonts.regular,i18n::tr("L1 / R1: language · Square: shift · Options: PS5 keyboard"),80,956,24,theme::ink_2);
+ std::string shortcuts;
+ for(std::size_t n=0;n<state.preferences.shortcuts.size();++n)if(state.preferences.shortcuts[n]!=search_keyboard::Shortcut::none){
+  if(!shortcuts.empty())shortcuts+=" · ";
+  shortcuts+=std::string(i18n::tr(search_keyboard::button_labels[n]))+": "+i18n::tr(search_keyboard::shortcut_label(state.preferences.shortcuts[n]));
+ }
+ text(list,env.fonts.regular,env.fonts.regular.font->fit(shortcuts,22,1760),80,950,22,theme::ink_2);
+ const auto reserved=std::string(i18n::tr("Options"))+": "+i18n::tr("PS5 keyboard");
+ text(list,env.fonts.regular,reserved,1840,112,20,theme::ink_2,Align::right);
  text(list,env.fonts.regular,i18n::tr("Cross: choose · Triangle: search · Circle: cancel"),80,998,24,theme::ink_2);
  if(state.language==8||state.language==10)text(list,env.fonts.regular,i18n::tr("Use the PS5 keyboard for kanji or Chinese characters."),80,1038,22,theme::ink_3);
 }

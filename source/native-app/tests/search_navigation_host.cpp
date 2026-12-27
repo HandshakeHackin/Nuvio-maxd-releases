@@ -1,4 +1,5 @@
 #include "search_keyboard.hpp"
+#include "search_keyboard_settings.hpp"
 #include "top_navigation.hpp"
 #include "search_suggestions.hpp"
 #include <cassert>
@@ -22,7 +23,27 @@ int main(){
  s={};for(int n=0;n<129;++n)s.append(U'한');assert(s.text.size()==384);s.erase();assert(search_keyboard::decode(s.text).size()==127);
  s.text="A😀";s.erase();assert(s.text=="A");
  assert(s.input(press(hui::Action::menu))==search_keyboard::Event::system);assert(s.input(press(hui::Action::back))==search_keyboard::Event::cancel);
- const auto language=s.language;s.input(press(hui::Action::page_prev));s.input(press(hui::Action::page_next));assert(language==s.language);
+ // Issue 36: ABC positions, case pairing, safe persistent shortcut validation,
+ // direct Delete/shift/language bindings and reserved modal controls.
+ s={};s.preferences.layout=search_keyboard::Layout::alphabetical;
+ assert(s.rows()[1]==U"abcdefghijkl");s.shift=true;assert(s.rows()[1]==U"ABCDEFGHIJKL");
+ for(auto language:{"de","es","fr","zh-Hans"}){s.language=search_keyboard::language_index(language);s.shift=false;assert(s.rows()[1].substr(0,3)==U"abc");}
+ s.language=search_keyboard::language_index("ko");const auto native_rows=s.rows();s.preferences.layout=search_keyboard::Layout::language;assert(s.rows()==native_rows);
+ s={};s.preferences.shortcuts={search_keyboard::Shortcut::erase,search_keyboard::Shortcut::shift,search_keyboard::Shortcut::none,search_keyboard::Shortcut::next_language,search_keyboard::Shortcut::space};
+ s.text="A😀";assert(s.input(press(hui::Action::west))==search_keyboard::Event::changed&&s.text=="A");
+ assert(s.input(press(hui::Action::page_prev))==search_keyboard::Event::none&&s.shift);
+ assert(s.input(press(hui::Action::jump_prev))==search_keyboard::Event::language&&s.language==1);
+ assert(s.input(press(hui::Action::jump_next))==search_keyboard::Event::changed&&s.text=="A ");
+ const auto no_language=s.language;assert(s.input(press(hui::Action::page_next))==search_keyboard::Event::none&&s.language==no_language);
+ assert(s.input(press(hui::Action::back))==search_keyboard::Event::cancel);
+ assert(s.input(press(hui::Action::menu))==search_keyboard::Event::system);
+ assert(s.input(press(hui::Action::north))==search_keyboard::Event::submit);
+ json prefs={{"unrelated","preserved"}};search_keyboard::save_settings(prefs,s.preferences);
+ assert(search_keyboard::load_settings(prefs)==s.preferences&&prefs["unrelated"]=="preserved");
+ prefs["search_keyboard"]["layout"]="invalid";prefs["search_keyboard"]["shortcuts"]["square"]="back";
+ auto safe=search_keyboard::load_settings(prefs);assert(safe.layout==search_keyboard::Layout::language&&safe.shortcuts[0]==search_keyboard::Shortcut::shift);
+ assert(search_keyboard::load_settings(json::array())==search_keyboard::Preferences{});
+ s={};const auto language=s.language;s.input(press(hui::Action::page_prev));s.input(press(hui::Action::page_next));assert(language==s.language);
  for(int flags=0;flags<16;++flags){const auto tabs=top_navigation::tabs(flags&1,flags&2,flags&4,flags&8);assert(tabs.front().page==Page::board&&tabs.back().page==Page::settings);assert(tabs[1].page==Page::search);for(int n=0;n<int(tabs.size());++n){auto w=top_navigation::window(int(tabs.size()),n);assert(n>=w.first&&n<w.first+w.count&&w.count<=7);assert(top_navigation::index(tabs,tabs[n].page)==n);}}
  assert(!top_navigation::shoulders(false,true,true,Page::board));assert(!top_navigation::shoulders(true,false,true,Page::board));
  for(auto page:{Page::livetv,Page::torrents}){assert(!top_navigation::shoulders(true,true,false,page));assert(top_navigation::shoulders(true,true,true,page));}

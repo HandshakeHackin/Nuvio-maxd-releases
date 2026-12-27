@@ -732,7 +732,7 @@
     " changed": "개 변경",
     "Search · press OK": "검색 · OK 누르기",
     "Triangle": "세모 버튼",
-    "Square": "네모 버튼",
+    "Square": "네모",
     "Touchpad": "터치패드",
     "Triangle action (Search / Audio)": "세모 동작 (검색 / 오디오)",
     "Square action": "네모 동작",
@@ -809,6 +809,22 @@
     "Could not create or reopen the private download file.": "전용 다운로드 파일을 만들거나 다시 열지 못했습니다.",
     "The partial download could not be reopened.": "부분 다운로드를 다시 열지 못했습니다.",
     "The partial video file changed. Choose the source again.": "부분 영상 파일이 변경되었습니다. 소스를 다시 선택하세요.",
-    "Could not save the download library.": "다운로드 라이브러리를 저장하지 못했습니다."
+    "Could not save the download library.": "다운로드 라이브러리를 저장하지 못했습니다.",
+    "Search keyboard": "검색 키보드",
+    "Keyboard layout": "키보드 배열",
+    "Language default": "언어 기본 배열",
+    "Alphabetical (Latin)": "알파벳순(라틴 문자)",
+    "Shift": "대소문자",
+    "Previous language": "이전 언어",
+    "Next language": "다음 언어",
+    "Reset keyboard settings": "키보드 설정 초기화",
+    "Could not save keyboard settings. Previous controls restored.": "키보드 설정을 저장하지 못했습니다. 이전 버튼 설정을 복원했습니다.",
+    "Choose the keyboard layout and shortcuts. Confirm, Back, Options and Triangle keep their standard actions.": "배열과 단축키를 선택하세요. 확인, 뒤로, Options, 세모 버튼은 기본 동작을 유지합니다.",
+    "Alphabetical order applies to Latin keyboards. Other languages keep their normal order.": "알파벳순은 라틴 문자 키보드에 적용됩니다. 다른 언어는 기본 순서를 유지합니다.",
+    "Keyboard layout and shortcuts are saved for this profile.": "키보드 배열과 단축키는 프로필별로 저장됩니다.",
+    "L1": "L1",
+    "R1": "R1",
+    "L2": "L2",
+    "R2": "R2"
   }
 }

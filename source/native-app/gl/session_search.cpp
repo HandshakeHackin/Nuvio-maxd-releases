@@ -69,6 +69,7 @@ void Session::ask_search(const std::function<void(const std::string&)>& done,con
     search_keyboard_cancel();
     search_entry={};search_entry.title=title;search_entry.text=search_keyboard::bounded(initial);
     search_entry.language=search_keyboard::language_index(search_keyboard_language_);
+    search_entry.preferences=search_keyboard_preferences_;
     search_entry.suggestions_enabled=suggestions;
     const auto profile=profile_generation_;
     search_keyboard_done_=[this,profile,done](const std::string& text){if(profile==profile_generation_)done(text);};
