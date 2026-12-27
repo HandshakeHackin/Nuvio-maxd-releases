@@ -55,7 +55,7 @@ if readme.is_file():
     readme.write_text(text)
 subprocess.run(['git','config','user.name','github-actions[bot]'],check=True)
 subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],check=True)
-subprocess.run(['git','add','-f','--',str(folder)],check=True)
+subprocess.run(['git','add','--sparse','-f','--',str(folder)],check=True)
 if readme.is_file():subprocess.run(['git','add','--','README.md'],check=True)
 subprocess.run(['git','commit','-m','Deliver verified unconfirmed PS5 test build 1.0.1.14 from '+source[:7]],check=True)
 subprocess.run(['git','push','origin','HEAD:refs/heads/builds/v1.0.1.14'],check=True)
