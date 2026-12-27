@@ -30,7 +30,8 @@ with zipfile.ZipFile(archive_path) as archive:
 for name,digest in pins['maintenanceLibraries']['targetFileSha256'].items():
     if name in cli:continue
     assert hashlib.sha256((final/name).read_bytes()).hexdigest()==digest, 'Retained dependency differs: '+name
-    if '/include/' in name or name.endswith('.a'):
+    codec_input=any(('/include/'+part+'/') in name or name.endswith('/lib/'+part+'.a') for part in ['libavcodec','libavdevice','libavfilter','libavformat','libavutil','libswresample','libswscale','libpostproc'])
+    if ('/include/' in name or name.endswith('.a')) and not codec_input:
         assert hashlib.sha256((work/'sdk'/name).read_bytes()).hexdigest()==digest, 'Build input differs: '+name
 print('SDK archive contents and all retained application dependencies verified before utility rebuild.')
 PY

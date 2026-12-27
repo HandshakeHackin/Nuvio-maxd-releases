@@ -15,7 +15,7 @@
   "compilerArchiveSha256": "59e14234f145927f982b50627e8bafaf2fca50151b7d973d6a0b40796ddcfe9a",
   "sourceRecipeSha256": "4c790b0757e0b2fe948c3f2b0bea19ef1d585a2a7f9c907d94bde3998d8bf3f9",
   "deterministicUtilityRecipe": "tools/rebuild_sdk_cli.sh",
-  "deterministicUtilityRecipeSha256": "d47cfd5aab8ef8436f88fab8aeb1d9df574738d164668f484fd12fe66ec2fbe8",
+  "deterministicUtilityRecipeSha256": "d499198d78c847fc39a3ee53a9c7e7fe9877484293de3e6aeeeb8f54069070ac",
   "previousUnreproducibleUtilityPins": {
     "target/user/homebrew/bin/curl": "57430410115bd88c32bdcbeb77360f9291c7034fe0bbb3e244d656a633dc23ac",
     "target/user/homebrew/bin/iconv": "a4518b80394ce884f90702713f0716c8e08daca965c1975c45af4d03b8be84e5",

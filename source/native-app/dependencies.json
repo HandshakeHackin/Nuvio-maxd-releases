@@ -1278,7 +1278,7 @@
     "extraRecipeSha256": {
       "tools/normalize_ffmpeg_configuration.py": "8e2af39f53a6ed566de72905a0b0343bc58db6f296c8baf03b4ccd534a905c2c",
       "tools/prepare_subtitle_fallback.py": "0c35dff5f7c07996803671cfb2efd94a9070853cba2e4bc925b3e37a3d747191",
-      "tools/rebuild_sdk_cli.sh": "d47cfd5aab8ef8436f88fab8aeb1d9df574738d164668f484fd12fe66ec2fbe8"
+      "tools/rebuild_sdk_cli.sh": "d499198d78c847fc39a3ee53a9c7e7fe9877484293de3e6aeeeb8f54069070ac"
     },
     "artifactRebuild": {
       "receipt": "DEPENDENCY_REBUILD_1.0.1.5.json",
@@ -1293,7 +1293,7 @@
     ],
     "sdkCliRebuild": {
       "receipt": "DEPENDENCY_SDK_RECOVERY_1.0.1.14.json",
-      "receiptSha256": "d3b0645d32da324571448b447e85356895b234e5e3d4aab5b1df595f9ef14ab7"
+      "receiptSha256": "4fa5ffd506dff9b38c05518fca75dae6cfdde927c93560116bbf36ae3f0c5235"
     }
   },
   "upstreamAdaptations20261102": {
