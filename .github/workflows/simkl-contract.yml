@@ -1,0 +1,51 @@
+name: SIMKL public API contract
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/simkl-contract.yml'
+permissions:
+  contents: read
+jobs:
+  inspect-public-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read current public API schema without an account
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          request=urllib.request.Request('https://api.simkl.org/openapi.json',headers={'User-Agent':'NuvioMaxd-compatibility-check','Accept':'application/json'})
+          with urllib.request.urlopen(request,timeout=25) as response:
+              data=response.read((12<<20)+1)
+          assert len(data)<=12<<20
+          spec=json.loads(data)
+          def shape(schema,depth=0,seen=()):
+              if not isinstance(schema,dict) or depth>5:return {}
+              ref=schema.get('$ref')
+              if ref:
+                  if ref in seen:return {'ref':ref}
+                  value=spec
+                  for key in ref.removeprefix('#/').split('/'):value=value[key]
+                  return shape(value,depth+1,seen+(ref,))
+              result={k:schema[k] for k in ('type','format','required','enum','example') if k in schema}
+              if 'properties' in schema:result['properties']={k:shape(v,depth+1,seen) for k,v in schema['properties'].items()}
+              if 'items' in schema:result['items']=shape(schema['items'],depth+1,seen)
+              for key in ('allOf','anyOf','oneOf'):
+                  if key in schema:result[key]=[shape(v,depth+1,seen) for v in schema[key]]
+              return result
+          print('API_VERSION:',spec.get('info',{}).get('version'))
+          for path,methods in spec.get('paths',{}).items():
+              if 'playback' not in path and path not in ('/movies/{id}','/tv/{id}','/anime/{id}'):continue
+              operation=methods.get('get')
+              if not operation:continue
+              params=methods.get('parameters',[])+operation.get('parameters',[])
+              responses=operation.get('responses',{})
+              response=responses.get('200',{})
+              if '$ref' in response:
+                  value=spec
+                  for key in response['$ref'].removeprefix('#/').split('/'):value=value[key]
+                  response=value
+              content=response.get('content',{}).get('application/json',{})
+              print('CONTRACT:',json.dumps({'path':path,'parameters':params,'response':shape(content.get('schema',{}))},ensure_ascii=False))
+          PY
