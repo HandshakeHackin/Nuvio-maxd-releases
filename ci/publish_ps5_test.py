@@ -49,9 +49,9 @@ readme=Path('README.md')
 if readme.is_file():
     text=readme.read_text()
     text=text.replace('## Next build: issue fixes','## Test build: 1.0.1.14').replace('The **1.0.1.14 source candidate** adds:','The **1.0.1.14 test build** adds:')
-    pending='The candidate still needs a native PS5 build and console testing. Published\\nofficial downloads below remain **1.0.1.11**.'
+    pending='The candidate still needs a native PS5 build and console testing. Published\nofficial downloads below remain **1.0.1.11**.'
     link=f'https://raw.githubusercontent.com/{repo}/refs/heads/builds/v1.0.1.14/{folder.as_posix()}/PPSA99288.zip'
-    text=text.replace(pending,'[Download the test ZIP]('+link+'). This is an unsigned, unconfirmed test build.\\nOfficial downloads remain **1.0.1.11**.')
+    text=text.replace(pending,'[Download the test ZIP]('+link+'). This is an unsigned, unconfirmed test build.\nOfficial downloads remain **1.0.1.11**.')
     readme.write_text(text)
 subprocess.run(['git','config','user.name','github-actions[bot]'],check=True)
 subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],check=True)
