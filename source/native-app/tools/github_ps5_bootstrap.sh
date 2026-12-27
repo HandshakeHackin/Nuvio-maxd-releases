@@ -5,7 +5,8 @@ set -euo pipefail
   echo 'This bootstrap is restricted to a fresh GitHub-hosted runner.' >&2; exit 2;
 }
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-W4=/workspace/nuvio-1.0.1.4-toolchain
+# Original 1.0.1.4 build root, confirmed in its committed instructions/receipt.
+W4=/workspace/nuvio-upgrade-toolchain
 W5=/workspace/nuvio-1.0.1.5-toolchain
 export NUVIO_SDK_CACHE=/workspace/nuvio-opengl-1.0.2
 export GL_SDK
