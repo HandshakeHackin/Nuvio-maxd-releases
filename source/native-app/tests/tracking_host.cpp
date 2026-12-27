@@ -10,6 +10,7 @@
 using tracking::Store;
 void mdblist_membership_cases();
 void mdblist_watched_cases();
+void simkl_resume_cases(const std::string&);
 struct Fake {
     struct Call { std::string url; bool post; json body; std::vector<std::string> headers; };
     std::vector<Call> calls;
@@ -348,6 +349,7 @@ int main() {
     error.clear();unconfigured.action("device_start",{{"provider","trakt"}},error);assert(error.find("no registered")!=std::string::npos);
     mdblist_membership_cases();
     mdblist_watched_cases();
+    simkl_resume_cases(root);
     std::filesystem::remove_all(root);
     std::cout<<"Tracker contracts passed: pairing, validation, refresh, sources, pagination, resume, scrobble, watched marks, offline retry, redaction, permissions and profile isolation\n";
 }

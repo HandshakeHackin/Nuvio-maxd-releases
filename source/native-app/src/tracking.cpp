@@ -68,11 +68,34 @@ std::string content_id(const json& media) {
     }
     return "";
 }
-void append_media(json& items, const json& media, bool movie) {
+std::string simkl_poster(const std::string& image) {
+    if(image.empty() || image.size()>2048 || std::any_of(image.begin(),image.end(),[](unsigned char c){return c<=32||c==127;}))return {};
+    if(starts_with(image,"https://")){
+        const auto authority=image.substr(8,image.find_first_of("/?#",8)-8);
+        return !authority.empty() && authority.find('@')==std::string::npos && image.find('\\')==std::string::npos ? image : "";
+    }
+    // SIMKL returns an opaque ID, optionally with its two-character bucket.
+    if(image.size()>96 || image.front()=='/' || image.back()=='/' || std::count(image.begin(),image.end(),'/')>1 ||
+       !std::all_of(image.begin(),image.end(),[](unsigned char c){return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='/'||c=='_'||c=='-';}))return {};
+    return "https://simkl.in/posters/"+image+"_m.jpg";
+}
+double simkl_minutes(const json& row) {
+    const auto& media=jobj(row,"movie").is_object()?row["movie"]:jobj(row,"show").is_object()?row["show"]:jobj(row,"anime");
+    for(const auto value:{jnum(row,"runtime"),jnum(jobj(row,"episode"),"runtime"),jnum(media,"runtime")})
+        if(std::isfinite(value)&&value>=1&&value<=1440)return value;
+    return 0;
+}
+bool simkl_next_episode(const std::string& text,int& season,int& episode) {
+    if(text.size()<4||text.size()>16||text[0]!='S')return false;
+    const auto split=text.find('E',1);if(split==std::string::npos||split==1||split+1==text.size())return false;
+    const auto number=[](std::string_view part,int& out){out=0;for(char c:part){if(c<'0'||c>'9')return false;out=out*10+(c-'0');if(out>10000)return false;}return !part.empty();};
+    return number(std::string_view(text).substr(1,split-1),season)&&number(std::string_view(text).substr(split+1),episode)&&episode>0;
+}
+void append_media(json& items, const json& media, bool movie, bool simkl=false) {
     const auto id = content_id(media); if (id.empty()) return;
     for (const auto& item : items) if (jstr(item, "_id") == id && jstr(item, "type") == (movie ? "movie" : "series")) return;
     items.push_back({{"_id", id}, {"name", jstr(media, "title", "Untitled")}, {"type", movie ? "movie" : "series"},
-        {"poster", jstr(media, "poster")}, {"removed", false}});
+        {"poster", simkl ? simkl_poster(jstr(media,"poster")) : jstr(media, "poster")}, {"removed", false}});
 }
 // MDBList's watchlist accepts IMDb/TMDB identities. Never guess by title or
 // forward an unrelated provider's numeric ID as a TMDB identity.
@@ -121,14 +144,15 @@ bool mdblist_membership(const json& rows,const json& item,bool& present) {
     }
     present=false;return complete;
 }
-void append_playback(json& rows, const json& entry) {
-    const bool movie = jobj(entry, "movie").is_object();
-    const auto& media = movie ? entry["movie"] : jobj(entry, "show").is_object() ? entry["show"] : jobj(entry, "anime");
+void append_playback(json& rows, const json& entry, bool simkl=false) {
+    const bool movie_field=jobj(entry,"movie").is_object();
+    const auto& media=movie_field?entry["movie"]:jobj(entry,"show").is_object()?entry["show"]:jobj(entry,"anime");
+    const bool movie=movie_field || (simkl && jobj(entry,"anime").is_object() && jstr(media,"anime_type")=="movie");
     const auto id = content_id(media); if (id.empty()) return;
     const auto& ep = jobj(entry, "episode");
     int season = int(jnum(ep, "season", jnum(ep, "tvdb_season", -1)));
     int episode = int(jnum(ep, "number", jnum(ep, "episode", jnum(ep, "tvdb_number", -1))));
-    if (jobj(entry,"anime").is_object() && !jobj(entry,"show").is_object()) {
+    if (!movie && jobj(entry,"anime").is_object() && !jobj(entry,"show").is_object()) {
         season=int(jnum(ep,"tvdb_season",-1)); episode=int(jnum(ep,"tvdb_number",-1));
     }
     if (!movie && (season < 0 || episode < 1)) return;
@@ -142,7 +166,7 @@ void append_playback(json& rows, const json& entry) {
         {"video_id", movie ? id : id+":"+std::to_string(season)+":"+std::to_string(episode)},
         {"season", movie ? json(nullptr) : json(season)}, {"episode", movie ? json(nullptr) : json(episode)},
         {"duration", duration}, {"position", duration * percent / 100.0}, {"last_watched", stamp},
-        {"name", jstr(media, "title", id)}, {"poster", jstr(media, "poster")}, {"playback_id", jobj(entry, "id")}});
+        {"name", jstr(media, "title", id)}, {"poster", simkl ? simkl_poster(jstr(media,"poster")) : jstr(media, "poster")}, {"playback_id", jobj(entry, "id")}});
 }
 std::string progress_key(const json& item) {
     const auto& s = jobj(item, "state");
@@ -305,6 +329,7 @@ bool Store::simkl_library_snapshot(json& out, std::string& error) {
         HttpResponse response;
         if (!request_with_refresh("simkl", url, nullptr, response, error)) return false;
         data = parsed(response);
+        if(response.ok() && data.is_null() && starts_with(url,"/sync/all-items"))data=json::object();
         if (response.ok() && data.is_object()) return true;
         auto& a = state_["accounts"]["simkl"];
         if (simkl_rejected(response)) a["reconnect"] = true;
@@ -449,7 +474,7 @@ json Store::action(const std::string& operation, const json& args, std::string& 
             remove((dir_+"/native-library-"+p+".json").c_str());
             remove((dir_+"/progress-"+p+".json").c_str());
             for (const auto* field : {"library", "progress"}) if (jstr(state_, field) == p) state_[field] = "nuvio";
-            if(p=="simkl") {state_.erase("simkl_cache");state_.erase("simkl_activities");state_.erase("simkl_checked");state_.erase("simkl_v2_library");}
+            if(p=="simkl") {state_.erase("simkl_cache");state_.erase("simkl_activities");state_.erase("simkl_checked");state_.erase("simkl_v2_library");state_.erase("simkl_playback_metadata");}
             state_.erase(("pending_"+p)); state_.erase("failed_"+p); state_.erase("cache_"+p); state_.erase("pairing_"+p);
             state_.erase("membership_pending_"+p); state_.erase("library_cache_"+p);
         } else if (operation == "key") {
@@ -566,7 +591,7 @@ json Store::action(const std::string& operation, const json& args, std::string& 
             a["verified"] = true; a["reconnect"] = false; a["error"] = ""; state_.erase("pairing_"+p);
             state_.erase("pending_"+p); state_.erase("failed_"+p);
             state_.erase("membership_pending_"+p); state_.erase("library_cache_"+p);
-            if(p=="simkl") {state_.erase("simkl_cache");state_.erase("simkl_activities");state_.erase("simkl_checked");state_.erase("simkl_v2_library");}
+            if(p=="simkl") {state_.erase("simkl_cache");state_.erase("simkl_activities");state_.erase("simkl_checked");state_.erase("simkl_v2_library");state_.erase("simkl_playback_metadata");}
             remove((dir_+"/native-library-"+p+".json").c_str());
             remove((dir_+"/progress-"+p+".json").c_str());
         } else { error = "Unknown tracker action"; return {}; }
@@ -781,13 +806,13 @@ bool Store::read_library(json& items, std::string& error) {
         }
         error = "Trakt watchlist exceeds the 10,000 item limit"; return false;
     } else if (p == "simkl") {
-        if (!fetch(p, "/sync/all-items?extended=full", response, error) || !response.is_object() ) {
+        if (!fetch(p, "/sync/all-items?extended=full", response, error) || (!response.is_object()&&!response.is_null()) ) {
             if (error.empty()) error = "SIMKL returned an unreadable library";
             return false;
         }
         for (auto type : {"movies", "shows", "anime"}) if (jobj(response, type).is_array()) for (const auto& row : response[type]) {
             const auto& media = jobj(row, type == std::string("movies") ? "movie" : type == std::string("shows") ? "show" : "anime");
-            append_media(result, media, type == std::string("movies") || jstr(media, "anime_type") == "movie");
+            append_media(result, media, type == std::string("movies") || jstr(media, "anime_type") == "movie", true);
         }
     } else {
         json rows;if(!read_mdblist(rows,error))return false;
@@ -795,9 +820,99 @@ bool Store::read_library(json& items, std::string& error) {
     }
     items = result; return true;
 }
+bool Store::read_simkl_progress(json& rows,std::string& error) {
+    json paused,library;
+    if(!fetch("simkl","/sync/playback",paused,error)||!paused.is_array()||paused.size()>10000){
+        if(error.empty())error="SIMKL returned unreadable playback progress";
+        return false;
+    }
+    if(!fetch("simkl","/sync/all-items?extended=full",library,error)||(!library.is_object()&&!library.is_null())){
+        if(error.empty())error="SIMKL could not refresh its next episodes; saved progress retained";
+        return false;
+    }
+    json local;load_json(dir_+"/progress-simkl.json",local);
+    auto& cache=state_["simkl_playback_metadata"];if(!cache.is_object())cache=json::object();
+    const double now=now_seconds(),deadline=now+8;
+    for(auto it=cache.begin();it!=cache.end();)if(now-jnum(it.value(),"checked")>30*86400 || jnum(it.value(),"checked")>now+60)it=cache.erase(it);else ++it;
+    unsigned lookups=0,unresolved=0;json result=json::array();
+    std::map<std::string,json> known;
+    for(auto bucket:{"movies","shows","anime"})if(jobj(library,bucket).is_array())for(const auto& row:library[bucket]){
+        const std::string field=std::string(bucket)=="movies"?"movie":std::string(bucket)=="shows"?"show":"anime";
+        if(known.size()>=10000)break;
+        const auto& media=jobj(row,field.c_str());const auto id=jnum(jobj(media,"ids"),"simkl");
+        if(id>0&&id<1e12&&std::floor(id)==id)known[field+":"+std::to_string(int64_t(id))]=media;
+    }
+    for(const auto& raw:paused){
+        if(cancel_&&*cancel_){error="cancelled";return false;}
+        if(!raw.is_object())continue;
+        auto entry=raw;
+        const std::string field=jobj(entry,"movie").is_object()?"movie":jobj(entry,"show").is_object()?"show":"anime";
+        if(!jobj(entry,field.c_str()).is_object())continue;
+        auto& media=entry[field];const auto id=content_id(media);
+        const auto percent=jnum(entry,"progress",-1);if(id.empty()||!std::isfinite(percent)||percent<0||percent>100)continue;
+        const bool movie=field=="movie"||(field=="anime"&&jstr(media,"anime_type")=="movie");
+        const auto& ep=jobj(entry,"episode");
+        const auto raw_season=jnum(ep,field=="anime"?"tvdb_season":"season",-1);
+        const auto raw_episode=jnum(ep,field=="anime"?"tvdb_number":"number",jnum(ep,"episode",-1));
+        if(!movie&&(!std::isfinite(raw_season)||!std::isfinite(raw_episode)||raw_season<0||raw_season>10000||raw_episode<1||raw_episode>10000||std::floor(raw_season)!=raw_season||std::floor(raw_episode)!=raw_episode))continue;
+        const int season=movie?-1:int(raw_season),episode=movie?-1:int(raw_episode);
+        auto minutes=simkl_minutes(entry);
+        const auto video=movie?id:id+":"+std::to_string(season)+":"+std::to_string(episode);
+        const auto& saved=jobj(jobj(local,"items"),id.c_str());
+        const auto local_duration=jnum(saved,"duration");
+        if(!minutes&&jstr(saved,"video_id")==video&&std::isfinite(local_duration)&&local_duration>=60&&local_duration<=86400)minutes=local_duration/60;
+        const auto simkl=jnum(jobj(media,"ids"),"simkl");
+        const bool valid_simkl=std::isfinite(simkl)&&simkl>0&&simkl<1e12&&std::floor(simkl)==simkl;
+        const auto lookup_key=field+":"+std::to_string(int64_t(valid_simkl?simkl:0));
+        json info=known.count(lookup_key)?known[lookup_key]:jobj(jobj(cache,lookup_key.c_str()),"media");
+        const auto supplied_imdb=jstr(jobj(media,"ids"),"imdb"),known_imdb=jstr(info,"imdb",jstr(jobj(info,"ids"),"imdb"));
+        if(!supplied_imdb.empty()&&!known_imdb.empty()&&supplied_imdb!=known_imdb)info=json::object();
+        if(!minutes && jnum(info,"runtime")<=0 && lookups<8 && now_seconds()<=deadline && valid_simkl){
+            ++lookups;const auto response=request("simkl",std::string(field=="movie"?"/movies/":field=="show"?"/tv/":"/anime/")+std::to_string(int64_t(simkl)));
+            auto candidate=parsed(response);
+            const auto imdb=jstr(jobj(media,"ids"),"imdb"),other_imdb=jstr(jobj(candidate,"ids"),"imdb");
+            if(response.ok()&&candidate.is_object()&&jnum(jobj(candidate,"ids"),"simkl")==simkl&&(imdb.empty()||other_imdb.empty()||imdb==other_imdb)){
+                const auto runtime=jnum(candidate,"runtime");
+                if(std::isfinite(runtime)&&runtime>=1&&runtime<=1440){
+                    info={{"runtime",runtime}};
+                    if(other_imdb.size()<=32)info["imdb"]=other_imdb;
+                    if(jstr(candidate,"title").size()<=512)info["title"]=jstr(candidate,"title");
+                    if(jstr(candidate,"poster").size()<=2048)info["poster"]=jstr(candidate,"poster");
+                    if(cache.size()>=256){auto oldest=cache.begin();for(auto it=cache.begin();it!=cache.end();++it)if(jnum(it.value(),"checked")<jnum(oldest.value(),"checked"))oldest=it;cache.erase(oldest);}
+                    cache[lookup_key]={{"checked",now},{"media",info}};
+                }
+            }
+        }
+        const auto runtime=jnum(info,"runtime");
+        if(!minutes&&std::isfinite(runtime)&&runtime>=1&&runtime<=1440)minutes=runtime;
+        if(!minutes){++unresolved;continue;}
+        entry["runtime"]=minutes;
+        if(simkl_poster(jstr(media,"poster")).empty())media["poster"]=jstr(info,"poster",jstr(saved,"poster"));
+        if(jstr(media,"title").empty())media["title"]=jstr(info,"title",id);
+        append_playback(result,entry,true);
+    }
+    // SIMKL keeps next-episode history separately from paused playback sessions.
+    if(jobj(library,"shows").is_array())for(const auto& row:library["shows"]){
+        if(result.size()>=10000)break;
+        if(jstr(row,"status")!="watching" || jnum(row,"watched_episodes_count")<=0)continue;
+        const auto& media=jobj(row,"show");const auto id=content_id(media);if(id.empty())continue;
+        if(std::any_of(result.begin(),result.end(),[&](const auto& r){return jstr(r,"content_id")==id&&jstr(r,"content_type")=="series";}))continue;
+        const auto total=jnum(row,"total_episodes_count",-1),future=jnum(row,"not_aired_episodes_count",-1),watched=jnum(row,"watched_episodes_count");
+        if(total>=0&&future>=0&&watched>=total-future)continue;
+        int season=0,episode=0;if(!simkl_next_episode(jstr(row,"next_to_watch"),season,episode))continue;
+        const auto stamp=iso8601_to_ms(jstr(row,"last_watched_at"));if(stamp<=0)continue;
+        const auto video=id+":"+std::to_string(season)+":"+std::to_string(episode);
+        result.push_back({{"content_id",id},{"content_type","series"},{"video_id",video},{"next_video_id",video},{"season",season},{"episode",episode},
+            {"position",0},{"duration",0},{"last_watched",stamp},{"name",jstr(media,"title",id)},{"poster",simkl_poster(jstr(media,"poster"))}});
+    }
+    std::string ignored;save(ignored);
+    if(unresolved && result.empty()){error="SIMKL runtime metadata is unavailable; saved progress retained";return false;}
+    rows=std::move(result);return true;
+}
 bool Store::read_progress(json& rows, std::string& error) {
     const auto p = source(true); if (p == "nuvio") return false;
     if (!flush(p, error)) return false;
+    if(p=="simkl")return read_simkl_progress(rows,error);
     json response, result = json::array();
     for (int page=1;page<=100;++page) {
         const auto path = p == "trakt" ? "/sync/playback?extended=full&limit=100&page="+std::to_string(page) : "/sync/playback";

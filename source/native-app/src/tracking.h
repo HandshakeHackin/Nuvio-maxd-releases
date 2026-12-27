@@ -44,5 +44,6 @@ private:
     bool read_mdblist_watched(json& rows, std::string& error);
     bool flush_membership(const std::string& provider, std::string& error);
     bool read_progress(json& rows, std::string& error);
+    bool read_simkl_progress(json& rows, std::string& error);
 };
 }

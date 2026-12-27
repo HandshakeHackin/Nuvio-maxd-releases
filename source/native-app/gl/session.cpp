@@ -623,6 +623,7 @@ void Session::load_library()
                           p.video_id = video; p.time = jnum(state, "timeOffset") / 1000;
                           p.duration = jnum(state, "duration") / 1000;
                           p.updated = int64_t(jnum(state, "lastWatchedMs"));
+                          if(!jstr(state,"nuvioUpNext").empty())p.up_next=jstr(state,"nuvioUpNext");
                       }
                       save_progress();
                       library_loaded_ = true;

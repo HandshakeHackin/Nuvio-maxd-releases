@@ -240,6 +240,7 @@ void apply_watch_progress(json& library, const json& progress) {
             !latest.count(Identity{jstr(item, "type", "movie"), jstr(item, "_id")})) {
             item["state"]["timeOffset"] = 0;
             item["state"]["nuvioCompleted"] = false;
+            item["state"].erase("nuvioUpNext");
         }
     for (const auto& [identity, r] : latest) {
         const auto& [type, id] = identity;
@@ -251,10 +252,14 @@ void apply_watch_progress(json& library, const json& progress) {
                 {"name", jstr(r, "name", "Untitled")}, {"poster", jstr(r, "poster")}, {"removed", true}, {"temp", true}});
             item = &library.back();
         }
+        if(jstr(*item,"poster").empty()&&!jstr(r,"poster").empty())(*item)["poster"]=jstr(r,"poster");
         const bool completed = jnum(r, "duration") > 0 && jnum(r, "position") >= jnum(r, "duration") * 0.9;
         (*item)["state"] = {{"timeOffset", completed ? 0 : jnum(r, "position")}, {"duration", jnum(r, "duration")},
             {"video_id", jstr(r, "video_id", id)}, {"lastWatchedMs", jnum(r, "last_watched")},
             {"nuvioCompleted", completed}, {"nuvioSyncManaged", true},
             {"nuvioSeason", jobj(r, "season")}, {"nuvioEpisode", jobj(r, "episode")}};
+        const auto next=jstr(r,"next_video_id");const int season=int(jnum(r,"season",-1)),episode=int(jnum(r,"episode",-1));
+        if(type=="series"&&season>=0&&episode>0&&next==id+":"+std::to_string(season)+":"+std::to_string(episode))
+            (*item)["state"]["nuvioUpNext"]=next;
     }
 }
