@@ -20,6 +20,7 @@ if [[ ! -f "$W5/verified-sdk.json" ]]; then
   mkdir -p "$W4"
   python3 -m venv "$W4/host-venv"
   "$W4/host-venv/bin/python" -m pip install --disable-pip-version-check -r "$ROOT/tools/dependency-refresh-host-requirements.txt"
+  hash -r
   python3 "$ROOT/tools/prepare_dependency_refresh.py" "$W4"
   mkdir -p "$W4/build-gperf"
   (cd "$W4/build-gperf"

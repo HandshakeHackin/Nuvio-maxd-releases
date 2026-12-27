@@ -11,7 +11,7 @@ permissions:
   contents: read
 concurrency:
   group: ps5-recovery-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   native-package:
     runs-on: ubuntu-24.04
