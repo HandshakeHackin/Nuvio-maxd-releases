@@ -100,6 +100,7 @@ int main() {
             uint64_t(jnum(j, "quota", double(sx::downloads::gib))), job);
         if (cancel.joinable())
           cancel.join();
+        result["error"] = job->error;
         result["done"] = job->done.load();
         result["downloaded"] = job->bytes.load();
       } else

@@ -1,3 +1,10 @@
+## 1.0.1.15 test candidate — download library
+
+- Possible fix for #37: read saved-download metadata through opened files and the PS5's imported libkernel descriptor API.
+- Keep existing videos, queues, recovery data and offline subtitles. Reject corrupt indexes and symlinks without resetting the library.
+- Add private stage/errno diagnostics and real file/HTTP regression coverage.
+- No dependency changes. PS5 confirmation remains pending.
+
 ## 1.0.1.14 source candidate — issue fixes
 
 - Search keyboard (#36): optional Latin ABC order and separate Square/L1/R1/L2/R2 shortcuts, saved per profile. Reset and failed-save rollback are included.

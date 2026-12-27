@@ -1,5 +1,5 @@
 {
-  "candidate": "1.0.1.14",
+  "candidate": "1.0.1.15",
   "auditBaseline": "2026-11-30 component review of published 1.0.1.4",
   "scope": [
     "FFmpeg 9.1",
@@ -10,7 +10,8 @@
     "Updater/package version consistency",
     "Pick for Me random movie tab with profile-local filters and bounded discovery/list sampling",
     "Issue #25: defer subtitle read-ahead at ASS event cap instead of discarding future dialogue",
-    "Issue #25: console DNS on the subtitle worker, including redirects, to avoid curl resolver-thread starvation"
+    "Issue #25: console DNS on the subtitle worker, including redirects, to avoid curl resolver-thread starvation",
+    "Issue #37: descriptor-based private download library metadata; unconfirmed PS5 fix"
   ],
   "upstreamSmart": {
     "version": "1.5.2",
@@ -754,5 +755,11 @@
     "dependenciesChanged": false,
     "ps5NativeBuild": "pending working build environment",
     "hardwareVerified": false
+  },
+  "downloadLibraryIssue37": {
+    "status": "test candidate",
+    "hardwareVerified": false,
+    "dependenciesChanged": false,
+    "rawFilesystemSyscallsAdded": false
   }
 }

@@ -2,6 +2,7 @@
 // flow. SPDX-License-Identifier: GPL-3.0-or-later
 #include "video_downloads.hpp"
 #include "download_storage.hpp"
+#include "download_files.hpp"
 #include "feature_http.h"
 #include "http.h"
 #include "http_credentials.hpp"
@@ -60,26 +61,30 @@ std::string subpath(const std::string &dir, const std::string &video, const std:
   return id_ok(video) && id_ok(sub) ? dir + "/" + video + "-" + sub + ".subtitle" : "";
 }
 uint64_t partial_size(const std::string &p) {
-  struct stat s{};
-  return lstat(p.c_str(), &s) == 0 && S_ISREG(s.st_mode) && s.st_size > 0
-             ? uint64_t(s.st_size) : 0;
+  const auto info=files::inspect(p);
+  return info.kind==files::Kind::regular?info.bytes:0;
 }
 bool regular(const std::string &p, uint64_t bytes = 0) {
-  struct stat s{};
-  return lstat(p.c_str(), &s) == 0 && S_ISREG(s.st_mode) &&
-         (!bytes || uint64_t(s.st_size) == bytes);
+  const auto info=files::inspect(p);
+  return info.kind==files::Kind::regular && (!bytes||info.bytes==bytes);
 }
-bool directory(const std::string &p) {
-  struct stat s{};
-  if (lstat(p.c_str(), &s) != 0) {
-    if (errno != ENOENT || mkdir(p.c_str(), 0700) != 0)
-      return false;
-    return chmod(p.c_str(), 0700) == 0;
-  }
-  return S_ISDIR(s.st_mode) && chmod(p.c_str(), 0700) == 0;
+FILE *open_regular(const std::string &p,uint64_t bytes) {
+  const int fd=files::open_readonly(p);
+  if(fd<0)return nullptr;
+  const auto info=files::descriptor(fd);
+  if(info.kind!=files::Kind::regular || (bytes&&info.bytes!=bytes)){close(fd);return nullptr;}
+  FILE *f=fdopen(fd,"rb");
+  if(!f)close(fd);
+  return f;
+}
+bool directory(const std::string &p) { return files::private_directory(p); }
+struct ReadFailure {const char* stage="index_entries";int code=0;};
+void report_read_failure(const ReadFailure& failure) {
+  // Fixed stage identifiers and errno only: no filenames, profile IDs or URLs.
+  fprintf(stderr,"[downloads] library_read stage=%s errno=%d\n",failure.stage,failure.code);
 }
 FILE *exclusive(const std::string &p) {
-  int fd = open(p.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0600);
+  int fd = open(p.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
   if (fd < 0)
     return nullptr;
   FILE *f = fdopen(fd, "wb");
@@ -93,14 +98,12 @@ bool persist(const std::string &dir, const std::vector<Entry> &list) {
   if (!directory(dir))
     return false;
   const auto target = dir + "/library.json", tmp = dir + "/library.new";
-  struct stat s{};
-  if (lstat(target.c_str(), &s) == 0 && !S_ISREG(s.st_mode))
+  const auto target_info=files::inspect(target), tmp_info=files::inspect(tmp);
+  if(target_info.kind!=files::Kind::missing && target_info.kind!=files::Kind::regular)
     return false;
-  if (lstat(tmp.c_str(), &s) == 0) {
-    if (!S_ISREG(s.st_mode) || unlink(tmp.c_str()) != 0)
-      return false;
-  } else if (errno != ENOENT)
-    return false;
+  if(tmp_info.kind==files::Kind::regular) {
+    if(unlink(tmp.c_str())!=0)return false;
+  }else if(tmp_info.kind!=files::Kind::missing)return false;
   FILE *f = exclusive(tmp);
   if (!f)
     return false;
@@ -126,41 +129,44 @@ bool persist(const std::string &dir, const std::vector<Entry> &list) {
     unlink(tmp.c_str());
   return ok;
 }
-std::vector<Entry> read(const std::string &dir, bool *valid = nullptr) {
+std::vector<Entry> read(const std::string &dir, bool *valid = nullptr, ReadFailure *failure = nullptr) {
   if (valid)
     *valid = false;
   std::vector<Entry> out;
   const auto p = dir + "/library.json";
-  struct stat s{};
-  if (lstat(dir.c_str(), &s) != 0) {
-    if (valid && errno == ENOENT)
-      *valid = true;
+  const auto fail=[&](const char* stage,int code=0){
+    if(failure)*failure={stage,code};
     return out;
+  };
+  const auto folder=files::inspect(dir);
+  if(folder.kind==files::Kind::missing){if(valid)*valid=true;return out;}
+  if(folder.kind==files::Kind::error)return fail("directory_metadata",folder.code);
+  if(folder.kind!=files::Kind::directory)return fail("directory_type");
+  const int fd=files::open_readonly(p);
+  if(fd<0){
+    if(errno==ENOENT){if(valid)*valid=true;return out;}
+    return fail("index_open",errno);
   }
-  if (!S_ISDIR(s.st_mode))
-    return out;
-  if (lstat(p.c_str(), &s) != 0) {
-    if (valid && errno == ENOENT)
-      *valid = true;
-    return out;
+  const auto before=files::descriptor(fd);
+  if(before.kind!=files::Kind::regular||before.bytes>1024*1024){
+    close(fd);return fail("index_metadata",before.code);
   }
-  if (!S_ISREG(s.st_mode) || s.st_size < 0 || s.st_size > 1024 * 1024)
-    return out;
-  FILE *f = fopen(p.c_str(), "rb");
-  if (!f)
-    return out;
-  std::string raw(1024 * 1024 + 1, '\0');
-  const auto n = fread(raw.data(), 1, raw.size(), f);
-  const bool ok = !ferror(f);
+  FILE *f=fdopen(fd,"rb");
+  if(!f){const int code=errno;close(fd);return fail("index_stream",code);}
+  std::string raw(1024*1024+1,'\0');
+  const auto n=fread(raw.data(),1,raw.size(),f);
+  const bool ok=!ferror(f);
+  const int code=errno;
+  const auto after=files::descriptor(fd);
   fclose(f);
-  if (!ok || n > 1024 * 1024)
-    return out;
+  if(!ok)return fail("index_read",code);
+  if(n>1024*1024||after.kind!=files::Kind::regular||after.bytes!=before.bytes||n!=before.bytes)
+    return fail("index_size",after.code);
   raw.resize(n);
-  const auto root = json::parse(raw, nullptr, false);
-  if (jnum(root, "schema") != 1 || !jobj(root, "items").is_array())
-    return out;
-  if (valid)
-    *valid = root["items"].size() <= 128;
+  const auto root=json::parse(raw,nullptr,false);
+  if(root.is_discarded())return fail("index_parse");
+  if(jnum(root,"schema")!=1||!jobj(root,"items").is_array())return fail("index_schema");
+  if(valid)*valid=root["items"].size()<=128;
   std::set<std::string> seen;
   for (const auto &j : root["items"]) {
     if (out.size() >= 128)
@@ -561,7 +567,7 @@ uint64_t reserved_bytes(const std::vector<Entry> &list,const std::string &except
 bool Store::enqueue(Entry e,const Probe &p,uint64_t quota) {
   if(!id_ok(e.id)||!p.ok()||p.bytes>max_file_bytes||quota>max_file_bytes)return false;
   std::lock_guard<std::mutex> lock(disk);
-  bool valid=false;auto list=read(dir_,&valid);if(!valid)return false;
+  bool valid=false;ReadFailure failure;auto list=read(dir_,&valid,&failure);if(!valid){report_read_failure(failure);return false;}
   auto it=std::find_if(list.begin(),list.end(),[&](const auto &x){return x.id==e.id;});
   if(it!=list.end() && (it->status=="ready" || (active && active_dir==dir_ && active_id==e.id) ||
       it->content_id!=e.content_id || it->video_id!=e.video_id || it->type!=e.type))return false;
@@ -587,8 +593,8 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
   };
   {
     std::lock_guard<std::mutex> lock(disk);active_dir=dir_;active_id=e.id;
-    bool valid=false;auto list=read(dir_,&valid);
-    if(!valid){job->error="The download library could not be read. Keep your saved files.";return false;}
+    bool valid=false;ReadFailure failure;auto list=read(dir_,&valid,&failure);
+    if(!valid){report_read_failure(failure);job->error="The download library could not be read. Keep your saved files.";return false;}
     auto it=std::find_if(list.begin(),list.end(),[&](const auto &x){return x.id==e.id;});
     const auto used=reserved_bytes(list,e.id);
     if(quota>max_file_bytes||used>quota||p.bytes>quota-used||(it==list.end()&&list.size()>=128)) {
@@ -616,20 +622,20 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
     const auto token=resume_key(current.effective_url.empty()?r.url:current.effective_url,current.etag);
     const bool resume=offset>=512 && offset<p.bytes && !token.empty() && token==e.resume_token;
     if(e.partial_owned && !resume) {
-      struct stat st{};
-      if(lstat(partial.c_str(),&st)==0 && (!S_ISREG(st.st_mode)||unlink(partial.c_str())!=0)){error="The partial download could not be reopened.";break;}
+      const auto info=files::inspect(partial);
+      if(info.kind!=files::Kind::missing && (info.kind!=files::Kind::regular||unlink(partial.c_str())!=0)){error="The partial download could not be reopened.";break;}
       e.partial_owned=false;e.resume_token.clear();offset=0;
     }
     FILE *file=nullptr;
     if(resume) {
-      struct stat st{};
-      if(lstat(partial.c_str(),&st)==0 && S_ISREG(st.st_mode) && uint64_t(st.st_size)==offset) {
-        int flags=O_WRONLY|O_APPEND;
+      const auto info=files::inspect(partial);
+      if(info.kind==files::Kind::regular && info.bytes==offset) {
+        int flags=O_WRONLY|O_APPEND|O_NONBLOCK;
 #ifdef O_NOFOLLOW
         flags|=O_NOFOLLOW;
 #endif
         const int fd=open(partial.c_str(),flags);
-        if(fd>=0){file=fdopen(fd,"ab");if(!file)close(fd);}
+        if(fd>=0){const auto opened=files::descriptor(fd);if(opened.kind==files::Kind::regular&&opened.bytes==offset)file=fdopen(fd,"ab");if(!file)close(fd);}
       }
     } else file=exclusive(partial);
     if(!file){error="Could not create or reopen the private download file.";break;}
@@ -640,7 +646,7 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
     if(!space(dir_,p.bytes-offset)){fclose(file);error="Not enough free storage for this download.";break;}
     Transfer t;t.deadline=end;t.file=file;t.expected=p.bytes;t.offset=t.count=offset;t.cancel=&job->cancel;t.job=job;t.dir=dir_;
     if(resume) {
-      FILE *prior=fopen(partial.c_str(),"rb");char h[512];const auto n=prior?fread(h,1,sizeof(h),prior):0;if(prior)fclose(prior);
+      FILE *prior=open_regular(partial,offset);char h[512];const auto n=prior?fread(h,1,sizeof(h),prior):0;if(prior)fclose(prior);
       t.head.assign(h,n);t.if_range=current.etag;
       if(!video_header(t.head)){fclose(file);error="The partial video file changed. Choose the source again.";break;}
     }
@@ -663,8 +669,8 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
     if(!retryable)break;
   }
   if(ok) {
-    struct stat st{};
-    if(lstat(path(dir_,e.id).c_str(),&st)==0 || errno!=ENOENT || rename(partial.c_str(),path(dir_,e.id).c_str())!=0)ok=false;
+    const auto target=files::inspect(path(dir_,e.id));
+    if(target.kind!=files::Kind::missing || rename(partial.c_str(),path(dir_,e.id).c_str())!=0)ok=false;
     if(ok && !update([&](Entry &row){row.status="ready";row.error.clear();row.received=row.bytes;row.partial_owned=false;row.resume_token.clear();})) {
       unlink(path(dir_,e.id).c_str());ok=false;
     }
@@ -672,7 +678,7 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
   if(!ok) {
     const auto received=e.partial_owned?partial_size(partial):0;
     const bool keep=e.partial_owned && received>0 && !job->discard;
-    if(e.partial_owned && !keep) {struct stat st{};if(lstat(partial.c_str(),&st)==0 && S_ISREG(st.st_mode))unlink(partial.c_str());}
+    if(e.partial_owned && !keep) {if(files::inspect(partial).kind==files::Kind::regular)unlink(partial.c_str());}
     job->interrupted=!job->discard && (job->cancel||retryable);
     job->error=job->discard?"Download cancelled.":job->interrupted?"Download interrupted. Resume when connected.":
       error.empty()?"Could not finish the download. Check storage and choose the source again.":error;
@@ -690,7 +696,7 @@ bool Store::erase(const std::string &id) {
   std::vector<std::string> owned={path(dir_,id)};
   if(it->partial_owned)owned.push_back(path(dir_,id,true));
   for(const auto &sub:it->subtitles)owned.push_back(subpath(dir_,id,sub.id));
-  for(const auto &file:owned){struct stat st{};if(lstat(file.c_str(),&st)==0){if(!S_ISREG(st.st_mode))return false;}else if(errno!=ENOENT)return false;}
+  for(const auto &file:owned){const auto info=files::inspect(file);if(info.kind!=files::Kind::missing&&info.kind!=files::Kind::regular)return false;}
   for(const auto &file:owned){if(unlink(file.c_str())!=0&&errno!=ENOENT)return false;}
   list.erase(it);return persist(dir_,list);
 }
@@ -712,7 +718,7 @@ bool Store::save_subtitle(const std::string &id,const std::string &lang,const st
   const auto target=subpath(dir_,id,sub.id);unsigned char random[8];
   if(RAND_bytes(random,sizeof(random))!=1){error="Could not save the subtitles.";return false;}
   const auto tmp=target+"."+digest(std::string(reinterpret_cast<char*>(random),sizeof(random))).substr(0,16)+".new";
-  struct stat st{};if(lstat(target.c_str(),&st)==0){error="Could not save the subtitles.";return false;}
+  if(files::inspect(target).kind!=files::Kind::missing){error="Could not save the subtitles.";return false;}
   FILE *file=exclusive(tmp);if(!file){error="Could not save the subtitles.";return false;}
   bool ok=fwrite(utf8.data(),1,utf8.size(),file)==utf8.size();ok=fflush(file)==0&&ok;ok=fsync(fileno(file))==0&&ok;ok=fclose(file)==0&&ok;
   if(ok)ok=rename(tmp.c_str(),target.c_str())==0;
@@ -726,7 +732,7 @@ std::vector<SavedSubtitle> Store::subtitles(const std::string &id) const {
   for(const auto &entry:read(dir_))if(entry.id==id&&entry.status=="ready"&&regular(path(dir_,id),entry.bytes))
     for(auto sub:entry.subtitles) {
       const auto file=subpath(dir_,id,sub.id);if(!regular(file,sub.bytes)||sub.bytes>max_subtitle_bytes)continue;
-      FILE *f=fopen(file.c_str(),"rb");if(!f)continue;
+      FILE *f=open_regular(file,sub.bytes);if(!f)continue;
       std::string body(size_t(sub.bytes)+1,'\0');const auto n=fread(body.data(),1,body.size(),f);const bool good=!ferror(f);fclose(f);body.resize(n);
       if(!good||n!=sub.bytes||digest(body)!=sub.sha256||parse_subtitle_file(body,false).empty())continue;
       sub.text=std::move(body);out.push_back(std::move(sub));
@@ -742,7 +748,7 @@ std::string Store::playback_path(const std::string &id) const {
       auto p = path(dir_, id);
       if (!regular(p, e.bytes))
         return {};
-      FILE *f = fopen(p.c_str(), "rb");
+      FILE *f = open_regular(p,e.bytes);
       if (!f)
         return {};
       char h[512];

@@ -20,20 +20,14 @@ Nuvio Max'd runs directly on a jailbroken PS5. Sign in with your phone or use
 Guest mode, then browse your library, addons, TV playlists and media servers.
 No companion PC app is required.
 
-## Test build: 1.0.1.14
+## Test candidate: 1.0.1.15
 
-The **1.0.1.14 test build** adds:
+A possible fix for #37's **download library could not be read** error.
+It preserves saved videos and uses compatible file-metadata checks.
+Queues, interruption recovery, offline subtitles and the 1.0.1.14 feature fixes are included.
 
-- **Keyboard choices:** Latin ABC order and separate keyboard shortcuts in Settings → Controls → Search keyboard.
-- **SIMKL fixes:** resume records, Next Up and library posters.
-- **Trailer fallback:** compatible video files on PS5, with an official YouTube phone QR when native playback is unavailable.
-
-It also includes download queues, interrupted-download recovery, saved offline
-subtitles and offline startup from the previous candidates.
-[Download setup and limits](source/native-app/OFFLINE_DOWNLOADS.md) ·
-[Keyboard settings](source/native-app/KEYBOARD_SETTINGS.md).
-
-[Download the test ZIP](https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/refs/heads/builds/v1.0.1.14/test-builds/issues33-36-b1651dc/PPSA99288.zip). This is an unsigned, unconfirmed test build.
+Native package verification is pending. This is an unconfirmed test candidate.
+[Download test checklist](source/native-app/TESTING-ISSUE37.md).
 Official downloads remain **1.0.1.11**.
 
 ## What's new

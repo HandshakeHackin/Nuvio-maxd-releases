@@ -241,6 +241,67 @@ class Downloads(unittest.TestCase):
     def library(self):
         return self.profile/'video-downloads'
 
+    @unittest.skipUnless(os.environ.get('NUVIO_TEST_EXPECT_LEGACY') == '1', 'baseline reproduction only')
+    def test_legacy_metadata_failure_reproduces_reported_error(self):
+        r = self.call(**self.args())
+        self.assertTrue(r['probe_ok'])
+        self.assertFalse(r['ok'])
+        self.assertEqual(r['error'], 'The download library could not be read. Keep your saved files.')
+        self.assertFalse(self.library.exists())
+
+    def test_metadata_error_preserves_existing_index_and_video_and_logs_only_stage(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        index = self.library/'library.json'
+        video = self.library/('a'*32+'.video')
+        original = index.read_bytes(), video.read_bytes()
+        env = dict(os.environ, NUVIO_TEST_FAIL_DOWNLOAD_FSTAT='1')
+        p = subprocess.run([BINARY], input=json.dumps(self.args(id='b'*32))+'\n',
+                           text=True, capture_output=True, timeout=20, env=env)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertFalse(json.loads(p.stdout.splitlines()[-1])['ok'])
+        self.assertEqual((index.read_bytes(), video.read_bytes()), original)
+        diagnostics = [line for line in p.stderr.splitlines() if '[downloads]' in line]
+        self.assertEqual(diagnostics, ['[downloads] library_read stage=directory_metadata errno=13'])
+        self.assertNotIn(str(self.profile), p.stderr)
+        self.assertNotIn(self.base, p.stderr)
+
+    def test_index_symlink_fifo_oversize_and_corruption_preserve_saved_files(self):
+        self.library.mkdir(mode=0o700)
+        index = self.library/'library.json'
+        keep = self.profile/'keep-private'
+        keep.write_bytes(b'unchanged saved file')
+        video = self.library/('a'*32+'.video')
+        video.write_bytes(VIDEO)
+        for kind in ['symlink', 'dangling', 'fifo', 'oversize', 'corrupt']:
+            with self.subTest(kind=kind):
+                if kind == 'symlink':
+                    index.symlink_to(keep)
+                elif kind == 'dangling':
+                    index.symlink_to(self.profile/'missing')
+                elif kind == 'fifo':
+                    os.mkfifo(index, 0o600)
+                else:
+                    index.write_bytes(b'x'*(1024*1024+1) if kind == 'oversize' else b'{broken')
+                before = index.read_bytes() if kind in ['oversize', 'corrupt'] else None
+                result = self.call(**self.args())
+                self.assertFalse(result['ok'])
+                self.assertEqual(video.read_bytes(), VIDEO)
+                self.assertEqual(keep.read_bytes(), b'unchanged saved file')
+                if before is not None:
+                    self.assertEqual(index.read_bytes(), before)
+                index.unlink()
+
+    def test_existing_library_with_public_modes_is_reused_and_made_private(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        self.library.chmod(0o777)
+        (self.library/'library.json').chmod(0o777)
+        before = (self.library/('a'*32+'.video')).read_bytes()
+        self.assertTrue(self.call(**self.args(id='b'*32))['ok'])
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), before)
+        self.assertEqual(self.library.stat().st_mode & 0o777, 0o700)
+        self.assertEqual((self.library/'library.json').stat().st_mode & 0o777, 0o600)
+        self.assertEqual(len(self.call(**self.args(action='list'))['items']), 2)
+
     def test_complete_bytes_private_modes_and_offline_decode_after_restart(self):
         source = server()
         try:

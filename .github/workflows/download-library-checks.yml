@@ -1,0 +1,34 @@
+name: Download library metadata regression
+on:
+  push:
+    paths: ['source/native-app/**', '.github/workflows/download-library-checks.yml']
+  pull_request:
+    paths: ['source/native-app/**', '.github/workflows/download-library-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  downloads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: source/native-app
+      - name: Install integration dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ pkg-config libcurl4-openssl-dev libssl-dev ffmpeg libavformat-dev libavcodec-dev libavutil-dev libfribidi-dev
+      - name: Verify host metadata and native imported ABI
+        run: bash source/native-app/tests/download_files.sh
+      - name: Reproduce the reported error with the previous source
+        run: |
+          git fetch --no-tags --depth=1 origin 2d094b7567e1b166bb84f36e47ce1fb41d19528f
+          git show 2d094b7567e1b166bb84f36e47ce1fb41d19528f:source/native-app/gl/video_downloads.cpp > "$RUNNER_TEMP/baseline-downloads.cpp"
+          NUVIO_TEST_EXPECT_LEGACY=1 VIDEO_DOWNLOADS_IMPL="$RUNNER_TEMP/baseline-downloads.cpp" bash source/native-app/tests/video_downloads.sh
+      - name: Verify patched downloads with pathname metadata unavailable
+        run: bash source/native-app/tests/video_downloads.sh
+      - name: Check version and whitespace
+        run: |
+          python3 source/native-app/tools/validate_app_version.py
+          git diff --check

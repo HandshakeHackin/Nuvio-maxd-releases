@@ -1,3 +1,10 @@
+# Download library fix — 1.0.1.15 test candidate
+
+Possible fix for issue #37's download-library read error. Saved files are retained;
+download metadata uses opened files through the PS5's imported descriptor API.
+[Short test checklist](TESTING-ISSUE37.md). Dependencies are unchanged.
+Native packaging and console confirmation are tracked separately.
+
 # Issue fixes — 1.0.1.14 source candidate
 
 - [Search keyboard settings](KEYBOARD_SETTINGS.md): Latin ABC order and per-profile keyboard shortcuts.

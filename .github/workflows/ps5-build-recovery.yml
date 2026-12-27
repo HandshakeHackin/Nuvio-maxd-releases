@@ -1,7 +1,7 @@
 name: Isolated PS5 build recovery
 on:
   push:
-    branches: ['builds/v1.0.1.14']
+    branches: ['builds/v1.0.1.15']
     paths:
       - '.github/workflows/ps5-build-recovery.yml'
       - 'source/native-app/tools/github_ps5_bootstrap.sh'
@@ -133,15 +133,15 @@ jobs:
           export VLC_BUILD_ROOT=/workspace/nuvio-vlc
           bash source/native-app/gl/build.sh PPSA99288 "Nuvio Max'd"
           python3 source/native-app/tools/validate_build_dependencies.py "$PS5_PAYLOAD_SDK" "$GL_SDK"
-          python3 source/native-app/tools/source_archive.py "$GITHUB_SHA" /workspace/nuvio-dist/NuvioMaxd-1.0.1.14-source.tar.gz --vlc-downloads /workspace/nuvio-vlc/downloads
+          python3 source/native-app/tools/source_archive.py "$GITHUB_SHA" /workspace/nuvio-dist/NuvioMaxd-1.0.1.15-source.tar.gz --vlc-downloads /workspace/nuvio-vlc/downloads
           python3 source/native-app/tools/verify_test_package.py /workspace/nuvio-dist "$GITHUB_SHA"
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: NuvioMaxd-1.0.1.14-unconfirmed-PS5-test
+          name: NuvioMaxd-1.0.1.15-unconfirmed-PS5-test
           path: |
             /workspace/nuvio-dist/PPSA99288.zip
             /workspace/nuvio-dist/PPSA99288.ffpfsc
-            /workspace/nuvio-dist/NuvioMaxd-1.0.1.14-source.tar.gz
+            /workspace/nuvio-dist/NuvioMaxd-1.0.1.15-source.tar.gz
             /workspace/nuvio-dist/verification.json
             /workspace/nuvio-dist/SHA256SUMS
           if-no-files-found: error
