@@ -1,5 +1,5 @@
 """Inspect quarantined SDK provenance; do not build or package the app."""
-import hashlib,io,json,re,subprocess,urllib.request,zipfile
+import hashlib,io,json,os,re,stat,subprocess,urllib.request,zipfile
 from pathlib import Path
 work=Path('/workspace/nuvio-upgrade-toolchain')
 sdk=Path('/workspace/nuvio-1.0.1.5-toolchain/sdk')
@@ -17,9 +17,11 @@ with zipfile.ZipFile(work/'downloads/ps5-payload-sdk-0.45.zip') as archive:
         if entry.filename.endswith(('.a','.o','.so')):
             raw=archive.read(entry)
             path=sdk/name
-            core[name]={'archive':sha(raw),'sdk':sha(path.read_bytes()),'bytes':len(raw)}
+            if stat.S_ISLNK(entry.external_attr>>16):
+                core[name]={'symlink':raw.decode(),'matches':path.is_symlink() and os.readlink(path)==raw.decode()}
+            else: core[name]={'archive':sha(raw),'sdk':sha(path.read_bytes()),'bytes':len(raw),'matches':sha(raw)==sha(path.read_bytes())}
     print('SDK CORE ARCHIVE COMPARISON '+json.dumps(core),flush=True)
-    assert all(v['archive']==v['sdk'] for v in core.values()), 'Core SDK was modified'
+    assert all(v['matches'] for v in core.values()), 'Core SDK was modified'
 for path in list((sdk/'target/lib').glob('*.a'))+list((sdk/'target/lib').glob('*.o')):
     print('SDK CORE COMPILER '+path.name+' '+json.dumps(comments(path)),flush=True)
 for name in ['curl','iconv','psl']:
