@@ -96,4 +96,5 @@ report_path.write_text(json.dumps(report,indent=2)+'\n')
 subprocess.run([sys.executable,str(root/'tools/verify_zip.py'),str(dist/'PPSA99288.zip'),str(report_path)],check=True)
 names=['PPSA99288.zip','PPSA99288.ffpfsc',source.name,'verification.json']
 (dist/'SHA256SUMS').write_text(''.join(sha(dist/name)+'  '+name+'\n' for name in names))
+print((dist/'SHA256SUMS').read_text(),end='')
 print('Verified complete native SELF, ZIP/image byte equivalence, pinned runtime and exact matching source; console testing remains pending.')

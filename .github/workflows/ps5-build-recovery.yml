@@ -6,6 +6,7 @@ on:
       - '.github/workflows/ps5-build-recovery.yml'
       - 'source/native-app/tools/github_ps5_bootstrap.sh'
       - 'source/native-app/tools/verify_test_package.py'
+      - 'source/native-app/tools/ps5_sdk_diagnostics.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -64,6 +65,24 @@ jobs:
             /workspace/nuvio-1.0.1.5-toolchain/verified-sdk.json
             /workspace/nuvio-opengl-1.0.2
           key: ${{ steps.sdk.outputs.cache-primary-key }}
+      - uses: actions/cache/save@v6.1.0
+        if: failure()
+        with:
+          path: |
+            /workspace/nuvio-upgrade-toolchain/downloads
+            /workspace/nuvio-upgrade-toolchain/llvm23
+            /workspace/nuvio-upgrade-toolchain/host-venv
+            /workspace/nuvio-upgrade-toolchain/host-tools
+            /workspace/nuvio-upgrade-toolchain/sdk
+            /workspace/nuvio-1.0.1.5-toolchain/sdk
+          key: ps5-quarantine-${{ github.run_id }}
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: ps5-sdk-diagnostics-${{ github.run_id }}
+          path: ${{ runner.temp }}/ps5-sdk-diagnostics
+          if-no-files-found: warn
+          retention-days: 30
       - name: Rebuild pinned native runtime and package tool
         run: |
           git clone --no-checkout https://github.com/LedyBacer/ps5-native-app-boilerplate.git /workspace/boilerplate

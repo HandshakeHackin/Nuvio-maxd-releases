@@ -14,6 +14,7 @@ GL_SDK=$(bash "$ROOT/tools/fetch_opengl_sdk.sh")
 export PATH="$W4/host-tools/bin:$W4/llvm23/bin:$W4/host-venv/bin:$PATH"
 export LLVM_CONFIG="$W4/llvm23/bin/llvm-config"
 export JOBS=4
+trap 'python3 "$ROOT/tools/ps5_sdk_diagnostics.py" "$W5/sdk" "$W4" "$RUNNER_TEMP/ps5-sdk-diagnostics" || true' ERR
 if [[ ! -f "$W5/verified-sdk.json" ]]; then
   [[ ! -e "$W4/sdk" && ! -e "$W5/sdk" ]] || {
     echo 'Incomplete cached SDK; refusing to overwrite it.' >&2; exit 2;
