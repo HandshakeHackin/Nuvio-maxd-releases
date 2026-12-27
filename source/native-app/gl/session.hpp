@@ -329,6 +329,7 @@ class Session
     void detail_reload_streams();
     void source_options();
     void detail_trailers();
+    bool detail_trailer_unavailable(const std::string& youtube_id);
     void cancel_autoplay()
     {
         autoplay_pending_ = false;

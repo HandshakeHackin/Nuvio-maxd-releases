@@ -825,6 +825,11 @@
     "L1": "L1",
     "R1": "R1",
     "L2": "L2",
-    "R2": "R2"
+    "R2": "R2",
+    "Trailer options": "예고편 옵션",
+    "Watch on phone": "휴대전화로 보기",
+    "Choose another trailer": "다른 예고편 선택",
+    "Could not create the trailer QR code.": "예고편 QR 코드를 만들지 못했습니다.",
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "이 YouTube 예고편은 PS5에서 재생할 수 없습니다. 휴대전화로 공식 링크를 스캔하거나 다른 예고편을 선택하세요."
   }
 }

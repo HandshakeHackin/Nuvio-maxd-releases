@@ -35,5 +35,6 @@ jobs:
         run: |
           bash source/native-app/tests/tracking.sh
           bash source/native-app/tests/trailers.sh
+          bash source/native-app/tests/trailer_options.sh
       - name: Check whitespace
         run: git diff --check

@@ -34,6 +34,11 @@ std::string youtube_id(const std::string& value) {
  }
  return id_valid(id)?id:"";
 }
+std::string youtube_watch_url(const std::string& id){return id_valid(id)?"https://www.youtube.com/watch?v="+id:"";}
+int preferred_candidate(const std::vector<Candidate>& found){
+ for(std::size_t n=0;n<found.size();++n)if(!found[n].url.empty()&&https_url(found[n].url))return int(n);
+ return 0;
+}
 std::string preferred_language(const std::string& preferences) {
  const auto list=trim(preferences);
  const auto input=lower(list.substr(0,list.find_first_of(",; ")));

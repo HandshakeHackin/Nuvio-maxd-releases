@@ -825,6 +825,11 @@
     "L1": "L1",
     "R1": "R1",
     "L2": "L2",
-    "R2": "R2"
+    "R2": "R2",
+    "Trailer options": "Opciones del tráiler",
+    "Watch on phone": "Ver en el móvil",
+    "Choose another trailer": "Elegir otro tráiler",
+    "Could not create the trailer QR code.": "No se pudo crear el código QR del tráiler.",
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "Este tráiler de YouTube no se puede reproducir en PS5. Escanea el enlace oficial con el móvil o elige otro tráiler."
   }
 }

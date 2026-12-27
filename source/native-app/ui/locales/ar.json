@@ -825,6 +825,11 @@
     "L1": "L1",
     "R1": "R1",
     "L2": "L2",
-    "R2": "R2"
+    "R2": "R2",
+    "Trailer options": "خيارات المقطع الدعائي",
+    "Watch on phone": "المشاهدة على الهاتف",
+    "Choose another trailer": "اختيار مقطع دعائي آخر",
+    "Could not create the trailer QR code.": "تعذر إنشاء رمز QR للمقطع الدعائي.",
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "لا يمكن تشغيل هذا المقطع الدعائي من YouTube على PS5. امسح الرابط الرسمي بهاتفك أو اختر مقطعًا دعائيًا آخر."
   }
 }

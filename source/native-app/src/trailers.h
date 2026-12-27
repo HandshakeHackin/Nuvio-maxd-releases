@@ -11,6 +11,8 @@ using Request=std::function<HttpResponse(const std::string&,const std::string*)>
 std::string preferred_language(const std::string& preferences);
 std::string youtube_id(const std::string& input);
 bool https_url(const std::string& url);
+std::string youtube_watch_url(const std::string& id);
+int preferred_candidate(const std::vector<Candidate>& candidates);
 json tmdb_videos(const Meta& meta,const std::string& key,const std::atomic<bool>* cancel=nullptr,const Request& request={},const std::string& language="en");
 std::vector<Candidate> candidates(const Meta& meta,const json& tmdb,const std::string& language="en");
 json embedded_player(const std::string& html);

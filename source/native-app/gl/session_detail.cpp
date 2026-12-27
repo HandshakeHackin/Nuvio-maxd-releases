@@ -628,14 +628,18 @@ void Session::detail_trailers() {
         d_trailer_loading_=false;
         if(found.empty()){say(sx::i18n::tr("No trailers are available for this title."),7.0);return;}
         std::vector<std::string> names;for(const auto& t:found)names.push_back(t.name);
-        open_dropdown(sx::i18n::tr("Watch trailer"),names,0,[this,gen,cancel,found](int pick){
+        open_dropdown(sx::i18n::tr("Watch trailer"),names,trailers::preferred_candidate(found),[this,gen,cancel,found](int pick){
             if(!d_open_ || watching || gen!=d_meta_gen_ || *cancel || pick<0 || pick>=int(found.size()))return;
             d_trailer_loading_=true;say(sx::i18n::tr("Opening trailer..."),5.0);
             const auto candidate=found[pick];
             bg<trailers::Playback>([candidate,cancel]{return trailers::resolve(candidate,cancel.get());},[this,gen,cancel,candidate](auto& source){
                 if(!d_open_ || watching || gen!=d_meta_gen_ || *cancel)return;
                 d_trailer_loading_=false;
-                if(source.url.empty()){if(source.error!="cancelled")say(source.error.empty()?sx::i18n::tr("This trailer is currently unavailable. Try another trailer."):source.error,9.0,true);return;}
+                if(source.url.empty()){
+                    if(source.error=="cancelled")return;
+                    if(detail_trailer_unavailable(candidate.youtube_id))return;
+                    say(source.error.empty()?sx::i18n::tr("This trailer is currently unavailable. Try another trailer."):source.error,9.0,true);return;
+                }
                 ::Stream stream;stream.name=candidate.name;stream.addon=sx::i18n::tr("Trailer");stream.url=source.url;
                 stream.request_headers=source.headers;
                 play_stream(stream,false,true);

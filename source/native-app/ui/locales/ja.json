@@ -825,6 +825,11 @@
     "L1": "L1",
     "R1": "R1",
     "L2": "L2",
-    "R2": "R2"
+    "R2": "R2",
+    "Trailer options": "予告編のオプション",
+    "Watch on phone": "スマートフォンで見る",
+    "Choose another trailer": "別の予告編を選ぶ",
+    "Could not create the trailer QR code.": "予告編のQRコードを作成できませんでした。",
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "このYouTube予告編はPS5で再生できません。スマートフォンで公式リンクを読み取るか、別の予告編を選んでください。"
   }
 }

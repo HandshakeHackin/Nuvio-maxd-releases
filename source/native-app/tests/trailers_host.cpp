@@ -27,6 +27,10 @@ int main(int argc,char** argv) {
  const json videos{{"results",json::array({json{{"key",id},{"site","YouTube"},{"type","Trailer"},{"official",true},{"iso_639_1","en"},{"name","Official"}},json{{"key","aaaaaaaaaaa"},{"site","YouTube"},{"type","Clip"}}})}};
  auto found=candidates(meta,videos);assert(found.size()==2&&found[0].name=="Official");
  assert(candidates(Meta{},json::array()).empty());
+ assert(youtube_watch_url(id)=="https://www.youtube.com/watch?v="+id);
+ assert(youtube_watch_url("https://private.invalid/token").empty()&&youtube_watch_url("../invalid!").empty());
+ assert(preferred_candidate(found)==1);
+ assert(preferred_candidate({Candidate{"YouTube",id,{}}})==0&&preferred_candidate({})==0);
  auto response=player();assert(!player_source(response).url.empty());
  assert(embedded_player("<script>var ytInitialPlayerResponse = "+response.dump()+";</script>")==response);
  assert(embedded_player("ytInitialPlayerResponse = {\"x\":\"}\\\"{\"}").is_object());

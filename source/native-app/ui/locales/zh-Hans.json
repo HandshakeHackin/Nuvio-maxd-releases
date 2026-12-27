@@ -825,6 +825,11 @@
     "L1": "L1",
     "R1": "R1",
     "L2": "L2",
-    "R2": "R2"
+    "R2": "R2",
+    "Trailer options": "预告片选项",
+    "Watch on phone": "在手机上观看",
+    "Choose another trailer": "选择其他预告片",
+    "Could not create the trailer QR code.": "无法创建预告片二维码。",
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "PS5无法播放此YouTube预告片。请用手机扫描官方链接，或选择其他预告片。"
   }
 }

@@ -43,7 +43,7 @@ struct SimklResumeFake {
 };
 void setup_simkl(const std::string& dir){
  std::filesystem::create_directories(dir);
- json state={{"version",1},{"library","simkl"},{"progress","simkl"},{"accounts",{{"simkl",{{"verified",true},{"client_id","fixture"},{"access_token","simkl_at_fixture"},{"refresh_token","simkl_rt_fixture"},{"expires_at",now_seconds()+86400}}}}}};
+ json state={{"version",1},{"library","simkl"},{"progress","simkl"},{"accounts",{{"simkl",{{"verified",true},{"client_id","fixture"},{"access_token","simkl_at_fixture"},{"refresh_token","simkl_rt_fixture"},{"expires_at",double(now_epoch_ms())/1000+86400}}}}}};
  assert(save_json(dir+"/tracking.json",state));
 }
 const json& by_id(const json& rows,const std::string& id){for(const auto& row:rows)if(jstr(row,"content_id")==id)return row;assert(false);return rows;}

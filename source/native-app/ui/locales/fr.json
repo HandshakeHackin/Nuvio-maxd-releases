@@ -825,6 +825,11 @@
     "L1": "L1",
     "R1": "R1",
     "L2": "L2",
-    "R2": "R2"
+    "R2": "R2",
+    "Trailer options": "Options de la bande-annonce",
+    "Watch on phone": "Regarder sur téléphone",
+    "Choose another trailer": "Choisir une autre bande-annonce",
+    "Could not create the trailer QR code.": "Impossible de créer le QR code de la bande-annonce.",
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "Cette bande-annonce YouTube ne peut pas être lue sur PS5. Scannez le lien officiel avec votre téléphone ou choisissez une autre bande-annonce."
   }
 }
