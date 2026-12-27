@@ -11,7 +11,7 @@ while True:
     runs=json.loads(gh('api',f'repos/{repo}/actions/runs?head_sha={source}&event=push&per_page=100'))['workflow_runs']
     chosen={}
     for run in sorted(runs,key=lambda r:r['id'],reverse=True):
-        if run['name'] in required and run['name'] not in chosen:chosen[run['name']]=run
+        if run['head_sha']==source and run['name'] in required and run['name'] not in chosen:chosen[run['name']]=run
     print('Verification gates: '+json.dumps({k:{'id':v['id'],'status':v['status'],'conclusion':v['conclusion']} for k,v in chosen.items()}),flush=True)
     if len(chosen)==len(required) and all(v['status']=='completed' and v['conclusion']=='success' for v in chosen.values()):break
     if any(v['status']=='completed' and v['conclusion'] in ['failure','cancelled','timed_out','action_required'] for v in chosen.values()):raise SystemExit('A required check failed; test publication stopped.')
@@ -39,7 +39,7 @@ folder=Path('test-builds')/('issues33-36-'+source[:7])
 assert not folder.exists(), 'Published artifacts already exist; never overwrite them.'
 folder.mkdir(parents=True)
 for name in names:shutil.copy2(out/name,folder/name)
-(folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()},indent=2)+'\n')
+(folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()}},indent=2)+'\n')
 (folder/'README.md').write_text("# Nuvio Max'd 1.0.1.14 — unconfirmed test build\n\n"+
     "Install PPSA99288.zip, or use the matching native image. This is an unsigned test build; it has not been confirmed on a PS5.\n\n"+
     "Changes: profile keyboard layouts and shortcuts; SIMKL Continue Watching/Next Up and posters; official phone QR fallback for unavailable YouTube trailers. Download queues, interruption recovery and offline subtitles are included.\n\n"+
