@@ -1,0 +1,35 @@
+name: Inspect quarantined SDK provenance
+on:
+  push:
+    branches: ['builds/v1.0.1.14']
+    paths: ['.github/workflows/ps5-sdk-inspect.yml', 'ci/inspect_ps5_sdk.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: ci
+          persist-credentials: false
+      - name: Prepare fresh inspection runner
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo mkdir -p /workspace
+          sudo chown "$USER" /workspace
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            /workspace/nuvio-upgrade-toolchain/downloads
+            /workspace/nuvio-upgrade-toolchain/llvm23
+            /workspace/nuvio-upgrade-toolchain/host-venv
+            /workspace/nuvio-upgrade-toolchain/host-tools
+            /workspace/nuvio-upgrade-toolchain/sdk
+            /workspace/nuvio-1.0.1.5-toolchain/sdk
+          key: ps5-quarantine-52136969641
+          fail-on-cache-miss: true
+      - name: Inspect SDK archive inputs and previous helper provenance
+        run: python3 ci/inspect_ps5_sdk.py
