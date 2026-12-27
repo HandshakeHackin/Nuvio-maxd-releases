@@ -2,7 +2,7 @@ name: Inspect quarantined SDK provenance
 on:
   push:
     branches: ['builds/v1.0.1.14']
-    paths: ['.github/workflows/ps5-sdk-inspect.yml', 'ci/inspect_ps5_sdk.py']
+    paths: ['.github/workflows/ps5-sdk-inspect.yml', 'ci/inspect_ps5_sdk.py', 'ci/rebuild_sdk_utilities.sh']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: ci
+          sparse-checkout: |
+            ci
+            source/native-app
           persist-credentials: false
       - name: Prepare fresh inspection runner
         run: |
@@ -33,3 +35,5 @@ jobs:
           fail-on-cache-miss: true
       - name: Inspect SDK archive inputs and previous helper provenance
         run: python3 ci/inspect_ps5_sdk.py
+      - name: Independently rebuild the three standalone utilities
+        run: bash ci/rebuild_sdk_utilities.sh
