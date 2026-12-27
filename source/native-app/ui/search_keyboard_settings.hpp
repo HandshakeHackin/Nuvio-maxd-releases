@@ -1,9 +1,27 @@
 // Profile-local search keyboard settings; secret entry stays in the PS5 IME.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
-#include "search_keyboard.hpp"
+#include "search_keyboard_preferences.hpp"
 #include "util.h"
 namespace sx::search_keyboard {
+inline bool valid_settings(const json& root){
+ if(!root.contains("search_keyboard"))return true;
+ const auto& saved=root["search_keyboard"];
+ if(!saved.is_object()||saved.size()>2)return false;
+ for(const auto& field:saved.items())if(field.key()!="layout"&&field.key()!="shortcuts")return false;
+ if(saved.contains("layout")&&(!saved["layout"].is_string()||(saved["layout"]!="language"&&saved["layout"]!="alphabetical")))return false;
+ if(!saved.contains("shortcuts"))return true;
+ const auto& shortcuts=saved["shortcuts"];
+ if(!shortcuts.is_object()||shortcuts.size()>std::size(button_ids))return false;
+ for(const auto& field:shortcuts.items()){
+  bool button=false,action=false;
+  for(const auto* id:button_ids)if(field.key()==id)button=true;
+  if(!button||!field.value().is_string())return false;
+  for(const auto* id:shortcut_ids)if(field.value()==id)action=true;
+  if(!action)return false;
+ }
+ return true;
+}
 inline Preferences load_settings(const json& root){
  Preferences result;const auto& saved=jobj(root,"search_keyboard");
  if(jstr(saved,"layout")=="alphabetical")result.layout=Layout::alphabetical;

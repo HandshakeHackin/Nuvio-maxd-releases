@@ -2,6 +2,7 @@
 #pragma once
 #include "overlays.hpp"
 #include "i18n.hpp"
+#include "util.h"
 #include <atomic>
 #include <functional>
 #include <memory>

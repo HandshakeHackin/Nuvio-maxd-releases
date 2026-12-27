@@ -1,0 +1,116 @@
+name: Isolated PS5 build recovery
+on:
+  push:
+    branches: ['builds/v1.0.1.14']
+    paths:
+      - '.github/workflows/ps5-build-recovery.yml'
+      - 'source/native-app/tools/github_ps5_bootstrap.sh'
+      - 'source/native-app/tools/verify_test_package.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ps5-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      JOBS: '4'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            source/native-app
+            source/ps5
+            source/.github
+      - name: Prepare disposable runner
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo mkdir -p /workspace
+          sudo chown "$USER" /workspace
+          # Only preinstalled software on this new hosted runner is removed.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-venv python3-dev build-essential cmake pkg-config autoconf automake libtool gettext nasm yasm zip unzip patch perl ccache
+          df -h /workspace
+      - uses: actions/cache/restore@v6.1.0
+        id: sdk
+        with:
+          path: |
+            /workspace/nuvio-1.0.1.4-toolchain/downloads
+            /workspace/nuvio-1.0.1.4-toolchain/llvm23
+            /workspace/nuvio-1.0.1.4-toolchain/host-venv
+            /workspace/nuvio-1.0.1.4-toolchain/host-tools
+            /workspace/nuvio-1.0.1.5-toolchain/sdk
+            /workspace/nuvio-1.0.1.5-toolchain/verified-sdk.json
+            /workspace/nuvio-opengl-1.0.2
+          key: ps5-ubuntu24-py312-v1-${{ hashFiles('source/native-app/dependencies.json', 'source/native-app/tools/build_dependency_refresh.sh', 'source/native-app/tools/prepare_dependency_refresh.py', 'source/native-app/tools/dependency-refresh-host-requirements.txt') }}
+      - name: Rebuild and verify pinned SDK
+        run: bash source/native-app/tools/github_ps5_bootstrap.sh
+      - uses: actions/cache/save@v6.1.0
+        if: steps.sdk.outputs.cache-hit != 'true'
+        with:
+          path: |
+            /workspace/nuvio-1.0.1.4-toolchain/downloads
+            /workspace/nuvio-1.0.1.4-toolchain/llvm23
+            /workspace/nuvio-1.0.1.4-toolchain/host-venv
+            /workspace/nuvio-1.0.1.4-toolchain/host-tools
+            /workspace/nuvio-1.0.1.5-toolchain/sdk
+            /workspace/nuvio-1.0.1.5-toolchain/verified-sdk.json
+            /workspace/nuvio-opengl-1.0.2
+          key: ${{ steps.sdk.outputs.cache-primary-key }}
+      - name: Rebuild pinned native runtime and package tool
+        run: |
+          git clone --no-checkout https://github.com/LedyBacer/ps5-native-app-boilerplate.git /workspace/boilerplate
+          git -C /workspace/boilerplate checkout --detach 2f672d1c2f508e26f82ce6e27cef289a0861413c
+          test "$(git -C /workspace/boilerplate rev-parse HEAD)" = 2f672d1c2f508e26f82ce6e27cef289a0861413c
+          CC=clang CXX=clang++ bash /workspace/boilerplate/tools/rebuild-libc.sh
+          echo 'e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036  /workspace/boilerplate/runtime/libc.prx' | sha256sum -c -
+          git clone --no-checkout https://github.com/PSBrew/MkPFS.git /workspace/mkpfs-source
+          git -C /workspace/mkpfs-source checkout --detach 1d5df56ae29390900e888fa12e5f9856aa797adc
+          PYTHONPATH=/workspace/mkpfs-source mkpfs -V
+          echo 'PYTHONPATH=/workspace/mkpfs-source' >> "$GITHUB_ENV"
+          echo "BOILERPLATE_DIR=/workspace/boilerplate" >> "$GITHUB_ENV"
+      - name: Recover existing app registrations without logging their values
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/nuvio-registration"
+          curl --fail --location --retry 2 https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/d1cf39c0df96e6305d499b3271a882b4f2a23fa1/test-builds/downloads-b9875ef/PPSA99288.zip -o "$RUNNER_TEMP/nuvio-registration/previous.zip"
+          echo "f01929afb0c0187a9adefe7efca5d9d4a2c1e52f7e522ceef41ec86aa520085f  $RUNNER_TEMP/nuvio-registration/previous.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/nuvio-registration" <<'PY'
+          from pathlib import Path
+          import sys,zipfile
+          destination=Path(sys.argv[1])
+          with zipfile.ZipFile(destination/'previous.zip') as archive:
+              for src,name in [('PPSA99288/providers/applications.json','providers.json'),('PPSA99288/tracker-applications.json','trackers.json')]:
+                  (destination/name).write_bytes(archive.read(src))
+          (destination/'previous.zip').unlink()
+          PY
+          echo "NUVIO_PROVIDER_APPLICATIONS=$RUNNER_TEMP/nuvio-registration/providers.json" >> "$GITHUB_ENV"
+          echo "NUVIO_TRACKER_APPLICATIONS=$RUNNER_TEMP/nuvio-registration/trackers.json" >> "$GITHUB_ENV"
+      - name: Compile complete native PS5 app
+        run: |
+          test -z "$(git status --porcelain)"
+          export BUILD_DIR=/workspace/nuvio-build
+          export OUT_DIR=/workspace/nuvio-dist
+          export VLC_BUILD_ROOT=/workspace/nuvio-vlc
+          bash source/native-app/gl/build.sh PPSA99288 "Nuvio Max'd"
+          python3 source/native-app/tools/validate_build_dependencies.py "$PS5_PAYLOAD_SDK" "$GL_SDK"
+          python3 source/native-app/tools/source_archive.py "$GITHUB_SHA" /workspace/nuvio-dist/NuvioMaxd-1.0.1.14-source.tar.gz --vlc-downloads /workspace/nuvio-vlc/downloads
+          python3 source/native-app/tools/verify_test_package.py /workspace/nuvio-dist "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: NuvioMaxd-1.0.1.14-unconfirmed-PS5-test
+          path: |
+            /workspace/nuvio-dist/PPSA99288.zip
+            /workspace/nuvio-dist/PPSA99288.ffpfsc
+            /workspace/nuvio-dist/NuvioMaxd-1.0.1.14-source.tar.gz
+            /workspace/nuvio-dist/verification.json
+            /workspace/nuvio-dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30

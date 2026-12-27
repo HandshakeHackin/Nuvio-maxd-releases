@@ -40,6 +40,7 @@ int main(int argc, char **argv) {
                   {"top_navigation", true},
                   {"controller_button_mappings",J::array({{{"button","square"},{"action","north"}}})},
                   {"search_keyboard_language", "he"},
+                  {"search_keyboard",{{"layout","alphabetical"},{"shortcuts",{{"square","delete"},{"l1","shift"},{"l2","next_language"}}}}},
                   {"search_query", "never-back-up-query"},
                   {"account_session", "never-back-up"}}
                     .dump()),
@@ -87,6 +88,8 @@ int main(int argc, char **argv) {
                 J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["top_navigation"]==true &&
                 J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["controller_button_mappings"][0]["action"]=="north" &&
                 J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["search_keyboard_language"]=="he" &&
+                J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["search_keyboard"]["shortcuts"]["square"]=="delete" &&
+                J::parse(decrypted.snapshot["files"]["profile-settings.json"].get<std::string>())["search_keyboard"]["layout"]=="alphabetical" &&
                 J::parse(decrypted.snapshot["files"]["live-tv.json"].get<std::string>())["channel_edits"]["123"]["12345"]["name"]=="My news" &&
                 J::parse(decrypted.snapshot["files"]["live-tv.json"].get<std::string>())["last_groups"]["123"]=="News",
             "encrypted round trip");
@@ -132,6 +135,10 @@ int main(int argc, char **argv) {
     for(const auto& settings:{J{{"top_navigation","yes"}},J{{"search_keyboard_language",42}},J{{"search_keyboard_language","unknown"}}}) {
       auto malformed=captured.snapshot;malformed["files"]["profile-settings.json"]=settings.dump();
       std::string reason;require(!config_backup::validate(malformed,scope,reason),"invalid search/navigation preferences rejected before restore");
+    }
+    for(const auto& keyboard:{J(42),J{{"layout","invalid"}},J{{"shortcuts",J::array()}},J{{"shortcuts",{{"circle","delete"}}}},J{{"shortcuts",{{"square","invalid"}}}},J{{"layout","alphabetical"},{"unexpected",true}}}) {
+      auto malformed=captured.snapshot;malformed["files"]["profile-settings.json"]=J{{"search_keyboard",keyboard}}.dump();
+      std::string reason;require(!config_backup::validate(malformed,scope,reason),"invalid keyboard shortcuts rejected before restore");
     }
     for(const auto& edits:{J::array(),J{{"../source",J::object()}},J{{"123",{{"12345",{{"hidden","yes"}}}}}},J{{"123",{{"12345",{{"name",std::string(161,'x')}}}}}}}) {
       auto malformed=captured.snapshot;malformed["files"]["live-tv.json"]=J{{"channel_edits",edits}}.dump();

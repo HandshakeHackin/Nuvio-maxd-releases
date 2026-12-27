@@ -3,6 +3,7 @@
 #pragma once
 #include "core/input.hpp"
 #include "search_languages.hpp"
+#include "search_keyboard_preferences.hpp"
 #include <algorithm>
 #include <array>
 #include <string>
@@ -64,20 +65,7 @@ inline void compose(std::u32string& s,char32_t c) {
  }
  s+=c;
 }
-enum class Layout {language,alphabetical};
-enum class Shortcut {none,erase,shift,previous_language,next_language,space};
 inline constexpr hui::Action shortcut_buttons[]={hui::Action::west,hui::Action::page_prev,hui::Action::page_next,hui::Action::jump_prev,hui::Action::jump_next};
-inline constexpr const char* button_ids[]={"square","l1","r1","l2","r2"};
-inline constexpr const char* button_labels[]={"Square","L1","R1","L2","R2"};
-inline constexpr const char* shortcut_ids[]={"none","delete","shift","previous_language","next_language","space"};
-inline const char* shortcut_label(Shortcut action){
- switch(action){case Shortcut::erase:return "Delete";case Shortcut::shift:return "Shift";case Shortcut::previous_language:return "Previous language";case Shortcut::next_language:return "Next language";case Shortcut::space:return "Space";default:return "None";}
-}
-struct Preferences {
- Layout layout=Layout::language;
- std::array<Shortcut,5> shortcuts{Shortcut::shift,Shortcut::previous_language,Shortcut::next_language,Shortcut::none,Shortcut::none};
- bool operator==(const Preferences&)const=default;
-};
 struct Suggestion {std::string id,type,name,year;};
 enum class Event {none,changed,language,submit,system,cancel};
 struct State {
