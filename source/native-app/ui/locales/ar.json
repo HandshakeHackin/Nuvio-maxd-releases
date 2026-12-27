@@ -830,6 +830,10 @@
     "Watch on phone": "المشاهدة على الهاتف",
     "Choose another trailer": "اختيار مقطع دعائي آخر",
     "Could not create the trailer QR code.": "تعذر إنشاء رمز QR للمقطع الدعائي.",
-    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "لا يمكن تشغيل هذا المقطع الدعائي من YouTube على PS5. امسح الرابط الرسمي بهاتفك أو اختر مقطعًا دعائيًا آخر."
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "لا يمكن تشغيل هذا المقطع الدعائي من YouTube على PS5. امسح الرابط الرسمي بهاتفك أو اختر مقطعًا دعائيًا آخر.",
+    "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "لوحة مفاتيح البحث: ترتيب ABC اللاتيني واختصارات مخصصة لكل ملف شخصي.",
+    "SIMKL: restore resume, Next Up and library posters.": "SIMKL: استعادة متابعة المشاهدة والحلقة التالية وصور المكتبة.",
+    "Trailers: prefer compatible video files and offer an official YouTube phone link.": "المقاطع الدعائية: تفضيل الملفات المتوافقة وتوفير رابط YouTube رسمي للهاتف.",
+    "Includes download queues, interruption recovery and saved offline subtitles.": "يتضمن قوائم التنزيل واستعادة التنزيلات المتوقفة وترجمات محفوظة بلا اتصال."
   }
 }

@@ -1,3 +1,12 @@
+# Issue fixes — 1.0.1.14 source candidate
+
+- [Search keyboard settings](KEYBOARD_SETTINGS.md): Latin ABC order and per-profile keyboard shortcuts.
+- [SIMKL resume and posters](TESTING-ISSUE34.md): missing-runtime handling, TV Next Up and normalized images.
+- [Trailer fallback](TESTING-ISSUE33.md): compatible video files and an official YouTube phone QR.
+
+Includes download queues, recovery and offline subtitles from 1.0.1.13. Native
+PS5 packaging and console verification remain pending. Dependencies are unchanged.
+
 # Offline download startup — 1.0.1.12 candidate
 
 Saved movies and individual episodes can now be opened after restarting without

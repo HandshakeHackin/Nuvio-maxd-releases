@@ -20,19 +20,21 @@ Nuvio Max'd runs directly on a jailbroken PS5. Sign in with your phone or use
 Guest mode, then browse your library, addons, TV playlists and media servers.
 No companion PC app is required.
 
-## Next build: offline startup
+## Next build: issue fixes
 
-The upcoming **1.0.1.13 test build** adds a download queue, recovery of
-interrupted downloads and saved subtitle files for offline playback. Add movie
-or episode sources to the queue, pause/resume from Downloads, and choose
-**Save subtitles** on a completed video before going offline. Keep Max'd open
-while files download. [Setup and limits](source/native-app/OFFLINE_DOWNLOADS.md).
+The **1.0.1.14 source candidate** adds:
 
-The 1.0.1.12 candidate adds **Play saved downloads** after restarting without
-an account-service connection. It opens completed movies and episodes from the
-last selected unlocked profile and keeps resume locally. PIN-protected profiles
-require online verification. [How to download and play offline](source/native-app/OFFLINE_DOWNLOADS.md).
-The published downloads below remain official version 1.0.1.11.
+- **Keyboard choices:** Latin ABC order and separate keyboard shortcuts in Settings → Controls → Search keyboard.
+- **SIMKL fixes:** resume records, Next Up and library posters.
+- **Trailer fallback:** compatible video files on PS5, with an official YouTube phone QR when native playback is unavailable.
+
+It also includes download queues, interrupted-download recovery, saved offline
+subtitles and offline startup from the previous candidates.
+[Download setup and limits](source/native-app/OFFLINE_DOWNLOADS.md) ·
+[Keyboard settings](source/native-app/KEYBOARD_SETTINGS.md).
+
+The candidate still needs a native PS5 build and console testing. Published
+official downloads below remain **1.0.1.11**.
 
 ## What's new
 

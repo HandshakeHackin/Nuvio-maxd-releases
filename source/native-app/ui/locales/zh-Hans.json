@@ -830,6 +830,10 @@
     "Watch on phone": "在手机上观看",
     "Choose another trailer": "选择其他预告片",
     "Could not create the trailer QR code.": "无法创建预告片二维码。",
-    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "PS5无法播放此YouTube预告片。请用手机扫描官方链接，或选择其他预告片。"
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "PS5无法播放此YouTube预告片。请用手机扫描官方链接，或选择其他预告片。",
+    "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "搜索键盘：拉丁字母ABC顺序和每个个人资料独立的快捷键。",
+    "SIMKL: restore resume, Next Up and library posters.": "SIMKL：恢复续播、下一集和媒体库海报。",
+    "Trailers: prefer compatible video files and offer an official YouTube phone link.": "预告片：优先选择兼容的视频文件，并提供手机观看的官方YouTube链接。",
+    "Includes download queues, interruption recovery and saved offline subtitles.": "包含下载队列、中断恢复和离线字幕。"
   }
 }

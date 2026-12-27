@@ -11,4 +11,4 @@ r,b=map(Path,sys.argv[1:])
 PY
 ${HOST_CC:-gcc} -O2 -c "$R/third_party/qrcodegen.c" -o "$B/qr.o"
 ${HOST_CXX:-g++} -std=c++20 -O1 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -I"$R/tests" -I"$R/ui" -I"$R/src" -I"$R/third_party" -I"$R/third_party/hui/src" "$R/tests/trailer_options_host.cpp" "$B/session.cpp" "$R/src/trailers.cpp" "$R/src/util.cpp" "$B/qr.o" -Wl,--gc-sections -o "$B/host"
-"$B/host"
+"$B/host" "$B/scenes.json"

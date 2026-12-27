@@ -359,6 +359,15 @@ int main(int argc, char** argv) {
             d.danger=scene.at("danger");d.selected=mode=="cloudstream-ports-last"?int(d.options.size())-1:0;sx::draw_dropdown(list,env,d,1);
         }
     }
+    else if(mode=="trailer-options" || mode=="trailer-phone") {
+        std::ifstream input(root+"/test-output/trailer-options/scenes.json");nlohmann::json scenes;input>>scenes;
+        if(mode=="trailer-options"){
+            const auto& scene=scenes.at("options");sx::DropdownState d;d.title=sx::i18n::tr(scene.at("title").get<std::string>());d.message=sx::i18n::tr(scene.at("message").get<std::string>());d.wide=true;
+            d.options=scene.at("options").get<std::vector<std::string>>();for(auto& option:d.options)option=sx::i18n::tr(option);sx::draw_dropdown(list,env,d,1);
+        }else{
+            const auto& scene=scenes.at("phone");state=sx::SignInState{};state.link_only=true;state.title=sx::i18n::tr(scene.at("title").get<std::string>());state.cancel_label=sx::i18n::tr(scene.at("cancel").get<std::string>());state.link=scene.at("link");state.qr_size=scene.at("qr_size");state.qr_modules=scene.at("modules").get<std::vector<std::uint8_t>>();sx::draw_sign_in(list,env,state,0,1);
+        }
+    }
     else if(mode=="source-preferences" || mode=="source-preferences-last") {
         std::ifstream input(root+"/test-output/source-preferences/ui-scenes.json");nlohmann::json scenes;input>>scenes;
         const auto& scene=scenes.at("source-preferences");sx::DropdownState d;d.title=scene.at("title");d.message=scene.at("message");d.options=scene.at("options").get<std::vector<std::string>>();d.selected=mode=="source-preferences-last"?int(d.options.size())-1:0;

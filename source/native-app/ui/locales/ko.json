@@ -830,6 +830,10 @@
     "Watch on phone": "휴대전화로 보기",
     "Choose another trailer": "다른 예고편 선택",
     "Could not create the trailer QR code.": "예고편 QR 코드를 만들지 못했습니다.",
-    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "이 YouTube 예고편은 PS5에서 재생할 수 없습니다. 휴대전화로 공식 링크를 스캔하거나 다른 예고편을 선택하세요."
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "이 YouTube 예고편은 PS5에서 재생할 수 없습니다. 휴대전화로 공식 링크를 스캔하거나 다른 예고편을 선택하세요.",
+    "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "검색 키보드: 라틴 문자 ABC 순서와 프로필별 단축키를 선택할 수 있습니다.",
+    "SIMKL: restore resume, Next Up and library posters.": "SIMKL: 이어보기, 다음 에피소드, 라이브러리 포스터를 복원합니다.",
+    "Trailers: prefer compatible video files and offer an official YouTube phone link.": "예고편: 호환되는 동영상 파일을 우선하고 휴대전화용 공식 YouTube 링크를 제공합니다.",
+    "Includes download queues, interruption recovery and saved offline subtitles.": "다운로드 대기열, 중단 복구, 저장된 오프라인 자막을 포함합니다."
   }
 }

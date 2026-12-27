@@ -1,3 +1,12 @@
+## 1.0.1.14 source candidate — issue fixes
+
+- Search keyboard (#36): optional Latin ABC order and separate Square/L1/R1/L2/R2 shortcuts, saved per profile. Reset and failed-save rollback are included.
+- SIMKL (#34): keep valid paused records without an inline runtime, normalize poster IDs, and import known TV Next Up without duplicating paused shows.
+- Trailers (#33): select a compatible video file by default when available. Unsupported YouTube playback offers an official phone QR, another trailer, or Cancel.
+- Includes the previous download queue, recovery and offline-subtitle work. Dependencies are unchanged.
+
+Native PS5 packaging and console testing remain pending. Issue #35 awaits the reporter's crash details; this candidate does not claim to fix it.
+
 # 1.0.1.12 — offline movie and episode access
 
 ## 1.0.1.13 test candidate — download queue, recovery and saved subtitles

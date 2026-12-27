@@ -1,5 +1,5 @@
 {
-  "candidate": "1.0.1.13",
+  "candidate": "1.0.1.14",
   "auditBaseline": "2026-11-30 component review of published 1.0.1.4",
   "scope": [
     "FFmpeg 9.1",
@@ -739,6 +739,20 @@
       "Health HEAD requests do not validate playlists, playback or authentication",
       "Provider catch-up, permanent recordings and USB rewind storage are deferred"
     ],
+    "hardwareVerified": false
+  },
+  "issueFixes20261227": {
+    "issues": [
+      33,
+      34,
+      36
+    ],
+    "keyboard": "Per-profile Latin ABC layout and independent modal shortcuts",
+    "simkl": "Documented runtime fallback, normalized posters, TV Next Up and bounded metadata cache",
+    "trailers": "Compatible file preference and official public YouTube phone QR fallback",
+    "issue35": "Reporter asked for version, model, install format and crash stage; no diagnosis yet",
+    "dependenciesChanged": false,
+    "ps5NativeBuild": "pending working build environment",
     "hardwareVerified": false
   }
 }

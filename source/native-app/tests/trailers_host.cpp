@@ -30,7 +30,8 @@ int main(int argc,char** argv) {
  assert(youtube_watch_url(id)=="https://www.youtube.com/watch?v="+id);
  assert(youtube_watch_url("https://private.invalid/token").empty()&&youtube_watch_url("../invalid!").empty());
  assert(preferred_candidate(found)==1);
- assert(preferred_candidate({Candidate{"YouTube",id,{}}})==0&&preferred_candidate({})==0);
+ const Candidate only_youtube{"YouTube",id,""};const std::vector<Candidate> youtube_only(1,only_youtube),no_candidates;
+ assert(preferred_candidate(youtube_only)==0&&preferred_candidate(no_candidates)==0);
  auto response=player();assert(!player_source(response).url.empty());
  assert(embedded_player("<script>var ytInitialPlayerResponse = "+response.dump()+";</script>")==response);
  assert(embedded_player("ytInitialPlayerResponse = {\"x\":\"}\\\"{\"}").is_object());

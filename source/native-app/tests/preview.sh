@@ -15,6 +15,7 @@ if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" =~ torrent-resume|torrent-
 fi
 if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *source-* ]]; then bash "$ROOT/tests/source_preferences.sh"; fi
 if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *sports-* ]]; then bash "$ROOT/tests/sports_hub.sh"; fi
+if [[ -z "${PREVIEW_MODES:-}" || "${PREVIEW_MODES:-}" == *trailer-* ]]; then bash "$ROOT/tests/trailer_options.sh"; fi
 ${HOST_CC:-gcc} -O2 -c "$ROOT/third_party/qrcodegen.c" -o "$B/qr-host.o"
 ${HOST_CXX:-g++} -std=c++20 -O1 -DGL_GLEXT_PROTOTYPES=1 -DHAVE_FRIBIDI "${bidi_cflags[@]}" \
     -I"$ROOT/ui" -I"$ROOT/src" -I"$ROOT/third_party" -I"$HUI/src" -I"$HUI/third_party/stb" \
@@ -46,6 +47,8 @@ if [ -z "${PREVIEW_MODES:-}" ]; then
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-pick-for-me" "$language-pick-for-me-result");done
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-game-panel" "$language-downloads" "$language-download-confirm" "$language-offline-downloads" "$language-download-queue" "$language-download-subtitles");done
     modes+=(age-movie age-series age-fallback age-missing age-country ar-age-country ar-age-movie zh-Hans-age-series ja-age-movie ko-age-series)
+    modes+=(trailer-options trailer-phone)
+    for language in de es fr ar zh-Hans ja ko;do modes+=("$language-trailer-options" "$language-trailer-phone");done
     modes+=(integrity-warning integrity-credits integrity-verified)
     modes+=(start-page channel-options backup-channels hidden-channels)
     modes+=(playlist-refresh search-keyboard search-keyboard-abc search-keyboard-custom search-keyboard-he search-keyboard-th search-keyboard-ko top-navigation top-navigation-last)

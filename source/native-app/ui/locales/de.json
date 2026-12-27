@@ -1737,6 +1737,10 @@
     "Watch on phone": "Auf dem Handy ansehen",
     "Choose another trailer": "Anderen Trailer wählen",
     "Could not create the trailer QR code.": "Der Trailer-QR-Code konnte nicht erstellt werden.",
-    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "Dieser YouTube-Trailer kann auf der PS5 nicht abgespielt werden. Scanne den offiziellen Link mit deinem Handy oder wähle einen anderen Trailer."
+    "YouTube playback is unavailable for this trailer on PS5. Scan the official link on your phone, or choose another trailer.": "Dieser YouTube-Trailer kann auf der PS5 nicht abgespielt werden. Scanne den offiziellen Link mit deinem Handy oder wähle einen anderen Trailer.",
+    "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "Suchbildschirm-Tastatur: lateinische ABC-Reihenfolge und eigene Tastenkürzel pro Profil.",
+    "SIMKL: restore resume, Next Up and library posters.": "SIMKL: Wiedergabefortschritt, nächste Folgen und Bibliotheksposter wiederherstellen.",
+    "Trailers: prefer compatible video files and offer an official YouTube phone link.": "Trailer: passende Videodateien bevorzugen und einen offiziellen YouTube-Link fürs Handy anbieten.",
+    "Includes download queues, interruption recovery and saved offline subtitles.": "Mit Download-Warteschlange, Wiederaufnahme unterbrochener Downloads und gespeicherten Offline-Untertiteln."
   }
 }
