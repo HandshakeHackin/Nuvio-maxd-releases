@@ -38,6 +38,6 @@ int main(){
  mode=0;identity=1001;assert(!storage_free_bytes("/missing-nuvio-download-directory"));
  assert(!diagnostics.empty());
  assert(std::any_of(diagnostics.begin(),diagnostics.end(),[](const auto& line){return line.find("stage=privileged_blocks")!=line.npos;}));
- for(const auto& line:diagnostics){assert(line.find("/missing-nuvio")==line.npos);assert(line.find('\\n')==line.npos);}
+ for(const auto& line:diagnostics){assert(line.find("/missing-nuvio")==line.npos);assert(line.find(char(10))==line.npos);}
  std::cout<<"Console storage: native imports, non-root/root block accounting, >340GB capacity, true zero, unavailable/invalid/read-only replies and overflow passed\n";
 }
