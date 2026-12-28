@@ -6,6 +6,14 @@ source=os.environ['EXPECTED_SOURCE']
 assert re.fullmatch('[0-9a-f]{40}',source)
 def gh(*args):return subprocess.check_output(['gh',*args],text=True)
 required={'Native Nuvio Max\'d checks','Issue adapter and keyboard checks','Isolated PS5 build recovery','Download library metadata regression'}
+# Stop only unfinished checks for this task's known superseded source commits.
+# Completed runs, artifacts, historical branches and the failed Cloud workspace are retained.
+superseded={'31cc7b3543638c891dde90684895dd5bc67c2b3c','9c71b88ec4060a4acef02057e4a231397bd9831b','ad0eae71887864495d5e118ed125f1514fbcf787'}
+for old in superseded:
+    previous=json.loads(gh('api',f'repos/{repo}/actions/runs?head_sha={old}&event=push&per_page=100'))['workflow_runs']
+    for run in previous:
+        if run['head_sha']==old and run['head_branch']=='builds/v1.0.1.16' and run['name'] in required and run['status']!='completed':
+            subprocess.run(['gh','run','cancel',str(run['id']),'--repo',repo],check=False)
 deadline=time.monotonic()+85*60
 while True:
     runs=json.loads(gh('api',f'repos/{repo}/actions/runs?head_sha={source}&event=push&per_page=100'))['workflow_runs']

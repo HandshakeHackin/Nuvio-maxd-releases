@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  actions: read
+  actions: write
 concurrency:
   group: ps5-test-delivery-${{ github.ref }}
   cancel-in-progress: true
@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 100
     env:
       GH_TOKEN: ${{ github.token }}
-      EXPECTED_SOURCE: 9c71b88ec4060a4acef02057e4a231397bd9831b
+      EXPECTED_SOURCE: c84402b230e1ad8b009dd986d4e584e99b9e5a1d
     steps:
       - uses: actions/checkout@v7
         with:
