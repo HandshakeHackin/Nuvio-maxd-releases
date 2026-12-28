@@ -46,6 +46,7 @@ if [ -z "${PREVIEW_MODES:-}" ]; then
     modes+=(game-panel game-panel-stats game-panel-hidden downloads download-confirm offline-downloads download-queue download-subtitles pick-for-me pick-for-me-result pick-for-me-busy pick-for-me-empty pick-for-me-all-nav pick-for-me-sports ar-pick-for-me-all-nav ja-pick-for-me-all-nav ko-pick-for-me-all-nav)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-pick-for-me" "$language-pick-for-me-result");done
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-game-panel" "$language-downloads" "$language-download-confirm" "$language-offline-downloads" "$language-download-queue" "$language-download-subtitles");done
+    modes+=(search-keyboard-caret-empty search-keyboard-caret-space search-keyboard-caret-long search-keyboard-caret-ar search-keyboard-caret-mixed search-keyboard-caret-cjk search-keyboard-caret-ko search-keyboard-caret-hidden search-keyboard-caret-reduced)
     modes+=(age-movie age-series age-fallback age-missing age-country ar-age-country ar-age-movie zh-Hans-age-series ja-age-movie ko-age-series)
     modes+=(trailer-options trailer-phone)
     for language in de es fr ar zh-Hans ja ko;do modes+=("$language-trailer-options" "$language-trailer-phone");done

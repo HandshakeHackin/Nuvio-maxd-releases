@@ -249,6 +249,48 @@ class Downloads(unittest.TestCase):
         self.assertEqual(r['error'], 'The download library could not be read. Keep your saved files.')
         self.assertFalse(self.library.exists())
 
+    def call_storage(self, mode, uid=1001, **args):
+        env = dict(os.environ, NUVIO_TEST_STORAGE_MODE=mode, NUVIO_TEST_STORAGE_UID=str(uid))
+        p = subprocess.run([BINARY], input=json.dumps(args)+'\n', text=True,
+                           capture_output=True, timeout=20, env=env)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return json.loads(p.stdout.splitlines()[-1]), p.stderr
+
+    @unittest.skipUnless(os.environ.get('NUVIO_TEST_EXPECT_STORAGE_LEGACY') == '1', 'baseline reproduction only')
+    def test_legacy_privileged_space_error(self):
+        r, _ = self.call_storage('reserved', 0, **self.args())
+        self.assertFalse(r['ok'])
+        self.assertEqual(r['error'], 'Not enough free storage for this download.')
+
+    def test_privileged_free_blocks_allow_download_without_ignoring_real_limits(self):
+        r, _ = self.call_storage('reserved', 0, **self.args())
+        self.assertTrue(r['ok'])
+        self.assertTrue(r['available'])
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), VIDEO)
+        r, log = self.call_storage('reserved', 1001, **self.args(id='b'*32))
+        self.assertFalse(r['ok'])
+        self.assertEqual(r['error'], 'Not enough free storage for this download.')
+        self.assertIn('storage_check stage=insufficient', log)
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), VIDEO)
+
+    def test_unknown_space_is_distinct_from_full_disk_and_preserves_saved_video(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        saved = (self.library/('a'*32+'.video')).read_bytes()
+        for mode, name in [('unknown', 'b'), ('full', 'c')]:
+            r, log = self.call_storage(mode, 0, **self.args(id=name*32))
+            self.assertFalse(r['ok'])
+            self.assertFalse(list(self.library.glob('*.part')))
+            self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), saved)
+            self.assertNotIn(str(self.profile), log)
+            self.assertNotIn(self.base, log)
+            if mode == 'unknown':
+                self.assertNotIn('Not enough free storage', r['error'])
+                self.assertIn('[downloads] storage_query stage=query errno=1', log)
+            else:
+                self.assertEqual(r['error'], 'Not enough free storage for this download.')
+                self.assertIn('storage_check stage=insufficient available_bytes=0', log)
+        self.assertTrue(self.call(**self.args(action='decode'))['ok'])
+
     def test_metadata_error_preserves_existing_index_and_video_and_logs_only_stage(self):
         self.assertTrue(self.call(**self.args())['ok'])
         index = self.library/'library.json'

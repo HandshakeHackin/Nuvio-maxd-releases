@@ -64,6 +64,12 @@ class Font
     // Width in pixels of one line of UTF-8 text at the given pixel size.
     // tracking is extra space between glyphs, in pixels.
     float measure(std::string_view text, float size, float tracking = 0.0f) const;
+    // Local Max'd integration: measure an already shaped visual prefix for a caret.
+    // Normal text continues through measure()/layout() and their text transform.
+    float measure_visual(std::string_view text, float size, float tracking = 0.0f) const
+    {
+        return measure_raw(text, size, tracking);
+    }
     // text, or its longest prefix plus an ellipsis that fits max_width.
     std::string fit(std::string_view text, float size, float max_width,
                     float tracking = 0.0f) const;

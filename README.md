@@ -20,14 +20,14 @@ Nuvio Max'd runs directly on a jailbroken PS5. Sign in with your phone or use
 Guest mode, then browse your library, addons, TV playlists and media servers.
 No companion PC app is required.
 
-## Test build: 1.0.1.15
+## Test candidate: 1.0.1.16
 
-A possible fix for #37's **download library could not be read** error.
-It preserves saved videos and uses compatible file-metadata checks.
-Queues, interruption recovery, offline subtitles and the 1.0.1.14 feature fixes are included.
+- **Typing cursor:** blinking Search caret, visible spaces and long-query scrolling. Arabic/Hebrew positioning and Reduced motion are supported.
+- **Download storage:** possible fix for the follow-up free-space error in #37. The earlier library-read fix was confirmed by the reporter.
 
-[Download the test ZIP](https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/refs/heads/builds/v1.0.1.15/test-builds/issue37-1856863/PPSA99288.zip). Host checks and native packaging passed; PS5 confirmation remains pending.
-[Download test checklist](source/native-app/TESTING-ISSUE37.md).
+Queues, recovery, offline subtitles and the previous feature fixes are included.
+Native package verification is pending. This is an unconfirmed test candidate.
+[Test checklist](source/native-app/TESTING-ISSUES36-37.md).
 Official downloads remain **1.0.1.11**.
 
 ## What's new

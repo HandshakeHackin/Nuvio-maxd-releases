@@ -299,3 +299,10 @@ use public ESPN summaries and official standings; availability and delay vary.
 The optional downloader handles complete direct HTTP(S) files, keeps request
 URLs/headers in memory, and publishes completed profile-local files atomically.
 USB persistent media and segmented/live recording are outside this batch.
+
+## Local search-caret integration (1.0.1.16)
+
+The existing vendored ps5-homebrew-ui Font header exposes its raw advance measurement
+through measure_visual for an already shaped caret prefix. Normal text measurement,
+rendering, licensing and pinned upstream versions are unchanged. Max'd's own
+FriBidi wrapper supplies the logical-end mapping used by the search field.

@@ -6,6 +6,7 @@
 #include "search_keyboard_preferences.hpp"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -70,6 +71,14 @@ struct Suggestion {std::string id,type,name,year;};
 enum class Event {none,changed,language,submit,system,cancel};
 struct State {
  std::string title,text,status;
+ // Transient presentation state; never saved or used by secret-entry keyboards.
+ float caret_seconds=0;
+ std::string caret_snapshot;
+ void tick_caret(float dt) {
+  if(caret_snapshot!=text){caret_snapshot=text;caret_seconds=0;}
+  else if(std::isfinite(dt)&&dt>0)caret_seconds=std::fmod(caret_seconds+std::min(dt,0.25f),1.0f);
+ }
+ bool caret_visible(bool reduced_motion=false)const{return reduced_motion||caret_seconds<0.55f;}
  Preferences preferences;
  std::size_t language=0;
  bool shift=false, suggestions_enabled=false;

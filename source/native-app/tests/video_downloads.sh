@@ -34,13 +34,15 @@ s=(r/'gl/session_browse.cpp').read_text();a=s.index('bool Session::saved_stream(
 PY
 ${HOST_CXX:-g++} -std=c++20 -O1 -g -ffunction-sections -fdata-sections -DHAVE_FRIBIDI -Wall -Wextra -Werror -pthread \
   -I"$R/test-output/downloads" -I"$R/tests" -I"$R/ui" -I"$R/third_party/hui/src" -I"$R/gl" -I"$R/src" -I"$R/third_party" \
-  "$R/tests/video_downloads_host.cpp" "${VIDEO_DOWNLOADS_IMPL:-$R/gl/video_downloads.cpp}" "$R/gl/download_storage.cpp" "$R/gl/download_files.cpp" "$R/tests/download_metadata_faults.cpp" \
+  "$R/tests/video_downloads_host.cpp" "${VIDEO_DOWNLOADS_IMPL:-$R/gl/video_downloads.cpp}" "${DOWNLOAD_STORAGE_IMPL:-$R/gl/download_storage.cpp}" "$R/gl/download_files.cpp" "$R/tests/download_metadata_faults.cpp" \
   "$R/tests/download_session_host.cpp" "$R/test-output/downloads/session_downloads.cpp" "$R/test-output/downloads/saved_stream.cpp" "$R/gl/sports_hub.cpp" \
   "$R/src/http.cpp" "$R/src/feature_http.cpp" "$R/src/util.cpp" "$R/src/subtitles.cpp" "$R/src/bidi.cpp" "$R/src/stremio.cpp" \
   $(pkg-config --cflags --libs libcurl openssl libavformat libavcodec libavutil fribidi) \
-  -Wl,--gc-sections -Wl,--wrap=lstat -Wl,--wrap=fstat -o "$R/test-output/downloads/downloads-host"
+  -Wl,--gc-sections -Wl,--wrap=lstat -Wl,--wrap=fstat -Wl,--wrap=statvfs -Wl,--wrap=geteuid -o "$R/test-output/downloads/downloads-host"
 if [[ "${NUVIO_TEST_EXPECT_LEGACY:-}" == 1 ]]; then
   NUVIO_TEST_BLOCK_LSTAT=1 python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host" Downloads.test_legacy_metadata_failure_reproduces_reported_error
+elif [[ "${NUVIO_TEST_EXPECT_STORAGE_LEGACY:-}" == 1 ]]; then
+  python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host" Downloads.test_legacy_privileged_space_error
 else
   NUVIO_TEST_BLOCK_LSTAT=1 python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host"
 fi

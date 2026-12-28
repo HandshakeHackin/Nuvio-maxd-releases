@@ -1,3 +1,10 @@
+## 1.0.1.16 test candidate — keyboard cursor and download space
+
+- Add a blinking Search caret, visible spaces and long-query scrolling, with Arabic/Hebrew placement and a steady Reduced motion cursor.
+- Possible #37 follow-up fix: use the correct free-block count for the process identity and distinguish unavailable capacity from a full disk.
+- Retain the reporter-confirmed library-read fix, existing saved videos, quotas and the free-space reserve.
+- Add native storage, download and multilingual caret regressions. Dependencies are unchanged; console testing is pending.
+
 ## 1.0.1.15 test candidate — download library
 
 - Possible fix for #37: read saved-download metadata through opened files and the PS5's imported libkernel descriptor API.

@@ -23,7 +23,7 @@ jobs:
         run: |
           if ! command -v g++ >/dev/null || ! pkg-config --exists openssl libcurl; then
             sudo apt-get update -qq
-            sudo apt-get install -y g++ pkg-config libcurl4-openssl-dev libssl-dev
+            sudo apt-get install -y g++ pkg-config libcurl4-openssl-dev libssl-dev libfribidi-dev
           fi
       - name: Check reproducible menu catalogs and version identity
         run: |
@@ -32,9 +32,14 @@ jobs:
           bash -n source/native-app/tools/github_ps5_bootstrap.sh
           bash -n source/native-app/tools/rebuild_sdk_cli.sh
           python3 -c "import ast,pathlib; ast.parse(pathlib.Path('source/native-app/tools/verify_test_package.py').read_text()); ast.parse(pathlib.Path('source/native-app/tools/ps5_sdk_diagnostics.py').read_text())"
+      - name: Install caret shaping test headers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libfribidi-dev
       - name: Test keyboard editing and profile settings
         run: |
           bash source/native-app/tests/search_navigation.sh
+          bash source/native-app/tests/search_caret.sh
           bash source/native-app/tests/keyboard_settings.sh
       - name: Test tracker and trailer adapters
         run: |

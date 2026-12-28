@@ -113,28 +113,45 @@ bool has_rtl(const std::string& utf8) {
 	return false;
 }
 
-std::string bidi_visual(const std::string& utf8) {
+BidiCaretLine bidi_caret_line(const std::string& utf8) {
 #ifdef HAVE_FRIBIDI
-	if (!has_rtl(utf8)) return utf8;
-	std::vector<uint32_t> in = utf8_decode(utf8);
-	if (in.empty()) return utf8;
-	std::vector<FriBidiChar> logical(in.begin(), in.end()), visual(in.size() + 1);
-	FriBidiParType base = FRIBIDI_PAR_ON;  // from the text itself
-	// log2vis: bidi reordering plus Arabic shaping (presentation forms,
-	// lam-alef ligatures).
-	if (!fribidi_log2vis(logical.data(), FriBidiStrIndex(logical.size()), &base, visual.data(), nullptr, nullptr,
-	                     nullptr))
-		return utf8;
-	std::string out;
-	for (size_t i = 0; i < logical.size(); i++) {
-		uint32_t cp = visual[i];
-		if (cp == 0xfeff || cp == 0x200c || cp == 0x200d || cp == 0x200e || cp == 0x200f) continue;  // invisible marks
-		utf8_put(out, cp);
-	}
-	return out;
-#else
-	return utf8;
+ if (has_rtl(utf8)) {
+  const auto in = utf8_decode(utf8);
+  if (!in.empty()) {
+   std::vector<FriBidiChar> logical(in.begin(),in.end()), visual(in.size()+1);
+   std::vector<FriBidiStrIndex> logical_to_visual(in.size());
+   std::vector<FriBidiLevel> levels(in.size());
+   FriBidiParType base=FRIBIDI_PAR_ON;
+   if(fribidi_log2vis(logical.data(),FriBidiStrIndex(logical.size()),&base,visual.data(),
+                      logical_to_visual.data(),nullptr,levels.data())) {
+    const auto last=in.size()-1;
+    const auto boundary=std::size_t(logical_to_visual[last]+((levels[last]&1)?0:1));
+    BidiCaretLine out;
+    for(std::size_t i=0;i<logical.size();++i) {
+     if(i==boundary)out.caret=out.visual.size();
+     const auto cp=visual[i];
+     if(cp==0xfeff||cp==0x200c||cp==0x200d||cp==0x200e||cp==0x200f)continue;
+     utf8_put(out.visual,cp);
+    }
+    if(boundary>=logical.size())out.caret=out.visual.size();
+    return out;
+   }
+  }
+ }
 #endif
+ return {utf8,utf8.size()};
+}
+
+bool bidi_combining_mark(uint32_t cp) {
+#ifdef HAVE_FRIBIDI
+ if(fribidi_get_bidi_type(cp)==FRIBIDI_TYPE_NSM)return true;
+#endif
+ return (cp>=0x300&&cp<=0x36f)||(cp>=0xfe00&&cp<=0xfe0f)||
+        (cp>=0xe0100&&cp<=0xe01ef)||(cp>=0x1f3fb&&cp<=0x1f3ff);
+}
+
+std::string bidi_visual(const std::string& utf8) {
+ return bidi_caret_line(utf8).visual;
 }
 
 std::string bidi_visual_rml(const std::string& rml) {

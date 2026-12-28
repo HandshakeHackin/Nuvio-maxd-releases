@@ -26,6 +26,11 @@ jobs:
           git fetch --no-tags --depth=1 origin 2d094b7567e1b166bb84f36e47ce1fb41d19528f
           git show 2d094b7567e1b166bb84f36e47ce1fb41d19528f:source/native-app/gl/video_downloads.cpp > "$RUNNER_TEMP/baseline-downloads.cpp"
           NUVIO_TEST_EXPECT_LEGACY=1 VIDEO_DOWNLOADS_IMPL="$RUNNER_TEMP/baseline-downloads.cpp" bash source/native-app/tests/video_downloads.sh
+      - name: Reproduce the previous privileged-capacity error
+        run: |
+          git fetch --no-tags --depth=1 origin 1856863430917f096bc36448aca99c2effd5b3a8
+          git show 1856863430917f096bc36448aca99c2effd5b3a8:source/native-app/gl/download_storage.cpp > "$RUNNER_TEMP/baseline-storage.cpp"
+          NUVIO_TEST_EXPECT_STORAGE_LEGACY=1 DOWNLOAD_STORAGE_IMPL="$RUNNER_TEMP/baseline-storage.cpp" bash source/native-app/tests/video_downloads.sh
       - name: Verify patched downloads with pathname metadata unavailable
         run: bash source/native-app/tests/video_downloads.sh
       - name: Check version and whitespace

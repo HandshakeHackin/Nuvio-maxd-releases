@@ -7,9 +7,16 @@
 #pragma once
 
 #include <string>
+#include <cstddef>
+#include <cstdint>
 
 // True if the UTF-8 text has right-to-left letters.
 bool has_rtl(const std::string& utf8);
+
+// Display order plus the UTF-8 boundary corresponding to the logical text end.
+struct BidiCaretLine { std::string visual; std::size_t caret = 0; };
+BidiCaretLine bidi_caret_line(const std::string& utf8);
+bool bidi_combining_mark(uint32_t codepoint);
 
 // One line of plain UTF-8 text in display order, Arabic letters joined.
 // Text without right-to-left letters comes back unchanged.

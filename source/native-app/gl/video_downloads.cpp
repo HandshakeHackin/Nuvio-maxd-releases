@@ -229,10 +229,21 @@ std::vector<Entry> read(const std::string &dir, bool *valid = nullptr, ReadFailu
   }
   return out;
 }
-bool space(const std::string &p, uint64_t needed) {
-  const auto free = storage_free_bytes(p);
-  return free && needed <= UINT64_MAX - reserve && *free >= needed + reserve;
+bool space(const std::string &p,uint64_t needed,std::string* error=nullptr) {
+ const auto free=storage_free_bytes(p);
+ if(!free) {
+  if(error)*error="Could not finish the download. Check storage and choose the source again.";
+  return false;
+ }
+ if(needed>UINT64_MAX-reserve || *free<needed+reserve) {
+  fprintf(stderr,"[downloads] storage_check stage=insufficient available_bytes=%llu required_bytes=%llu reserve_bytes=%llu\n",
+   (unsigned long long)*free,(unsigned long long)needed,(unsigned long long)reserve);
+  if(error)*error="Not enough free storage for this download.";
+  return false;
+ }
+ return true;
 }
+
 uint64_t decimal(const std::string &s) {
   uint64_t n = 0;
   auto v = trim(s);
@@ -336,8 +347,7 @@ size_t body(char *p, size_t a, size_t b, void *opaque) {
     if (t.prepare && !t.prepare(t.etag)) { t.error="Could not save download recovery data.";return 0; }
   }
   if (t.count == 0 || t.count / (16u << 20) != (t.count + n) / (16u << 20))
-    if (!space(t.dir, n)) {
-      t.error = "Not enough free storage for this download.";
+    if (!space(t.dir,n,&t.error)) {
       return 0;
     }
   if (t.head.size() < 512) {
@@ -643,7 +653,7 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
     if(!update([&](Entry &row){row.partial_owned=true;row.status="downloading";row.received=offset;})) {
       fclose(file);error="Could not save download recovery data.";break;
     }
-    if(!space(dir_,p.bytes-offset)){fclose(file);error="Not enough free storage for this download.";break;}
+    if(!space(dir_,p.bytes-offset,&error)){fclose(file);break;}
     Transfer t;t.deadline=end;t.file=file;t.expected=p.bytes;t.offset=t.count=offset;t.cancel=&job->cancel;t.job=job;t.dir=dir_;
     if(resume) {
       FILE *prior=open_regular(partial,offset);char h[512];const auto n=prior?fread(h,1,sizeof(h),prior):0;if(prior)fclose(prior);
@@ -714,7 +724,8 @@ bool Store::save_subtitle(const std::string &id,const std::string &lang,const st
   if(std::any_of(it->subtitles.begin(),it->subtitles.end(),[&](const auto &old){return old.id==sub.id;}))return true;
   if(it->subtitles.size()>=4){error="Up to four subtitle files can be saved with each video.";return false;}
   const auto used=reserved_bytes(list);
-  if(quota>max_file_bytes||used>quota||sub.bytes>quota-used||!space(dir_,sub.bytes)) {error="Not enough free storage for saved subtitles.";return false;}
+  if(quota>max_file_bytes||used>quota||sub.bytes>quota-used) {error="Not enough free storage for saved subtitles.";return false;}
+  if(!space(dir_,sub.bytes,&error))return false;
   const auto target=subpath(dir_,id,sub.id);unsigned char random[8];
   if(RAND_bytes(random,sizeof(random))!=1){error="Could not save the subtitles.";return false;}
   const auto tmp=target+"."+digest(std::string(reinterpret_cast<char*>(random),sizeof(random))).substr(0,16)+".new";

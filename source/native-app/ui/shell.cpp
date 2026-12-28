@@ -670,6 +670,7 @@ void Shell::update(const hui::InputFrame &input, float dt)
         boot_out_ += dt;
     }
     const bool booting = boot_out_ < 0.35f;
+    if(s_.search_keyboard_open)s_.search_entry.tick_caret(dt);
     const bool held = game_panel_held || s_.game_panel.open || pin_held || s_.pin_open || search_keyboard_held || s_.search_keyboard_open || release_notes_held || s_.dropdown_open || s_.sign_in_open || dropdown_t_.value > 0.3f || typing_hold_ > 0.0f || booting;
     const hui::InputFrame &in = held ? idle : input;
 
@@ -828,7 +829,7 @@ void Shell::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) con
         draw_topbar(list,env_,true,1.0f,screen_==Screen::search?&s_.search_query:nullptr,clock_,i18n::tr("Search · press OK"));
     }
     draw_game_panel(list,env_,s_.game_panel);
-    if(s_.search_keyboard_open)draw_search_keyboard(list,env_,s_.search_entry);
+    if(s_.search_keyboard_open)draw_search_keyboard(list,env_,s_.search_entry,s_.reduced_motion());
     if (dropdown_t_.value > 0.01f)
         draw_dropdown(list, env_, s_.dropdown, dropdown_t_.value);
     if (sign_in_t_.value > 0.01f)

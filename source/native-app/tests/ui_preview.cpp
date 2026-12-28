@@ -16,6 +16,8 @@
 #include "free_tv.h"
 #include "board.hpp"
 #include "search_keyboard_draw.hpp"
+#include "search_keyboard_view.hpp"
+#include <cassert>
 #include "live_refresh.hpp"
 #include "top_navigation.hpp"
 #include "library.hpp"
@@ -146,12 +148,38 @@ int main(int argc, char** argv) {
         for(const auto& choice:sx::live_refresh::choices)d.options.emplace_back(sx::i18n::tr(choice.label));
         d.message=sx::i18n::tr("Refresh loaded free and personal channel lists while Max'd is open. Waits during playback and menus. Failed downloads keep the last working list. Guide updates are separate.");
         sx::draw_dropdown(list,env,d,1);
-    }else if(mode=="search-keyboard"||mode=="search-keyboard-abc"||mode=="search-keyboard-custom"||mode=="search-keyboard-he"||mode=="search-keyboard-th"||mode=="search-keyboard-ko"||mode=="top-navigation"||mode=="top-navigation-last") {
+    }else if(mode.starts_with("search-keyboard")||mode=="top-navigation"||mode=="top-navigation-last") {
         if(mode.starts_with("search-keyboard")){
             sx::search_keyboard::State entry;entry.title=sx::i18n::tr("Search movies, series and more");entry.language=sx::search_keyboard::language_index(mode=="search-keyboard-he"?"he":mode=="search-keyboard-th"?"th":mode=="search-keyboard-ko"?"ko":sx::i18n::code());entry.text=entry.language==4?"שלום":entry.language==5?"العربية":entry.language==7?"ภาษาไทย":entry.language==9?"한국어":"Dune";entry.status=sx::i18n::tr("From your configured catalogs");entry.suggestions={{"tt1","movie","Dune: Part Two","2024"},{"tt2","series","Dune: Prophecy","2024"}};entry.row=2;entry.col=4;
             if(mode=="search-keyboard-abc")entry.preferences.layout=sx::search_keyboard::Layout::alphabetical;
             if(mode=="search-keyboard-custom")entry.preferences.shortcuts={sx::search_keyboard::Shortcut::erase,sx::search_keyboard::Shortcut::shift,sx::search_keyboard::Shortcut::none,sx::search_keyboard::Shortcut::next_language,sx::search_keyboard::Shortcut::space};
-            sx::draw_search_keyboard(list,env,entry);
+            bool reduced=false;
+            if(mode=="search-keyboard-caret-empty")entry.text="";
+            if(mode=="search-keyboard-caret-space"||mode=="search-keyboard-caret-hidden"||mode=="search-keyboard-caret-reduced")entry.text="Dune ";
+            if(mode=="search-keyboard-caret-long")entry.text=std::string(127,'W')+" ";
+            if(mode=="search-keyboard-caret-ar"){entry.language=sx::search_keyboard::language_index("ar");entry.text="العربية ";}
+            if(mode=="search-keyboard-caret-mixed")entry.text="Movie שלום";
+            if(mode=="search-keyboard-caret-cjk"){entry.text.clear();for(int n=0;n<40;++n)entry.text+="中文 ";}
+            if(mode=="search-keyboard-caret-ko"){entry.text.clear();for(int n=0;n<30;++n)entry.text+="한국어 ";}
+            if(mode=="search-keyboard-caret-hidden"||mode=="search-keyboard-caret-reduced")entry.caret_seconds=.75f;
+            reduced=mode=="search-keyboard-caret-reduced";
+            const auto original=entry.text;
+            const auto view=sx::search_keyboard::viewport(entry.text,1690,
+                [&](std::string_view s){return fonts.semibold.measure(s,34);},
+                [&](std::string_view s){return fonts.semibold.font->measure_visual(s,34);});
+            sx::draw_search_keyboard(list,env,entry,reduced);
+            if(mode.starts_with("search-keyboard-caret-")){
+                assert(entry.text==original && view.caret>=0 && view.caret<=1690);
+                assert(fonts.semibold.measure(view.text,34)<=1690.1f);
+                int caret_count=0;
+                for(const auto& shape:list.instances())if(shape.rect[1]==146&&shape.rect[2]==3&&shape.rect[3]==42){
+                    ++caret_count;assert(std::abs(shape.rect[0]-(110+view.caret))<.01f);
+                }
+                assert(caret_count==(entry.caret_visible(reduced)?1:0));
+                if(mode=="search-keyboard-caret-space")assert(view.caret>fonts.semibold.measure("Dune",34));
+                if(mode=="search-keyboard-caret-ar")assert(view.caret==0);
+                if(mode=="search-keyboard-caret-long")assert(view.clipped&&view.text.back()==' ');
+            }
         }else{
             bool top=true;sx::Env top_env=env;top_env.top_navigation=&top;
             sx::BoardContent content;sx::Row row;row.key="fixture";row.title=sx::i18n::tr("Movies");

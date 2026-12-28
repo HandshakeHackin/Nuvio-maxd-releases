@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "search_keyboard_draw.hpp"
 #include "i18n.hpp"
+#include "search_keyboard_view.hpp"
 namespace sx {
-void draw_search_keyboard(hui::gfx::DrawList& list,const Env& env,const search_keyboard::State& state) {
+void draw_search_keyboard(hui::gfx::DrawList& list,const Env& env,const search_keyboard::State& state,bool reduced_motion) {
  using hui::gfx::Color;using hui::gfx::Align;using hui::ui::text;
  list.rounded_rect({0,0,1920,1080},0,Color::rgb(0x03040b,.94f));
  text(list,env.fonts.semibold,state.title,80,88,36,theme::ink);
  text(list,env.fonts.regular,search_keyboard::languages[state.language].name,1840,88,28,theme::accent_soft,Align::right);
  list.bordered_rect({80,124,1760,88},18,theme::surface,2,theme::accent_soft);
- text(list,env.fonts.semibold,env.fonts.semibold.font->fit(state.text.empty()?i18n::tr("Type a title"):state.text,34,1700),110,180,34,state.text.empty()?theme::ink_3:theme::ink);
+ const auto view=search_keyboard::viewport(state.text,1690,
+  [&](std::string_view s){return env.fonts.semibold.measure(s,34);},
+  [&](std::string_view s){return env.fonts.semibold.font->measure_visual(s,34);});
+ if(state.text.empty())text(list,env.fonts.semibold,env.fonts.semibold.font->fit(i18n::tr("Type a title"),34,1680),122,180,34,theme::ink_3);
+ else text(list,env.fonts.semibold,view.text,110,180,34,theme::ink);
+ if(state.caret_visible(reduced_motion))list.rounded_rect({110+view.caret,146,3,42},1,theme::accent_soft);
  const auto rows=state.rows();
  auto key=[&](const std::string& label,int row,int col,float width){
   const float x=80+col*(width+10),y=260+row*78;

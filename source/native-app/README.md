@@ -1,3 +1,11 @@
+# Keyboard caret and download capacity — 1.0.1.16 test candidate
+
+Search now shows a blinking typing cursor, including after spaces, with long-query
+scrolling and RTL placement. Reduced motion keeps it steady. This candidate also
+corrects privileged free-space accounting and distinguishes unavailable readings
+from a full disk. [Test checklist](TESTING-ISSUES36-37.md). Saved files and pinned
+dependencies are retained. Console confirmation remains pending.
+
 # Download library fix — 1.0.1.15 test candidate
 
 Possible fix for issue #37's download-library read error. Saved files are retained;

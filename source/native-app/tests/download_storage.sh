@@ -13,7 +13,7 @@ if [[ -n "${PS5_PAYLOAD_SDK:-}" ]];then
 from pathlib import Path
 import sys
 symbols={line.split()[-1] for line in Path(sys.argv[1]).read_text().splitlines() if line.split()}
-assert '_fstatfs' in symbols
+assert {'_fstatfs','geteuid'}.issubset(symbols)
 assert not symbols.intersection({'__syscall','statfs','fstatfs','statvfs','fstatvfs','dup','openat','fstatat'}), symbols
 print('PS5 download storage object imports libkernel _fstatfs without raw SDK filesystem syscall wrappers')
 PY
