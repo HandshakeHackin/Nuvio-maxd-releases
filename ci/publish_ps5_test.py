@@ -19,8 +19,8 @@ while True:
     time.sleep(30)
 native=chosen['Isolated PS5 build recovery']
 out=Path(os.environ['RUNNER_TEMP'])/'verified-ps5-artifact'
-subprocess.run(['gh','run','download',str(native['id']),'--repo',repo,'--name','NuvioMaxd-1.0.1.15-unconfirmed-PS5-test','--dir',str(out)],check=True)
-names={'PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.15-source.tar.gz','verification.json','SHA256SUMS'}
+subprocess.run(['gh','run','download',str(native['id']),'--repo',repo,'--name','NuvioMaxd-1.0.1.16-unconfirmed-PS5-test','--dir',str(out)],check=True)
+names={'PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.16-source.tar.gz','verification.json','SHA256SUMS'}
 assert {p.name for p in out.iterdir()}==names and all(p.is_file() and not p.is_symlink() for p in out.iterdir())
 def digest(path):
     with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
@@ -32,22 +32,22 @@ for line in (out/'SHA256SUMS').read_text().splitlines():
 assert set(expected)==names-{'SHA256SUMS'}
 for name,value in expected.items():assert digest(out/name)==value
 report=json.loads((out/'verification.json').read_text())
-assert report['sourceCommit']==source and report['version']=='1.0.1.15-native' and report['hardwareVerified'] is False
+assert report['sourceCommit']==source and report['version']=='1.0.1.16-native' and report['hardwareVerified'] is False
 for field in ['testBuild','nativeSelfVerified','nativeImageDeepExtractionMatches','matchingSourceArchiveVerified','zipFilesMatchImage']:assert report[field] is True
 for file in out.iterdir():assert file.stat().st_size<100*1024*1024, 'Artifact exceeds GitHub Git-file limit; retain the Actions artifact instead.'
-folder=Path('test-builds')/('issue37-'+source[:7])
+folder=Path('test-builds')/('issues36-37-'+source[:7])
 assert not folder.exists(), 'Published artifacts already exist; never overwrite them.'
 folder.mkdir(parents=True)
 for name in names:shutil.copy2(out/name,folder/name)
 (folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()}},indent=2)+'\n')
-(folder/'README.md').write_text("# Nuvio Max'd 1.0.1.15 — unconfirmed download-library test\n\n"+
-    "Possible fix for issue #37. Private download metadata uses opened descriptors through imported libkernel functions. Existing saved videos, queues, recovery and subtitles are retained. Dependencies are unchanged.\n\n"+
-    "Close Max'd and install PPSA99288.zip, or use the matching FFPFSC. Keep saved data. Try a direct-file download, restart and play the saved file. If it still fails, send the app version, firmware, install method and the [downloads] library_read log line with private details removed.\n\n"+
+(folder/'README.md').write_text("# Nuvio Max'd 1.0.1.16 — unconfirmed keyboard/storage test\n\n"+
+    "Search adds a blinking typing caret, trailing-space visibility, long-query scrolling and RTL placement. Reduced motion keeps it steady. Possible #37 follow-up fix: correct privileged/non-privileged free-block accounting and distinguish unavailable capacity from full storage. Existing saved files, quotas and the 256 MiB reserve remain.\n\n"+
+    "Close Max'd and install PPSA99288.zip, or use the matching FFPFSC. Keep saved data. Try Search with spaces, a long title and your normal language, then retry a direct-file download. If #37 still fails, send firmware, installation type and the [downloads] storage_query/storage_check line with private details removed.\n\n"+
     "This unsigned test has no physical PS5 confirmation. SHA256SUMS, verification.json and CI_VERIFICATION.json record package and host checks. Matching source commit: "+source+".\n")
 readme=Path('README.md')
 if readme.is_file():
-    text=readme.read_text().replace('## Test candidate: 1.0.1.15','## Test build: 1.0.1.15')
-    link=f'https://raw.githubusercontent.com/{repo}/refs/heads/builds/v1.0.1.15/{folder.as_posix()}/PPSA99288.zip'
+    text=readme.read_text().replace('## Test candidate: 1.0.1.16','## Test build: 1.0.1.16')
+    link=f'https://raw.githubusercontent.com/{repo}/refs/heads/builds/v1.0.1.16/{folder.as_posix()}/PPSA99288.zip'
     text=text.replace('Native package verification is pending. This is an unconfirmed test candidate.',
                       '[Download the test ZIP]('+link+'). Host checks and native packaging passed; PS5 confirmation remains pending.')
     readme.write_text(text)
@@ -55,11 +55,11 @@ subprocess.run(['git','config','user.name','github-actions[bot]'],check=True)
 subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],check=True)
 subprocess.run(['git','add','--sparse','-f','--',str(folder)],check=True)
 if readme.is_file():subprocess.run(['git','add','--','README.md'],check=True)
-subprocess.run(['git','commit','-m','Deliver verified unconfirmed PS5 test build 1.0.1.15 from '+source[:7]],check=True)
-subprocess.run(['git','push','origin','HEAD:refs/heads/builds/v1.0.1.15'],check=True)
+subprocess.run(['git','commit','-m','Deliver verified unconfirmed PS5 test build 1.0.1.16 from '+source[:7]],check=True)
+subprocess.run(['git','push','origin','HEAD:refs/heads/builds/v1.0.1.16'],check=True)
 published=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
 links={}
-for name in ['PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.15-source.tar.gz']:
+for name in ['PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.16-source.tar.gz']:
     url=f'https://raw.githubusercontent.com/{repo}/{published}/{folder.as_posix()}/{name}'
     for attempt in range(6):
         try:
