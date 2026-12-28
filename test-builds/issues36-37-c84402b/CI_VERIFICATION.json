@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "c84402b230e1ad8b009dd986d4e584e99b9e5a1d",
+  "checks": {
+    "Isolated PS5 build recovery": {
+      "runId": 52294768142,
+      "headSha": "c84402b230e1ad8b009dd986d4e584e99b9e5a1d",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/52294768142"
+    },
+    "Issue adapter and keyboard checks": {
+      "runId": 52294768090,
+      "headSha": "c84402b230e1ad8b009dd986d4e584e99b9e5a1d",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/52294768090"
+    },
+    "Native Nuvio Max'd checks": {
+      "runId": 52294768052,
+      "headSha": "c84402b230e1ad8b009dd986d4e584e99b9e5a1d",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/52294768052"
+    },
+    "Download library metadata regression": {
+      "runId": 52294768044,
+      "headSha": "c84402b230e1ad8b009dd986d4e584e99b9e5a1d",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/52294768044"
+    }
+  }
+}
