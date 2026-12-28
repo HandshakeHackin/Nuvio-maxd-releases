@@ -1,6 +1,7 @@
 #include "bidi.h"
 
 #include <cstdint>
+#include <algorithm>
 #include <vector>
 
 #ifdef HAVE_FRIBIDI
@@ -125,7 +126,15 @@ BidiCaretLine bidi_caret_line(const std::string& utf8) {
    if(fribidi_log2vis(logical.data(),FriBidiStrIndex(logical.size()),&base,visual.data(),
                       logical_to_visual.data(),nullptr,levels.data())) {
     const auto last=in.size()-1;
-    const auto boundary=std::size_t(logical_to_visual[last]+((levels[last]&1)?0:1));
+    auto first=last;
+    while(first>0 && bidi_combining_mark(logical[first]))--first;
+    while(first>1 && logical[first-1]==0x200d) {
+     first-=2;
+     while(first>0 && bidi_combining_mark(logical[first]))--first;
+    }
+    auto low=logical_to_visual[first],high=low;
+    for(auto i=first+1;i<=last;++i){low=std::min(low,logical_to_visual[i]);high=std::max(high,logical_to_visual[i]);}
+    const auto boundary=std::size_t((levels[first]&1)?low:high+1);
     BidiCaretLine out;
     for(std::size_t i=0;i<logical.size();++i) {
      if(i==boundary)out.caret=out.visual.size();

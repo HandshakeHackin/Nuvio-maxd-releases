@@ -3,6 +3,7 @@ on:
   push:
     branches: ['builds/v1.0.1.16']
     paths:
+      - 'source/native-app/**'
       - '.github/workflows/ps5-build-recovery.yml'
       - 'source/native-app/tools/github_ps5_bootstrap.sh'
       - 'source/native-app/tools/verify_test_package.py'

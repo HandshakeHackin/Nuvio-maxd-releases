@@ -14,6 +14,8 @@ int main(){
  }
  auto rtl=bidi_caret_line("שלום ");assert(!rtl.visual.empty()&&rtl.caret==0);
  rtl=bidi_caret_line("العربية ");assert(rtl.caret==0);
+ rtl=bidi_caret_line("שָ");assert(rtl.caret==0);
+ rtl=bidi_caret_line("نُ");assert(rtl.caret==0);
  rtl=bidi_caret_line("Movie שלום");assert(rtl.caret>0&&rtl.caret<rtl.visual.size());
  p=view("Movie שלום",70);assert(p.clipped&&p.caret<=70);
  p=view("abc éx",20);assert(!p.text.empty()&&!bidi_combining_mark(decode(p.text).front()));

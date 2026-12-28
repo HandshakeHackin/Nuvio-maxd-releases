@@ -158,7 +158,7 @@ int main(int argc, char** argv) {
             if(mode=="search-keyboard-caret-space"||mode=="search-keyboard-caret-hidden"||mode=="search-keyboard-caret-reduced")entry.text="Dune ";
             if(mode=="search-keyboard-caret-long")entry.text=std::string(127,'W')+" ";
             if(mode=="search-keyboard-caret-ar"){entry.language=sx::search_keyboard::language_index("ar");entry.text="العربية ";}
-            if(mode=="search-keyboard-caret-mixed")entry.text="Movie שלום";
+            if(mode=="search-keyboard-caret-mixed")entry.text="Movie שָ";
             if(mode=="search-keyboard-caret-cjk"){entry.text.clear();for(int n=0;n<40;++n)entry.text+="中文 ";}
             if(mode=="search-keyboard-caret-ko"){entry.text.clear();for(int n=0;n<30;++n)entry.text+="한국어 ";}
             if(mode=="search-keyboard-caret-hidden"||mode=="search-keyboard-caret-reduced")entry.caret_seconds=.75f;
