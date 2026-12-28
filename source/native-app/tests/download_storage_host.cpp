@@ -4,8 +4,12 @@
 #include <cerrno>
 #include <cstring>
 #include <iostream>
+#include <algorithm>
+#include <string>
+#include <vector>
 #include <unistd.h>
-namespace {int mode=0;unsigned identity=1001;}
+namespace {int mode=0;unsigned identity=1001;std::vector<std::string> diagnostics;}
+extern "C" int nuvio_background_log(const char* line){diagnostics.emplace_back(line);return 1;}
 extern "C" unsigned int geteuid() noexcept {return identity;}
 extern "C" int _fstatfs(int fd,void* output) {
  assert(fd>=0);
@@ -32,5 +36,8 @@ int main(){
  mode=7;assert(storage_free_bytes(".")==0); // A genuinely full volume stays full.
  mode=10;assert(storage_free_bytes(".")==0); // Read-only is never writable capacity.
  mode=0;identity=1001;assert(!storage_free_bytes("/missing-nuvio-download-directory"));
+ assert(!diagnostics.empty());
+ assert(std::any_of(diagnostics.begin(),diagnostics.end(),[](const auto& line){return line.find("stage=privileged_blocks")!=line.npos;}));
+ for(const auto& line:diagnostics){assert(line.find("/missing-nuvio")==line.npos);assert(line.find('\\n')==line.npos);}
  std::cout<<"Console storage: native imports, non-root/root block accounting, >340GB capacity, true zero, unavailable/invalid/read-only replies and overflow passed\n";
 }

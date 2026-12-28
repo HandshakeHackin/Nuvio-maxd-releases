@@ -2,6 +2,7 @@
 // flow. SPDX-License-Identifier: GPL-3.0-or-later
 #include "video_downloads.hpp"
 #include "download_storage.hpp"
+#include "download_diagnostics.hpp"
 #include "download_files.hpp"
 #include "feature_http.h"
 #include "http.h"
@@ -81,7 +82,7 @@ bool directory(const std::string &p) { return files::private_directory(p); }
 struct ReadFailure {const char* stage="index_entries";int code=0;};
 void report_read_failure(const ReadFailure& failure) {
   // Fixed stage identifiers and errno only: no filenames, profile IDs or URLs.
-  fprintf(stderr,"[downloads] library_read stage=%s errno=%d\n",failure.stage,failure.code);
+  download_log("[downloads] library_read stage=%s errno=%d",failure.stage,failure.code);
 }
 FILE *exclusive(const std::string &p) {
   int fd = open(p.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
@@ -236,7 +237,7 @@ bool space(const std::string &p,uint64_t needed,std::string* error=nullptr) {
   return false;
  }
  if(needed>UINT64_MAX-reserve || *free<needed+reserve) {
-  fprintf(stderr,"[downloads] storage_check stage=insufficient available_bytes=%llu required_bytes=%llu reserve_bytes=%llu\n",
+  download_log("[downloads] storage_check stage=insufficient available_bytes=%llu required_bytes=%llu reserve_bytes=%llu",
    (unsigned long long)*free,(unsigned long long)needed,(unsigned long long)reserve);
   if(error)*error="Not enough free storage for this download.";
   return false;

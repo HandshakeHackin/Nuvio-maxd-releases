@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "download_storage.hpp"
+#include "download_diagnostics.hpp"
 #include <array>
 #include <atomic>
 #include <cerrno>
@@ -25,7 +26,7 @@ struct Prefix {
 static_assert(sizeof(Prefix)==56);
 void diagnostic(const char* stage,int code,int result,const Prefix& info) {
  // Numeric status only; never print paths, mount names, account IDs or URLs.
- fprintf(stderr,"[downloads] storage_query stage=%s errno=%d result=%d version=%u block_size=%llu blocks=%llu free_blocks=%llu available_blocks=%lld\n",
+ download_log("[downloads] storage_query stage=%s errno=%d result=%d version=%u block_size=%llu blocks=%llu free_blocks=%llu available_blocks=%lld",
   stage,code,result,info.version,(unsigned long long)info.block_size,
   (unsigned long long)info.blocks,(unsigned long long)info.free,(long long)info.available);
 }
@@ -62,7 +63,7 @@ std::optional<uint64_t> storage_free_bytes(const std::string &directory) {
 #else
  struct statvfs info{};
  if(statvfs(directory.c_str(),&info)!=0 || !info.f_frsize) {
-  fprintf(stderr,"[downloads] storage_query stage=query errno=%d\n",errno?errno:EIO);
+  download_log("[downloads] storage_query stage=query errno=%d",errno?errno:EIO);
   return std::nullopt;
  }
  if(info.f_flag&ST_RDONLY)return uint64_t(0);
@@ -70,7 +71,7 @@ std::optional<uint64_t> storage_free_bytes(const std::string &directory) {
  const auto count=uint64_t(geteuid()==0?info.f_bfree:info.f_bavail);
 #endif
  if(count>UINT64_MAX/size) {
-  fprintf(stderr,"[downloads] storage_query stage=overflow errno=%d\n",EOVERFLOW);
+  download_log("[downloads] storage_query stage=overflow errno=%d",EOVERFLOW);
   return std::nullopt;
  }
  return count*size;

@@ -14,7 +14,7 @@ quotas, and stops on genuinely low/read-only storage. Unavailable readings stop
 with a generic check-storage error rather than falsely saying the disk is full.
 The reporter has not supplied a capacity log, so this remains a possible fix.
 
-Capacity diagnostics use fixed stages, numeric status and counters only:
+Capacity diagnostics enter the app's existing private buffered log. They use fixed stages, numeric status and counters only:
 [downloads] storage_query or [downloads] storage_check. No filenames, mount
 names, profile IDs, URLs, credentials or media contents are logged. No raw SDK
 filesystem syscalls or permission changes were added. A free reading from a
