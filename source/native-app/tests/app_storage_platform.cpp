@@ -23,4 +23,6 @@ extern "C" int sceKernelDlsym(int module,const char* name,void** out) {
  }
  return -2;
 }
+#ifndef NUVIO_TEST_STAT_PROVIDED
 extern "C" int _fstatfs(int,void*) {errno=EPERM;return -1;}
+#endif

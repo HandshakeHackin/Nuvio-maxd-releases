@@ -262,6 +262,21 @@ class Downloads(unittest.TestCase):
             self.assertEqual((self.library/('a'*32+'.video')).read_bytes(),saved)
             self.assertFalse((self.library/(key*32+'.video')).exists())
 
+    def test_file_failure_stages_persist_without_destroying_saved_video(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        saved=(self.library/('a'*32+'.video')).read_bytes()
+        for stage,key in zip(['file-write','file-flush','file-sync','file-close','file-rename'],'bcdef'):
+            env=dict(os.environ,NUVIO_TEST_FILE_FAULT=stage)
+            p=subprocess.run([BINARY],input=json.dumps(self.args(id=key*32))+'\n',text=True,capture_output=True,timeout=20,env=env)
+            self.assertEqual(p.returncode,0,p.stderr)
+            r=json.loads(p.stdout.splitlines()[-1])
+            self.assertFalse(r['ok'])
+            self.assertIn('DLS1/'+stage+'/',r['diagnostic'])
+            rows=self.call(**self.args(action='list'))['items']
+            self.assertIn('DLS1/'+stage+'/',next(x for x in rows if x['id']==key*32)['diagnostic'])
+            self.assertEqual((self.library/('a'*32+'.video')).read_bytes(),saved)
+            self.assertFalse((self.library/(key*32+'.video')).exists())
+
     def test_diagnostics_schema_whitelists_and_preserves_existing_entries(self):
         self.assertTrue(self.call(**self.args())['ok'])
         index=self.library/'library.json'
