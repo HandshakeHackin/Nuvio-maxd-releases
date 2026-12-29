@@ -42,7 +42,7 @@ elif [[ "${NUVIO_TEST_APP_STORAGE:-}" == 1 ]];then
 fi
 ${HOST_CXX:-g++} -std=c++20 -O1 -g -ffunction-sections -fdata-sections -DHAVE_FRIBIDI -Wall -Wextra -Werror -pthread \
   -I"$R/test-output/downloads" -I"$R/tests" -I"$R/ui" -I"$R/third_party/hui/src" -I"$R/gl" -I"$R/src" -I"$R/third_party" \
-  "$R/tests/video_downloads_host.cpp" "${VIDEO_DOWNLOADS_IMPL:-$R/gl/video_downloads.cpp}" "${DOWNLOAD_STORAGE_IMPL:-$R/gl/download_storage.cpp}" "$R/gl/download_files.cpp" "$R/tests/download_metadata_faults.cpp" \
+  "$R/tests/video_downloads_host.cpp" "${VIDEO_DOWNLOADS_IMPL:-$R/gl/video_downloads.cpp}" "${storage_sources[@]}" "$R/gl/download_files.cpp" "$R/tests/download_metadata_faults.cpp" \
   "$R/tests/download_session_host.cpp" "$R/test-output/downloads/session_downloads.cpp" "$R/test-output/downloads/saved_stream.cpp" "$R/gl/sports_hub.cpp" \
   "$R/src/http.cpp" "$R/src/feature_http.cpp" "$R/src/util.cpp" "$R/src/subtitles.cpp" "$R/src/bidi.cpp" "$R/src/stremio.cpp" \
   $(pkg-config --cflags --libs libcurl openssl libavformat libavcodec libavutil fribidi) \
