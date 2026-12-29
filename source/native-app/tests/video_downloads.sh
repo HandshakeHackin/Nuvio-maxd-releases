@@ -32,6 +32,14 @@ with (b/'session_downloads.cpp').open('a') as f:
 s=(r/'gl/session_browse.cpp').read_text();a=s.index('bool Session::saved_stream(');z=s.index('\nvoid Session::continue_press(',a)
 (b/'saved_stream.cpp').write_text('#include "download_session_boundary.hpp"\nnamespace sx {\n'+s[a:z]+'\n}\n')
 PY
+storage_sources=("${DOWNLOAD_STORAGE_IMPL:-$R/gl/download_storage.cpp}" "$R/gl/download_app_storage.cpp")
+if [[ -n "${DOWNLOAD_STORAGE_IMPL:-}" ]];then
+ storage_sources+=("$R/tests/download_legacy_report.cpp")
+elif [[ "${NUVIO_TEST_APP_STORAGE:-}" == 1 ]];then
+ ${HOST_CXX:-g++} -std=c++20 -O1 -DPLATFORM_PS5_NATIVE=1 -I"$R/gl" -c "$R/gl/download_storage.cpp" -o "$R/test-output/downloads/app-capacity.o"
+ ${HOST_CXX:-g++} -std=c++20 -O1 -DPLATFORM_PS5_NATIVE=1 -I"$R/gl" -c "$R/gl/download_app_storage.cpp" -o "$R/test-output/downloads/app-service.o"
+ storage_sources=("$R/test-output/downloads/app-capacity.o" "$R/test-output/downloads/app-service.o" "$R/tests/app_storage_platform.cpp")
+fi
 ${HOST_CXX:-g++} -std=c++20 -O1 -g -ffunction-sections -fdata-sections -DHAVE_FRIBIDI -Wall -Wextra -Werror -pthread \
   -I"$R/test-output/downloads" -I"$R/tests" -I"$R/ui" -I"$R/third_party/hui/src" -I"$R/gl" -I"$R/src" -I"$R/third_party" \
   "$R/tests/video_downloads_host.cpp" "${VIDEO_DOWNLOADS_IMPL:-$R/gl/video_downloads.cpp}" "${DOWNLOAD_STORAGE_IMPL:-$R/gl/download_storage.cpp}" "$R/gl/download_files.cpp" "$R/tests/download_metadata_faults.cpp" \
@@ -39,7 +47,10 @@ ${HOST_CXX:-g++} -std=c++20 -O1 -g -ffunction-sections -fdata-sections -DHAVE_FR
   "$R/src/http.cpp" "$R/src/feature_http.cpp" "$R/src/util.cpp" "$R/src/subtitles.cpp" "$R/src/bidi.cpp" "$R/src/stremio.cpp" \
   $(pkg-config --cflags --libs libcurl openssl libavformat libavcodec libavutil fribidi) \
   -Wl,--gc-sections -Wl,--wrap=lstat -Wl,--wrap=fstat -Wl,--wrap=statvfs -Wl,--wrap=geteuid -o "$R/test-output/downloads/downloads-host"
-if [[ "${NUVIO_TEST_EXPECT_LEGACY:-}" == 1 ]]; then
+if [[ "${NUVIO_TEST_APP_STORAGE:-}" == 1 ]];then
+ NUVIO_TEST_BLOCK_LSTAT=1 python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host" \
+ Downloads.test_complete_bytes_private_modes_and_offline_decode_after_restart Downloads.test_disconnect_resumes_with_validated_range_and_exact_video Downloads.test_profiles_do_not_share_files_or_library Downloads.test_saved_subtitles_reload_offline_private_and_profile_scoped Downloads.test_app_storage_unknown_zero_and_diagnostic_restart
+elif [[ "${NUVIO_TEST_EXPECT_LEGACY:-}" == 1 ]]; then
   NUVIO_TEST_BLOCK_LSTAT=1 python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host" Downloads.test_legacy_metadata_failure_reproduces_reported_error
 elif [[ "${NUVIO_TEST_EXPECT_STORAGE_LEGACY:-}" == 1 ]]; then
   python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host" Downloads.test_legacy_privileged_space_error

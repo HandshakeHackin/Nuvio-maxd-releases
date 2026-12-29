@@ -95,6 +95,31 @@ FILE *exclusive(const std::string &p) {
   }
   return f;
 }
+json encode_diagnostic(const Diagnostic &d) {
+ return {{"schema",1},{"step",step_name(d.step)},{"result",d.result},{"errno",std::clamp(d.error,0,4095)},
+  {"method",method_name(d.method)},{"known",d.available_known},{"available",d.available},{"required",d.required},{"policy",d.policy}};
+}
+Diagnostic decode_diagnostic(const json &j) {
+ Diagnostic d;
+ if(!j.is_object() || jnum(j,"schema")!=1)return d;
+ const auto step=report_step(jstr(j,"step"));
+ const auto method=report_method(jstr(j,"method"));
+ if(jstr(j,"step")!=step_name(step)||jstr(j,"method")!=method_name(method))return d;
+ const auto number=[&](const char* key)->bool {
+  return j.contains(key) && (j[key].is_number_unsigned() ||
+   (j[key].is_number_integer() && j[key].get<int64_t>()>=0));
+ };
+ if(!number("available")||!number("required")||!number("policy") ||
+    !j.contains("result")||!j["result"].is_number_integer() ||
+    !j.contains("errno")||!j["errno"].is_number_integer() ||
+    !j.contains("known")||!j["known"].is_boolean())return d;
+ const auto rc=jnum(j,"result"),code=jnum(j,"errno");
+ if(rc<INT32_MIN||rc>INT32_MAX||code<0||code>4095)return d;
+ d.step=step;d.method=method;d.result=int32_t(rc);d.error=int(code);
+ d.available_known=j["known"].get<bool>();d.available=j["available"].get<uint64_t>();
+ d.required=j["required"].get<uint64_t>();d.policy=j["policy"].get<uint64_t>();
+ return d;
+}
 bool persist(const std::string &dir, const std::vector<Entry> &list) {
   if (!directory(dir))
     return false;
@@ -114,7 +139,7 @@ bool persist(const std::string &dir, const std::vector<Entry> &list) {
     for (const auto &sub : e.subtitles)
       subs.push_back({{"id",sub.id},{"lang",sub.lang},{"label",sub.label},{"bytes",sub.bytes},{"sha256",sub.sha256}});
     items.push_back({{"id",e.id},{"content_id",e.content_id},{"type",e.type},{"title",e.title},
-      {"video_id",e.video_id},{"episode",e.episode},{"status",e.status},{"error",e.error},
+      {"video_id",e.video_id},{"episode",e.episode},{"status",e.status},{"error",e.error},{"diagnostic",encode_diagnostic(e.diagnostic)},
       {"bytes",e.bytes},{"received",e.received},{"partial_owned",e.partial_owned},
       {"resume_token",e.resume_token},{"subtitles",subs},{"added",e.added},
       {"season",e.season},{"number",e.number},{"display_season",e.display_season},{"display_number",e.display_number}});
@@ -186,6 +211,7 @@ std::vector<Entry> read(const std::string &dir, bool *valid = nullptr, ReadFailu
     e.episode = jstr(j, "episode").substr(0, 160);
     e.status = jstr(j, "status");
     e.error = jstr(j, "error").substr(0, 240);
+    e.diagnostic=decode_diagnostic(jobj(j,"diagnostic"));
     const auto season = jnum(j, "season", -1), number = jnum(j, "number", -1),
                added = jnum(j, "added");
     const auto shown_season = jnum(j, "display_season", -1),
@@ -230,13 +256,16 @@ std::vector<Entry> read(const std::string &dir, bool *valid = nullptr, ReadFailu
   }
   return out;
 }
-bool space(const std::string &p,uint64_t needed,std::string* error=nullptr) {
- const auto free=storage_free_bytes(p);
+bool space(const std::string &p,uint64_t needed,std::string* error=nullptr,Diagnostic* report=nullptr) {
+ const auto info=storage_info(p);
+ const auto free=info.available;
+ if(report){const auto policy=report->policy;*report=info.diagnostic;report->required=needed;report->policy=policy;}
  if(!free) {
   if(error)*error="Could not finish the download. Check storage and choose the source again.";
   return false;
  }
  if(needed>UINT64_MAX-reserve || *free<needed+reserve) {
+  if(report && report->step==Step::none)report->step=Step::storage_insufficient;
   download_log("[downloads] storage_check stage=insufficient available_bytes=%llu required_bytes=%llu reserve_bytes=%llu",
    (unsigned long long)*free,(unsigned long long)needed,(unsigned long long)reserve);
   if(error)*error="Not enough free storage for this download.";
@@ -261,6 +290,7 @@ bool manifest(const std::string &url, const std::string &mime) {
          m.find("xml") != std::string::npos;
 }
 struct Transfer {
+  Diagnostic diagnostic;
   long status = 0;
   uint64_t length = 0, range = 0, count = 0, expected = 0;
   std::string location, mime, encoding, head, error, dir, etag, if_range, target;
@@ -345,10 +375,10 @@ size_t body(char *p, size_t a, size_t b, void *opaque) {
   }
   if (!t.prepared) {
     t.prepared=true;
-    if (t.prepare && !t.prepare(t.etag)) { t.error="Could not save download recovery data.";return 0; }
+    if (t.prepare && !t.prepare(t.etag)) { t.diagnostic.step=Step::index_write;t.diagnostic.error=errno;t.error="Could not save download recovery data.";return 0; }
   }
   if (t.count == 0 || t.count / (16u << 20) != (t.count + n) / (16u << 20))
-    if (!space(t.dir,n,&t.error)) {
+    if (!space(t.dir,n,&t.error,&t.diagnostic)) {
       return 0;
     }
   if (t.head.size() < 512) {
@@ -360,6 +390,7 @@ size_t body(char *p, size_t a, size_t b, void *opaque) {
     }
   }
   if (!t.file || fwrite(p, 1, n, t.file) != n) {
+    t.diagnostic.step=Step::file_write;t.diagnostic.error=errno?errno:EIO;
     t.error = "Could not write the download. Check free storage.";
     return 0;
   }
@@ -590,6 +621,8 @@ bool Store::enqueue(Entry e,const Probe &p,uint64_t quota) {
 }
 bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,const std::shared_ptr<Job> &job) {
   if(!job)return false;
+  job->diagnostic={};job->diagnostic.policy=quota;job->diagnostic.required=p.bytes;
+  const auto mark=[&](Step step,int code=0){job->diagnostic.step=step;job->diagnostic.error=code;};
   if(job->cancel||!id_ok(e.id)||!p.ok()||p.bytes>max_file_bytes){job->done=true;return false;}
   {std::lock_guard<std::mutex> lock(disk);if(active.exchange(true)){job->done=true;return false;}active_dir=dir_;active_id=e.id;}
   struct Release {
@@ -605,21 +638,21 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
   {
     std::lock_guard<std::mutex> lock(disk);active_dir=dir_;active_id=e.id;
     bool valid=false;ReadFailure failure;auto list=read(dir_,&valid,&failure);
-    if(!valid){report_read_failure(failure);job->error="The download library could not be read. Keep your saved files.";return false;}
+    if(!valid){report_read_failure(failure);mark(Step::index_read,failure.code);job->error="The download library could not be read. Keep your saved files.";return false;}
     auto it=std::find_if(list.begin(),list.end(),[&](const auto &x){return x.id==e.id;});
     const auto used=reserved_bytes(list,e.id);
     if(quota>max_file_bytes||used>quota||p.bytes>quota-used||(it==list.end()&&list.size()>=128)) {
-      job->error="Download limit reached. Delete videos or raise the storage limit.";return false;
+      mark(Step::storage_insufficient);job->error="Download limit reached. Delete videos or raise the storage limit.";return false;
     }
     if(it!=list.end()) {
       if(it->status=="ready"||it->content_id!=e.content_id||it->video_id!=e.video_id||it->type!=e.type)return false;
       e=*it;
     }
-    if(!directory(dir_)){job->error="Could not create the profile's download folder.";return false;}
+    if(!directory(dir_)){mark(Step::file_open,errno);job->error="Could not create the profile's download folder.";return false;}
     if(e.bytes!=p.bytes)e.resume_token.clear();
-    e.bytes=p.bytes;e.status="downloading";e.error.clear();if(!e.added)e.added=now_epoch_ms();
+    e.bytes=p.bytes;e.status="downloading";e.error.clear();e.diagnostic={};if(!e.added)e.added=now_epoch_ms();
     if(it==list.end())list.push_back(e);else *it=e;
-    if(!persist(dir_,list)){job->error="Could not save the download library.";return false;}
+    if(!persist(dir_,list)){mark(Step::index_write,errno);job->error="Could not save the download library.";return false;}
   }
   const auto partial=path(dir_,e.id,true);
   std::string error;bool retryable=false,ok=false;
@@ -634,7 +667,7 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
     const bool resume=offset>=512 && offset<p.bytes && !token.empty() && token==e.resume_token;
     if(e.partial_owned && !resume) {
       const auto info=files::inspect(partial);
-      if(info.kind!=files::Kind::missing && (info.kind!=files::Kind::regular||unlink(partial.c_str())!=0)){error="The partial download could not be reopened.";break;}
+      if(info.kind!=files::Kind::missing && (info.kind!=files::Kind::regular||unlink(partial.c_str())!=0)){mark(Step::file_open,errno);error="The partial download could not be reopened.";break;}
       e.partial_owned=false;e.resume_token.clear();offset=0;
     }
     FILE *file=nullptr;
@@ -649,13 +682,13 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
         if(fd>=0){const auto opened=files::descriptor(fd);if(opened.kind==files::Kind::regular&&opened.bytes==offset)file=fdopen(fd,"ab");if(!file)close(fd);}
       }
     } else file=exclusive(partial);
-    if(!file){error="Could not create or reopen the private download file.";break;}
+    if(!file){mark(Step::file_open,errno);error="Could not create or reopen the private download file.";break;}
     e.partial_owned=true;
     if(!update([&](Entry &row){row.partial_owned=true;row.status="downloading";row.received=offset;})) {
-      fclose(file);error="Could not save download recovery data.";break;
+      mark(Step::index_write,errno);fclose(file);error="Could not save download recovery data.";break;
     }
-    if(!space(dir_,p.bytes-offset,&error)){fclose(file);break;}
-    Transfer t;t.deadline=end;t.file=file;t.expected=p.bytes;t.offset=t.count=offset;t.cancel=&job->cancel;t.job=job;t.dir=dir_;
+    if(!space(dir_,p.bytes-offset,&error,&job->diagnostic)){fclose(file);break;}
+    Transfer t;t.diagnostic=job->diagnostic;t.deadline=end;t.file=file;t.expected=p.bytes;t.offset=t.count=offset;t.cancel=&job->cancel;t.job=job;t.dir=dir_;
     if(resume) {
       FILE *prior=open_regular(partial,offset);char h[512];const auto n=prior?fread(h,1,sizeof(h),prior):0;if(prior)fclose(prior);
       t.head.assign(h,n);t.if_range=current.etag;
@@ -669,11 +702,13 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
     };
     job->bytes=offset;
     ok=request(r,false,t);
-    ok=fflush(file)==0&&ok;ok=fsync(fileno(file))==0&&ok;ok=fclose(file)==0&&ok;t.file=nullptr;
+    job->diagnostic=t.diagnostic;
+    const auto finish=[&](int result,Step stage){if(result!=0){if(job->diagnostic.step==Step::none)mark(stage,errno?errno:EIO);ok=false;}};
+    finish(fflush(file),Step::file_flush);finish(fsync(fileno(file)),Step::file_sync);finish(fclose(file),Step::file_close);t.file=nullptr;
     e.received=partial_size(partial);job->bytes=e.received;
-    if(!update([&](Entry &row){row.received=std::min(e.received,row.bytes);row.resume_token=e.resume_token;})) {error="Could not save download recovery data.";ok=false;break;}
+    if(!update([&](Entry &row){row.received=std::min(e.received,row.bytes);row.resume_token=e.resume_token;})) {mark(Step::index_write,errno);error="Could not save download recovery data.";ok=false;break;}
     if(job->cancel){ok=false;break;}
-    if(ok && (t.count!=p.bytes || !video_header(t.head))){ok=false;t.retryable=true;t.error="The video download was incomplete.";}
+    if(ok && (t.count!=p.bytes || !video_header(t.head))){ok=false;mark(Step::file_incomplete);t.retryable=true;t.error="The video download was incomplete.";}
     if(ok)break;
     error=t.error;retryable=t.retryable||t.restart;
     if(t.restart){e.resume_token.clear();continue;}
@@ -681,19 +716,21 @@ bool Store::download(const Request &r,Entry e,const Probe &p,uint64_t quota,cons
   }
   if(ok) {
     const auto target=files::inspect(path(dir_,e.id));
-    if(target.kind!=files::Kind::missing || rename(partial.c_str(),path(dir_,e.id).c_str())!=0)ok=false;
-    if(ok && !update([&](Entry &row){row.status="ready";row.error.clear();row.received=row.bytes;row.partial_owned=false;row.resume_token.clear();})) {
-      unlink(path(dir_,e.id).c_str());ok=false;
+    if(target.kind!=files::Kind::missing || rename(partial.c_str(),path(dir_,e.id).c_str())!=0){mark(Step::file_rename,target.kind!=files::Kind::missing?(target.code?target.code:EEXIST):errno);ok=false;}
+    if(ok && !update([&](Entry &row){row.status="ready";row.error.clear();row.diagnostic={};row.received=row.bytes;row.partial_owned=false;row.resume_token.clear();})) {
+      mark(Step::index_commit,errno);unlink(path(dir_,e.id).c_str());ok=false;
     }
   }
+  if(ok)job->diagnostic={};
   if(!ok) {
+    if(job->diagnostic.step==Step::none)mark(Step::network);
     const auto received=e.partial_owned?partial_size(partial):0;
     const bool keep=e.partial_owned && received>0 && !job->discard;
     if(e.partial_owned && !keep) {if(files::inspect(partial).kind==files::Kind::regular)unlink(partial.c_str());}
     job->interrupted=!job->discard && (job->cancel||retryable);
     job->error=job->discard?"Download cancelled.":job->interrupted?"Download interrupted. Resume when connected.":
       error.empty()?"Could not finish the download. Check storage and choose the source again.":error;
-    update([&](Entry &row){row.status=job->discard?"cancelled":job->interrupted?"interrupted":"failed";row.error=job->error;
+    update([&](Entry &row){row.status=job->discard?"cancelled":job->interrupted?"interrupted":"failed";row.error=job->error;row.diagnostic=job->diagnostic;
       row.partial_owned=keep;row.received=keep?std::min(received,row.bytes):0;if(!keep)row.resume_token.clear();});
   }
   return ok;

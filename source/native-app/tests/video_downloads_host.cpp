@@ -101,6 +101,7 @@ int main() {
         if (cancel.joinable())
           cancel.join();
         result["error"] = job->error;
+        result["diagnostic"]=sx::downloads::diagnostic_text(job->diagnostic,"1.0.1.17");
         result["done"] = job->done.load();
         result["downloaded"] = job->bytes.load();
       } else
@@ -124,7 +125,7 @@ int main() {
       result["items"].push_back({{"id", e.id},
                                  {"status", e.status},
                                  {"bytes", e.bytes},
-                                 {"error", e.error},{"received",e.received},{"partial_owned",e.partial_owned},{"saved_subtitles",e.subtitles.size()}});
+                                 {"error", e.error},{"diagnostic",sx::downloads::diagnostic_text(e.diagnostic,"1.0.1.17")},{"received",e.received},{"partial_owned",e.partial_owned},{"saved_subtitles",e.subtitles.size()}});
     result["available"] = !store.playback_path(id).empty();
     std::cout << result.dump() << '\n';
     return 0;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "../ui/i18n.hpp"
 #include "session.hpp"
+#include "../update/core.hpp"
 #include "nuvio_account.h"
 #include "http.h"
 #include "subtitles.h"
@@ -41,6 +42,7 @@ std::string initial(const std::string &name) {
 } // namespace
 void Session::downloads_reset() {
   offline_downloads_mode_ = false;
+  download_diagnostic_={};
   if(download_subtitle_cancel_)*download_subtitle_cancel_=true;
   download_sources_.clear();download_queue_.clear();download_queue_paused_=false;
   if (download_job_)
@@ -165,6 +167,11 @@ void Session::downloads_limit() {
       });
   dropdown.message = i18n::tr("Limits this profile's saved videos. Existing "
                               "downloads are never removed automatically.");
+}
+void Session::downloads_diagnostics(const downloads::Diagnostic &report) {
+  open_dropdown(i18n::tr("Diagnostic summary"),{i18n::tr("Back")},0,[](int){});
+  dropdown.wide=true;
+  dropdown.message=downloads::diagnostic_text(report,nuvio_update::current_version);
 }
 void Session::downloads_build() {
   downloads_content.items.clear();
@@ -399,6 +406,7 @@ void Session::downloads_pump() {
       const auto ok=store->download(pending.request,pending.entry,current,quota,job);job->done=true;return ok;
     },[this,job,profile,id](bool &ok) {
       if(profile!=profile_generation_ || download_job_!=job)return;
+      download_diagnostic_=ok?downloads::Diagnostic{}:job->diagnostic;
       download_job_.reset();
       if(!downloads_visible){downloads_build();return;}
       if(!ok && !job->discard && (job->interrupted || job->cancel) && download_sources_.count(id)) {
@@ -476,8 +484,8 @@ void Session::downloads_activate(int index) {
   if (index == 0) {
     if(!profile_ready_){say(i18n::tr("Connect and select a profile before streaming."),7);return;}
     open_dropdown(i18n::tr("Download queue"),
-      {i18n::tr(download_queue_paused_?"Resume queue":"Pause queue"),i18n::tr("Download storage limit")},0,
-      [this](int n){if(n==0){download_queue_paused_=!download_queue_paused_;if(download_queue_paused_&&download_job_)download_job_->cancel=true;downloads_pump();downloads_build();}else if(n==1)downloads_limit();});
+      {i18n::tr(download_queue_paused_?"Resume queue":"Pause queue"),i18n::tr("Download storage limit"),i18n::tr("Diagnostic summary")},0,
+      [this](int n){if(n==0){download_queue_paused_=!download_queue_paused_;if(download_queue_paused_&&download_job_)download_job_->cancel=true;downloads_pump();downloads_build();}else if(n==1)downloads_limit();else if(n==2){auto report=download_diagnostic_;if(report.step==downloads::Step::none)for(const auto &row:download_rows_)if(row.diagnostic.step!=downloads::Step::none){report=row.diagnostic;break;}downloads_diagnostics(report);}});
     dropdown.message=i18n::tr("Download queue: select sources for movies or episodes; files download one at a time.");
     return;
   }
@@ -497,9 +505,12 @@ void Session::downloads_activate(int index) {
     choices.push_back(i18n::tr("Play offline"));
   choices.push_back(i18n::tr("Delete download"));
   choices.push_back(i18n::tr(ready?"Save subtitles":download_sources_.count(entry.id)?"Resume download":"Choose source"));
-  open_dropdown(entry.title, choices, 0, [this, profile, entry, ready](int n) {
+  const int diagnostic_index=int(choices.size());
+  choices.push_back(i18n::tr("Diagnostic summary"));
+  open_dropdown(entry.title, choices, 0, [this, profile, entry, ready, diagnostic_index](int n) {
     if (n < 0 || profile != profile_generation_ || !downloads_store_)
       return;
+    if(n==diagnostic_index){downloads_diagnostics(entry.diagnostic);return;}
     if (ready && n == 0) {
       downloads_play(entry);
       return;

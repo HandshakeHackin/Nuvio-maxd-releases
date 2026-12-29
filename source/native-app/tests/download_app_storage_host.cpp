@@ -1,0 +1,78 @@
+// Public API ABI, loader, error and capacity semantics (no console required).
+#include "download_app_storage.hpp"
+#include <algorithm>
+#include <cassert>
+#include <cerrno>
+#include <cstring>
+#include <iostream>
+#include <vector>
+using namespace sx::downloads;
+namespace {
+int mode=0,loads=0,queries=0,inits=0,symbols=0;bool initialized=false;
+std::vector<std::string> logs;
+int query(const AppContentMount* mount,uint64_t* out) {
+ ++queries;assert(std::strcmp(mount->path,"/download0")==0);assert(*out==UINT64_MAX);
+ if((mode==4||mode==5||mode==6||mode==7)&&!initialized)return int(0x80d90001u);
+ if(mode==8)return int(0x80d90002u);
+ if(mode==9)return 0;
+ *out=mode==10?UINT64_MAX/1024+1:mode==11?0:12ull*1024*1024;
+ return 0;
+}
+int init(const AppContentInit* a,AppContentBoot* b) {
+ ++inits;
+ for(auto c:a->reserved)assert(c==0);
+ for(size_t n=0;n<sizeof *b;++n)assert(reinterpret_cast<unsigned char*>(b)[n]==0);
+ if(mode==5)return -33;
+ if(mode!=7)initialized=true;
+ return 0;
+}
+int modules(int* list,size_t cap,size_t* count) {
+ assert(cap==128);list[0]=42;*count=1;
+ return mode==1||mode==2?-1:0;
+}
+int load(const char* path,size_t args,const void* arg,unsigned flags,const void* opt,int* start) {
+ ++loads;assert(std::strcmp(path,"/system/common/lib/libSceAppContent.sprx")==0);
+ assert(!args&&!arg&&!flags&&!opt);*start=0;return mode==2?-22:42;
+}
+int symbol(int module,const char* name,void** out) {
+ ++symbols;assert(module==42);*out=nullptr;
+ if(mode==3)return -44;
+ if(std::strcmp(name,mode==12?"Gl6w5i0JokY":"sceAppContentDownloadDataGetAvailableSpaceKb")==0) {
+  auto fn=&query;std::memcpy(out,&fn,sizeof fn);return 0;
+ }
+ if(mode!=6 && std::strcmp(name,mode==12?"R9lA82OraNs":"sceAppContentInitialize")==0) {
+  auto fn=&init;std::memcpy(out,&fn,sizeof fn);return 0;
+ }
+ return -45;
+}
+}
+extern "C" int nuvio_background_log(const char* line){logs.emplace_back(line);return 1;}
+int main() {
+ for(mode=0;mode<=12;++mode) {
+  loads=queries=inits=symbols=0;initialized=false;
+  AppStorageAdapter adapter({modules,load,symbol});
+  const auto a=adapter.query();
+  if(mode==0||mode==1||mode==4||mode==11||mode==12) {
+   assert(a.available && *a.available==(mode==11?0:12ull*1024*1024*1024));
+   assert(a.diagnostic.method==CapacityMethod::app_content);
+   assert(a.diagnostic.available_known);
+  }else{
+   assert(!a.available);
+   const auto expected=mode==2?Step::app_module:mode==3||mode==6?Step::app_symbol:
+    mode==5?Step::app_init:mode==9||mode==10?Step::app_output:Step::app_query;
+   assert(a.diagnostic.step==expected);
+  }
+  const auto before=symbols;adapter.query();assert(symbols==before && loads<=1 && inits<=1);
+  if(mode==8)assert(inits==0); // Parameter errors are not initialization requests.
+  if(mode==7)assert(queries==3 && inits==1); // One initialization/retry, then stop.
+ }
+ AppStorageAdapter missing({});assert(!missing.query().available);
+ assert(app_storage_path("/download0/nuvio")&&!app_storage_path("/download00/nuvio"));
+ for(const auto& path:{"/download00/nuvio","/download0/../other","/download0//nuvio"})assert(!app_storage_info(path).available);
+ Diagnostic d;d.step=Step::app_query;d.result=int32_t(0x80d90004u);d.error=13;
+ const auto report=diagnostic_text(d,"1.0.1.17");
+ assert(report.find("DLS1/app-query/80D90004/e13")!=report.npos);
+ assert(report.find("available_bytes=unknown")!=report.npos);
+ for(const auto& line:logs){assert(line.find("/download")==line.npos);assert(line.find("://")==line.npos);}
+ std::cout<<"AppContent: KiB conversion, true zero, missing module/export, initialization, parameter errors, untouched/overflow output, bounded resolution and private diagnostics passed\n";
+}

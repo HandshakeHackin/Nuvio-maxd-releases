@@ -217,7 +217,7 @@ class Downloads(unittest.TestCase):
         cls.root.cleanup()
 
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='nuvio-offline-test-')
+        self.temp = tempfile.TemporaryDirectory(prefix='nuvio-offline-test-',dir=os.environ.get('NUVIO_TEST_APP_STORAGE_ROOT'))
         self.profile = Path(self.temp.name)
         with LOCK:
             REQUESTS.clear()
@@ -240,6 +240,38 @@ class Downloads(unittest.TestCase):
     @property
     def library(self):
         return self.profile/'video-downloads'
+
+
+    @unittest.skipUnless(os.environ.get('NUVIO_TEST_APP_STORAGE') == '1', 'native AppContent integration only')
+    def test_app_storage_unknown_zero_and_diagnostic_restart(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        saved = (self.library/('a'*32+'.video')).read_bytes()
+        for mode, key, stage in [('unknown','b','app-query'),('untouched','c','app-output'),('zero','d','storage-insufficient')]:
+            env = dict(os.environ, NUVIO_TEST_APP_SPACE=mode)
+            p = subprocess.run([BINARY], input=json.dumps(self.args(id=key*32))+'\n',
+                               text=True,capture_output=True,timeout=20,env=env)
+            self.assertEqual(p.returncode,0,p.stderr)
+            r=json.loads(p.stdout.splitlines()[-1])
+            self.assertFalse(r['ok'])
+            self.assertIn('DLS1/'+stage+'/',r['diagnostic'])
+            self.assertIn('method=app-content',r['diagnostic'])
+            self.assertNotIn(str(self.profile),r['diagnostic'])
+            self.assertNotIn(self.base,r['diagnostic'])
+            rows=self.call(**self.args(action='list'))['items']
+            self.assertIn('DLS1/'+stage+'/',next(x for x in rows if x['id']==key*32)['diagnostic'])
+            self.assertEqual((self.library/('a'*32+'.video')).read_bytes(),saved)
+            self.assertFalse((self.library/(key*32+'.video')).exists())
+
+    def test_diagnostics_schema_whitelists_and_preserves_existing_entries(self):
+        self.assertTrue(self.call(**self.args())['ok'])
+        index=self.library/'library.json'
+        raw=json.loads(index.read_text())
+        raw['items'][0]['diagnostic']={'schema':1,'step':'https://private/token','method':'private-profile','result':0,'errno':0,'known':False,'available':0,'required':0,'policy':0}
+        index.write_text(json.dumps(raw))
+        row=self.call(**self.args(action='list'))['items'][0]
+        self.assertIn('DLS1/none/',row['diagnostic'])
+        self.assertNotIn('private',row['diagnostic'])
+        self.assertTrue(self.call(**self.args(action='decode'))['ok'])
 
     @unittest.skipUnless(os.environ.get('NUVIO_TEST_EXPECT_LEGACY') == '1', 'baseline reproduction only')
     def test_legacy_metadata_failure_reproduces_reported_error(self):

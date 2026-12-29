@@ -599,6 +599,8 @@ class Session
     void downloads_reset();
     void downloads_tick();
     void downloads_build();
+    void downloads_diagnostics(const downloads::Diagnostic&);
+    downloads::Diagnostic download_diagnostic_;
     void downloads_start(const downloads::Request&,downloads::Entry,const downloads::Probe&);
     void downloads_pump();
     void downloads_subtitles(const downloads::Entry&);

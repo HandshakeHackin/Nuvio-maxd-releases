@@ -65,5 +65,5 @@ jobs:
           g++ -std=c++20 -fsyntax-only -DGL_GLEXT_PROTOTYPES=1 -DHAVE_FRIBIDI \
             -I"$R/gl" -I"$R/ui" -I"$R/src" -I"$R/third_party" -I"$R/third_party/hui/src" \
             $(pkg-config --cflags libass harfbuzz fribidi libcurl) \
-            "$R/gl/session.cpp" "$R/gl/session_profiles.cpp" "$R/gl/session_search.cpp" \
+            "$R/gl/session.cpp" "$R/gl/session_downloads.cpp" "$R/gl/session_profiles.cpp" "$R/gl/session_search.cpp" \
             "$R/gl/session_keyboard.cpp" "$R/gl/session_detail.cpp" "$R/gl/session_trailer_options.cpp"

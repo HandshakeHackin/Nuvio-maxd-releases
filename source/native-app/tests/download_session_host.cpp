@@ -24,6 +24,14 @@ json download_session_regressions(const json &args) {
   s.downloads_load(
       {{"video_downloads", {{"enabled", true}, {"quota_gb", 20}}}});
   assert(s.downloads_visible && s.downloads_store_);
+  s.download_diagnostic_.step=downloads::Step::app_query;
+  s.download_diagnostic_.result=int32_t(0x80d90004u);
+  s.downloads_activate(0);s.pick(2);
+  assert(s.dropdown.title=="Diagnostic summary" && s.dropdown.message.find("DLS1/app-query/80D90004")!=s.dropdown.message.npos);
+  assert(s.dropdown.message.find(s.profile_dir_)==s.dropdown.message.npos);
+  s.dropdown_cancel();
+  s.downloads_reset();assert(s.download_diagnostic_.step==downloads::Step::none);
+  s.downloads_load({{"video_downloads",{{"enabled",true}}}});
   s.d_item_.id = "tt-series";
   s.d_item_.name = "Offline series";
   s.d_item_.type = "series";
@@ -70,6 +78,9 @@ json download_session_regressions(const json &args) {
   assert(!s.download_job_ && s.download_rows_.size() == 1 &&
          s.download_rows_[0].status == "ready");
   const auto id = s.download_rows_[0].id;
+  s.downloads_activate(1);s.pick(3);
+  assert(s.dropdown.title=="Diagnostic summary" && s.dropdown.message.find("DLS1/none/")!=s.dropdown.message.npos);
+  s.dropdown_cancel();
   s.downloads_activate(1);
   s.pick(0);
   assert(s.watching && s.plays == 1 &&

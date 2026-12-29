@@ -2,6 +2,7 @@
 // request headers are persisted. SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "util.h"
+#include "download_report.hpp"
 #include <atomic>
 #include <memory>
 namespace sx::downloads {
@@ -21,6 +22,7 @@ struct SavedSubtitle {
   uint64_t bytes = 0;
 };
 struct Entry {
+  Diagnostic diagnostic;
   std::string id, content_id, type, title, video_id, episode, status, error;
   uint64_t bytes = 0, received = 0;
   bool partial_owned = false;
@@ -31,6 +33,7 @@ struct Entry {
   int display_season = -1, display_number = -1;
 };
 struct Job {
+  Diagnostic diagnostic; // Read only after done (release/acquire through atomic flag).
   std::atomic<bool> cancel{false}, done{false}, discard{false}, interrupted{false};
   std::atomic<uint64_t> bytes{0};
   std::string id;
