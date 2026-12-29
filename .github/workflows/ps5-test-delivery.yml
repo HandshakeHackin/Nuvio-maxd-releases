@@ -1,12 +1,12 @@
 name: Deliver verified PS5 test artifacts
 on:
   push:
-    branches: ['builds/v1.0.1.16']
+    branches: ['builds/v1.0.1.17']
     paths: ['.github/workflows/ps5-test-delivery.yml', 'ci/publish_ps5_test.py']
   workflow_dispatch:
 permissions:
   contents: write
-  actions: write
+  actions: read
 concurrency:
   group: ps5-test-delivery-${{ github.ref }}
   cancel-in-progress: true
@@ -16,11 +16,11 @@ jobs:
     timeout-minutes: 100
     env:
       GH_TOKEN: ${{ github.token }}
-      EXPECTED_SOURCE: c84402b230e1ad8b009dd986d4e584e99b9e5a1d
+      EXPECTED_SOURCE: 4617bf31b1b2b7bc5e132c59d9b0afb633d68bc0
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: builds/v1.0.1.16
+          ref: builds/v1.0.1.17
           sparse-checkout: ci
       - name: Check publisher syntax
         run: python3 -c "import ast,pathlib; ast.parse(pathlib.Path('ci/publish_ps5_test.py').read_text())"
