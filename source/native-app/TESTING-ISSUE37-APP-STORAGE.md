@@ -47,3 +47,9 @@ native AppContent backend with generic filesystem statistics denied, complete
 host/UI checks, strict pinned-dependency checks, full native compilation, ZIP
 and deep native-image equivalence, and exact matching source archive.
 Physical console testing remains pending.
+
+Focused preflight passed on a fresh hosted runner for candidate
+1964f625a725436e1bde7b4909ca5a37c431682b, workflow run 52531269498.
+Both historical errors were reproduced. Patched HTTP, private-file, metadata,
+profile, offline decoding, finalization fault and native-AppContent boundary
+regressions passed. Full host/render/native/package gates are still required.
