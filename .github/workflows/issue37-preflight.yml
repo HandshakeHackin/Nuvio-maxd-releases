@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 5f4d74e48755c4ae3b8dc91376fd3a3df21a777d
+          ref: 1964f625a725436e1bde7b4909ca5a37c431682b
           sparse-checkout: source/native-app
       - name: Install integration dependencies
         run: |
