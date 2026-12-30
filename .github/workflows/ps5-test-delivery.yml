@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 100
     env:
       GH_TOKEN: ${{ github.token }}
-      EXPECTED_SOURCE: 4617bf31b1b2b7bc5e132c59d9b0afb633d68bc0
+      EXPECTED_SOURCE: da96147947d744c35351966d1490cb836cf66978
     steps:
       - uses: actions/checkout@v7
         with:

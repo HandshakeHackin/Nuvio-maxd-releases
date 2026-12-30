@@ -41,7 +41,7 @@ folder.mkdir(parents=True)
 for name in names:shutil.copy2(out/name,folder/name)
 (folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()}},indent=2)+'\n')
 (folder/'README.md').write_text("# Nuvio Max'd 1.0.1.18 — unconfirmed download-storage test\n\n"+
-    "Possible #37 fix: query the app's own download area through the read-only AppContent service. Unknown capacity stops safely; the 256 MiB reserve, profile quota and private atomic files remain. No automatic resizing or deletion of saved data.\n\n"+
+    "Possible #37 fix for DLS1/app-module/80020002: use the platform module loader before querying the app's own download area through read-only AppContent. Unknown capacity stops safely; the 256 MiB reserve, profile quota and private atomic files remain. No automatic resizing or deletion of saved data.\n\n"+
     "Close Max'd, install this ZIP or matching FFPFSC, and keep saved data. Try a small direct-file download first, then restart/offline playback. If it fails, open Downloads > failed item > Diagnostic summary and send a screenshot with firmware/install format. No log.txt needed.\n\n"+
     "The manifest requests 16 GiB of private storage; console-wide free space and a 100 GB profile limit do not measure that area.\n\n"+
     "This unsigned test has no physical PS5 confirmation. SHA256SUMS, verification.json and CI_VERIFICATION.json record package and host checks. Matching source commit: "+source+".\n")
