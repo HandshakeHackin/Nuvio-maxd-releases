@@ -1,0 +1,32 @@
+name: Issue 37 portable module-loader regression
+on:
+  push:
+    branches: ['ci/issue37-module-loader-preflight']
+    paths: ['.github/workflows/issue37-portable-loader.yml']
+permissions:
+  contents: read
+jobs:
+  loader:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: da96147947d744c35351966d1490cb836cf66978
+          sparse-checkout: source/native-app
+      - name: Verify fresh execution environment
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git rev-parse HEAD)" = da96147947d744c35351966d1490cb836cf66978
+          uname -sm
+      - name: Reproduce screenshot error and test patched public API adapter
+        run: |
+          R=source/native-app
+          git fetch --no-tags --depth=1 origin 4617bf31b1b2b7bc5e132c59d9b0afb633d68bc0
+          git show 4617bf31b1b2b7bc5e132c59d9b0afb633d68bc0:source/native-app/gl/download_app_storage.cpp > "$RUNNER_TEMP/app-loader-17.cpp"
+          clang++ -std=c++20 -O1 -Wall -Wextra -Werror -I"$R/gl" "$R/tests/download_app_storage_host.cpp" "$RUNNER_TEMP/app-loader-17.cpp" -o "$RUNNER_TEMP/loader-before"
+          NUVIO_TEST_EXPECT_APP_LOADER_LEGACY=1 "$RUNNER_TEMP/loader-before"
+          clang++ -std=c++20 -O1 -Wall -Wextra -Werror -I"$R/gl" "$R/tests/download_app_storage_host.cpp" "$R/gl/download_app_storage.cpp" -o "$RUNNER_TEMP/loader-after"
+          "$RUNNER_TEMP/loader-after"
+          python3 "$R/tools/validate_app_version.py"
+          git diff --check
