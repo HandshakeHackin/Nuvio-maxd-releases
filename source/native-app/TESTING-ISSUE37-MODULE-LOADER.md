@@ -50,3 +50,9 @@ Tester: close Max'd, install one matching 1.0.1.18 test format, keep saved data,
 and retry the small direct-file download. Check restart/offline playback after
 success. If it fails, select the failed item > Diagnostic summary and send its
 screenshot. This is unconfirmed until tested on the affected console.
+
+Candidate source: 3f506cefaf8ceb31fac4c3757082004a0d3429d1. Focused hosted preflights
+were queued without runner assignment when full verification was requested.
+No test success is claimed here. The complete delivery gates include the exact
+legacy-error reproduction and patched loader/HTTP regressions; all must pass
+before publishing this candidate. The failed Cloud workspace remains untouched.
