@@ -74,3 +74,24 @@ for name in ['PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.18-source.tar.g
             time.sleep(5)
     links[name]={'url':url,'sha256':expected[name]}
 print('PUBLIC TEST BUILD '+json.dumps({'artifactCommit':published,'sourceCommit':source,'files':links}),flush=True)
+
+# Post the authorized test request only after all gates and public-byte checks.
+issue=json.loads(gh('api',f'repos/{repo}/issues/37'))
+if issue['state']=='open':
+    marker='<!-- nuvio-test-1.0.1.18-'+source+' -->'
+    pages=json.loads(gh('api','--paginate','--slurp',f'repos/{repo}/issues/37/comments?per_page=100'))
+    prior=next((c for page in pages for c in page if marker in c.get('body','')),None)
+    if prior:
+        comment=prior
+    else:
+        body=("Please try **1.0.1.18**: [ZIP]("+links['PPSA99288.zip']['url']+") · [FFPFSC]("+links['PPSA99288.ffpfsc']['url']+").\n\n"+
+              "Unconfirmed fix for the module-loading error in your screenshot. Keep saved data and retry the small download. If it still fails, send the updated **Diagnostic summary** screenshot.\n\n"+marker)
+        request=Path(os.environ['RUNNER_TEMP'])/'nuvio-issue37-comment.json'
+        request.write_text(json.dumps({'body':body})+'\n')
+        comment=json.loads(gh('api','-X','POST',f'repos/{repo}/issues/37/comments','--input',str(request)))
+        assert comment['body']==body
+    verified=json.loads(gh('api',f"repos/{repo}/issues/comments/{comment['id']}"))
+    assert marker in verified['body']
+    print('ISSUE TEST COMMENT '+json.dumps({'id':verified['id'],'url':verified['html_url'],'sourceCommit':source}),flush=True)
+else:
+    print('Issue #37 closed before delivery; test artifacts are ready, no comment posted.',flush=True)

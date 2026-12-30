@@ -7,6 +7,7 @@ on:
 permissions:
   contents: write
   actions: read
+  issues: write
 concurrency:
   group: ps5-test-delivery-${{ github.ref }}
   cancel-in-progress: true
