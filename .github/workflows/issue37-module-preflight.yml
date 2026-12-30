@@ -1,0 +1,56 @@
+name: Issue 37 module-loader preflight
+on:
+  push:
+    branches: ['ci/issue37-module-loader-preflight']
+    paths: ['.github/workflows/issue37-module-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  downloads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 3f506cefaf8ceb31fac4c3757082004a0d3429d1
+          sparse-checkout: source/native-app
+      - name: Verify fresh hosted execution environment
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git rev-parse HEAD)" = 3f506cefaf8ceb31fac4c3757082004a0d3429d1
+          uname -sm
+      - name: Install integration dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ pkg-config libcurl4-openssl-dev libssl-dev ffmpeg libavformat-dev libavcodec-dev libavutil-dev libfribidi-dev
+      - name: Verify host metadata and native imported ABI
+        run: bash source/native-app/tests/download_files.sh
+      - name: Reproduce the screenshot's missing-module error with 1.0.1.17
+        run: |
+          git fetch --no-tags --depth=1 origin 4617bf31b1b2b7bc5e132c59d9b0afb633d68bc0
+          git show 4617bf31b1b2b7bc5e132c59d9b0afb633d68bc0:source/native-app/gl/download_app_storage.cpp > "$RUNNER_TEMP/baseline-app-loader.cpp"
+          NUVIO_TEST_EXPECT_APP_LOADER_LEGACY=1 APP_STORAGE_IMPL="$RUNNER_TEMP/baseline-app-loader.cpp" bash source/native-app/tests/download_storage.sh
+      - name: Reproduce the reported error with the previous source
+        run: |
+          git fetch --no-tags --depth=1 origin 2d094b7567e1b166bb84f36e47ce1fb41d19528f
+          git show 2d094b7567e1b166bb84f36e47ce1fb41d19528f:source/native-app/gl/video_downloads.cpp > "$RUNNER_TEMP/baseline-downloads.cpp"
+          NUVIO_TEST_EXPECT_LEGACY=1 VIDEO_DOWNLOADS_IMPL="$RUNNER_TEMP/baseline-downloads.cpp" bash source/native-app/tests/video_downloads.sh
+      - name: Reproduce the previous privileged-capacity error
+        run: |
+          git fetch --no-tags --depth=1 origin 1856863430917f096bc36448aca99c2effd5b3a8
+          git show 1856863430917f096bc36448aca99c2effd5b3a8:source/native-app/gl/download_storage.cpp > "$RUNNER_TEMP/baseline-storage.cpp"
+          NUVIO_TEST_EXPECT_STORAGE_LEGACY=1 DOWNLOAD_STORAGE_IMPL="$RUNNER_TEMP/baseline-storage.cpp" bash source/native-app/tests/video_downloads.sh
+      - name: Verify patched downloads with pathname metadata unavailable
+        run: bash source/native-app/tests/video_downloads.sh
+      - name: Exercise the native AppContent backend with actual HTTP and private files
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo mkdir -p /download0/nuvio
+          sudo chown "$USER" /download0/nuvio
+          NUVIO_TEST_APP_LOADER_SYSTEM=1 NUVIO_TEST_APP_STORAGE=1 NUVIO_TEST_APP_STORAGE_ROOT=/download0/nuvio bash source/native-app/tests/video_downloads.sh
+      - name: Check reproducible menu catalogs
+        run: python3 source/native-app/tools/build_locales.py --check
+      - name: Check version and whitespace
+        run: |
+          python3 source/native-app/tools/validate_app_version.py
+          git diff --check
