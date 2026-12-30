@@ -4,11 +4,12 @@
 #include <cassert>
 #include <cerrno>
 #include <cstring>
+#include <cstdlib>
 #include <iostream>
 #include <vector>
 using namespace sx::downloads;
 namespace {
-int mode=0,loads=0,queries=0,inits=0,symbols=0;bool initialized=false;
+int mode=0,loads=0,queries=0,inits=0,symbols=0,system_calls=0,scans=0;bool initialized=false,system_loaded=false;
 std::vector<std::string> logs;
 int query(const AppContentMount* mount,uint64_t* out) {
  ++queries;assert(std::strcmp(mount->path,"/download0")==0);assert(*out==UINT64_MAX);
@@ -27,15 +28,26 @@ int init(const AppContentInit* a,AppContentBoot* b) {
  return 0;
 }
 int modules(int* list,size_t cap,size_t* count) {
- assert(cap==128);list[0]=42;*count=1;
+ assert(cap==128);++scans;
+ if(mode>=13) {
+  std::fill(list,list+cap,7);*count=mode==19?256:1;
+  if(system_loaded)list[mode==19?127:0]=42;
+  if(mode==16 && system_loaded)return -71;
+  if(mode==18)return -72;
+  return 0;
+ }
+ list[0]=42;*count=1;
  return mode==1||mode==2?-1:0;
 }
 int load(const char* path,size_t args,const void* arg,unsigned flags,const void* opt,int* start) {
  ++loads;assert(std::strcmp(path,"/system/common/lib/libSceAppContent.sprx")==0);
- assert(!args&&!arg&&!flags&&!opt);*start=0;return mode==2?-22:42;
+ assert(!args&&!arg&&!flags&&!opt);*start=0;
+ if(mode>=13)return mode==18||mode==21?42:int(0x80020002u);
+ return mode==2?-22:42;
 }
 int symbol(int module,const char* name,void** out) {
- ++symbols;assert(module==42);*out=nullptr;
+ ++symbols;assert(module==42||module==7);*out=nullptr;
+ if(module==7 || mode==17)return -55;
  if(mode==3)return -44;
  if(std::strcmp(name,mode==12?"Gl6w5i0JokY":"sceAppContentDownloadDataGetAvailableSpaceKb")==0) {
   auto fn=&query;std::memcpy(out,&fn,sizeof fn);return 0;
@@ -45,9 +57,36 @@ int symbol(int module,const char* name,void** out) {
  }
  return -45;
 }
+int system_load(uint16_t id) {
+ assert(id==0x00b4);++system_calls;
+ system_loaded=mode!=15 && mode!=21;
+ return mode==14||mode==15||mode==21?int(0x805a1001u):0;
+}
+void loader_case(bool legacy=false) {
+ loads=queries=inits=symbols=system_calls=scans=0;initialized=system_loaded=false;
+ AppStorageAdapter adapter({modules,load,symbol,system_load});
+ const auto result=adapter.query();
+ if(legacy) {
+  assert(!result.available && result.diagnostic.step==Step::app_module);
+  assert(uint32_t(result.diagnostic.result)==0x80020002u && system_calls==0);
+  std::cout<<"Reproduced reporter DLS1/app-module/80020002/e0 with unchanged 1.0.1.17 loader\n";
+  return;
+ }
+ const bool success=mode==13||mode==14||mode==18||mode==19||mode==21;
+ assert(bool(result.available)==success);
+ if(success)assert(*result.available==12ull*1024*1024*1024);
+ else {
+  const auto step=mode==15?Step::app_sysmodule:mode==16?Step::app_modules:Step::app_symbol;
+  assert(result.diagnostic.step==step);
+ }
+ const auto resolved_symbols=symbols;adapter.query();
+ assert(symbols==resolved_symbols && system_calls==1 && scans<=2 && loads<=1);
+ if(mode==13||mode==14||mode==19)assert(loads==0);
+}
 }
 extern "C" int nuvio_background_log(const char* line){logs.emplace_back(line);return 1;}
 int main() {
+ if(std::getenv("NUVIO_TEST_EXPECT_APP_LOADER_LEGACY")){mode=13;loader_case(true);return 0;}
  for(mode=0;mode<=12;++mode) {
   loads=queries=inits=symbols=0;initialized=false;
   AppStorageAdapter adapter({modules,load,symbol});
@@ -66,13 +105,15 @@ int main() {
   if(mode==8)assert(inits==0); // Parameter errors are not initialization requests.
   if(mode==7)assert(queries==3 && inits==1); // One initialization/retry, then stop.
  }
+ for(mode=13;mode<=21;++mode)if(mode!=20)loader_case();
  AppStorageAdapter missing({});assert(!missing.query().available);
  assert(app_storage_path("/download0/nuvio")&&!app_storage_path("/download00/nuvio"));
  for(const auto& path:{"/download00/nuvio","/download0/../other","/download0//nuvio"})assert(!app_storage_info(path).available);
  Diagnostic d;d.step=Step::app_query;d.result=int32_t(0x80d90004u);d.error=13;
- const auto report=diagnostic_text(d,"1.0.1.17");
+ const auto report=diagnostic_text(d,"1.0.1.18");
  assert(report.find("DLS1/app-query/80D90004/e13")!=report.npos);
  assert(report.find("available_bytes=unknown")!=report.npos);
  for(const auto& line:logs){assert(line.find("/download")==line.npos);assert(line.find("://")==line.npos);}
+ std::cout<<"System loader: fixed-path ENOENT recovery, status vs handle, race, unavailable/missing exports, rescan failure, oversized module list and bounded compatibility fallback passed\n";
  std::cout<<"AppContent: KiB conversion, true zero, missing module/export, initialization, parameter errors, untouched/overflow output, bounded resolution and private diagnostics passed\n";
 }

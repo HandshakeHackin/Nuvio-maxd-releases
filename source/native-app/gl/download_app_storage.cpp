@@ -13,10 +13,13 @@
 extern "C" int sceKernelGetModuleList(int*,std::size_t,std::size_t*);
 extern "C" int sceKernelLoadStartModule(const char*,std::size_t,const void*,unsigned,const void*,int*);
 extern "C" int sceKernelDlsym(int,const char*,void**);
+extern "C" int sceSysmoduleLoadModule(uint16_t);
 #endif
 namespace sx::downloads {
 namespace {
 constexpr uint32_t not_initialized=0x80d90001u;
+// Public AppContent module identifier, shared by the PS5 Sysmodule bindings.
+constexpr uint16_t app_content_module=0x00b4;
 Diagnostic failure(Step step,int32_t rc,int code=0) {
  Diagnostic d;d.step=step;d.result=rc;d.error=code;d.method=CapacityMethod::app_content;return d;
 }
@@ -55,20 +58,45 @@ bool AppStorageAdapter::resolve_handle(int module) {
  if(rc==0&&symbol)std::memcpy(&init_,&symbol,sizeof symbol);
  return true;
 }
+bool AppStorageAdapter::scan_modules(int& result) {
+ if(!ops_.modules){result=-1;return false;}
+ std::array<int,128> modules{};std::size_t count=0;
+ result=ops_.modules(modules.data(),modules.size(),&count);
+ if(result!=0)return false;
+ for(std::size_t n=0;n<std::min(count,modules.size());++n)
+  if(resolve_handle(modules[n]))return true;
+ return false;
+}
 void AppStorageAdapter::resolve() {
  if(resolved_)return;
  resolved_=true;resolution_=failure(Step::app_module,0,ENOSYS);
  if(!ops_.symbol)return;
- if(ops_.modules) {
-  std::array<int,128> modules{};std::size_t count=0;
-  if(ops_.modules(modules.data(),modules.size(),&count)==0)
-   for(std::size_t n=0;n<std::min(count,modules.size());++n)if(resolve_handle(modules[n]))return;
+ int scan_result=0;
+ if(scan_modules(scan_result))return;
+ // A successful Sysmodule call returns a status, not a kernel module handle.
+ // Rescan even on a nonzero result: another consumer may have loaded it.
+ int system_result=0;
+ const bool system_attempted=ops_.system_load!=nullptr;
+ if(system_attempted) {
+  system_result=ops_.system_load(app_content_module);
+  if(scan_modules(scan_result))return;
  }
- if(!ops_.load)return;
- int started=0;
- const int module=ops_.load("/system/common/lib/libSceAppContent.sprx",0,nullptr,0,nullptr,&started);
- if(module<0||started<0){resolution_=failure(Step::app_module,module<0?module:started);return;}
- if(!resolve_handle(module))resolution_.step=Step::app_symbol;
+ // Retain the single previous path as an optional compatibility fallback.
+ // No caller-supplied paths, unbounded directory search or global dlopen shim.
+ if(ops_.load) {
+  int started=0;
+  const int module=ops_.load("/system/common/lib/libSceAppContent.sprx",0,nullptr,0,nullptr,&started);
+  if(module>=0 && started>=0) {
+   if(resolve_handle(module))return;
+   resolution_.step=Step::app_symbol;return;
+  }
+  resolution_=failure(Step::app_module,module<0?module:started);
+ }
+ if(system_attempted) {
+  if(system_result!=0)resolution_=failure(Step::app_sysmodule,system_result);
+  else if(scan_result!=0)resolution_=failure(Step::app_modules,scan_result);
+  else resolution_=failure(Step::app_symbol,0,ENOSYS);
+ }
 }
 StorageInfo AppStorageAdapter::query() {
  resolve();if(!query_)return failed(resolution_);
@@ -94,7 +122,7 @@ bool app_storage_path(const std::string& path) {
 StorageInfo app_storage_info(const std::string& directory) {
  int code=0;if(!validate_path(directory,code))return failed(failure(Step::app_path,-1,code));
 #ifdef PLATFORM_PS5_NATIVE
- static AppStorageAdapter adapter({sceKernelGetModuleList,sceKernelLoadStartModule,sceKernelDlsym});
+ static AppStorageAdapter adapter({sceKernelGetModuleList,sceKernelLoadStartModule,sceKernelDlsym,sceSysmoduleLoadModule});
 #else
  static AppStorageAdapter adapter({});
 #endif

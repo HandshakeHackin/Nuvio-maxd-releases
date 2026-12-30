@@ -18,7 +18,7 @@ jobs:
       run:
         working-directory: source
     # Includes download/session fixtures and the expanded multilingual menu matrix.
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - name: Install host dependencies

@@ -14,6 +14,7 @@ struct AppContentOps {
  int (*modules)(int*,std::size_t,std::size_t*)=nullptr;
  int (*load)(const char*,std::size_t,const void*,unsigned,const void*,int*)=nullptr;
  int (*symbol)(int,const char*,void**)=nullptr;
+ int (*system_load)(uint16_t)=nullptr;
 };
 class AppStorageAdapter {
 public:
@@ -28,6 +29,7 @@ private:
  bool resolved_=false,init_attempted_=false;
  Diagnostic resolution_;
  bool resolve_handle(int);
+ bool scan_modules(int&);
  void resolve();
 };
 bool app_storage_path(const std::string&);
