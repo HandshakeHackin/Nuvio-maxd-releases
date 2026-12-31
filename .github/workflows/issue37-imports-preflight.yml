@@ -46,3 +46,5 @@ jobs:
           LLVM_NM=nm LLVM_READELF=readelf python3 source/native-app/native/check_app_storage_imports.py "$RUNNER_TEMP/import-probe/pie.elf" "$RUNNER_TEMP/import-probe/libSceAppContent.so"
       - name: Check whitespace
         run: git diff --check
+
+# Check the same portable relocation reader used by the native package build.
