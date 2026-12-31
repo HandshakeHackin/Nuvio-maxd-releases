@@ -1,0 +1,47 @@
+name: Issue 37 native-import preflight
+on:
+  push:
+    branches: ['ci/issue37-imports-preflight']
+    paths: ['.github/workflows/issue37-imports-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  imports:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: source/native-app
+      - name: Check candidate syntax and version
+        run: |
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          for path in ['tools/build_info.py','tools/verify_test_package.py','native/check_app_storage_imports.py']:
+              ast.parse((Path('source/native-app')/path).read_text())
+          PY
+          python3 source/native-app/tools/validate_app_version.py
+          bash -n source/native-app/gl/build.sh source/native-app/tests/download_storage.sh
+      - name: Verify checked native-import behavior
+        run: bash source/native-app/tests/download_storage.sh
+      - name: Reproduce unchanged 1.0.1.18 lookup failure
+        run: |
+          git fetch --no-tags --depth=1 origin da96147947d744c35351966d1490cb836cf66978
+          git show da96147947d744c35351966d1490cb836cf66978:source/native-app/gl/download_app_storage.cpp > "$RUNNER_TEMP/old-app-symbol.cpp"
+          NUVIO_TEST_EXPECT_APP_SYMBOL_LEGACY=1 APP_STORAGE_IMPL="$RUNNER_TEMP/old-app-symbol.cpp" bash source/native-app/tests/download_storage.sh
+      - name: Verify real linked import slots on the host
+        run: |
+          mkdir -p "$RUNNER_TEMP/import-probe"
+          cc -shared -nostdlib -fPIC -Wl,-soname,libSceAppContent.sprx source/native-app/native/stubs/app_content.c -o "$RUNNER_TEMP/import-probe/libSceAppContent.so"
+          g++ -std=c++20 -O2 -fPIC -DPLATFORM_PS5_NATIVE=1 -Isource/native-app/gl -c source/native-app/gl/download_app_storage.cpp -o "$RUNNER_TEMP/import-probe/adapter.o"
+          cat > "$RUNNER_TEMP/import-probe/main.cpp" <<'CPP'
+          #include <cstdint>
+          extern "C" int sceSysmoduleLoadModule(uint16_t) {return 0;}
+          extern "C" int sceSysmoduleIsLoaded(uint16_t) {return 0;}
+          int main() {return 0;}
+          CPP
+          g++ -pie "$RUNNER_TEMP/import-probe/adapter.o" "$RUNNER_TEMP/import-probe/main.cpp" -L"$RUNNER_TEMP/import-probe" -lSceAppContent -pthread -o "$RUNNER_TEMP/import-probe/pie.elf"
+          LLVM_NM=nm LLVM_READELF=readelf python3 source/native-app/native/check_app_storage_imports.py "$RUNNER_TEMP/import-probe/pie.elf" "$RUNNER_TEMP/import-probe/libSceAppContent.so"
+      - name: Check whitespace
+        run: git diff --check
