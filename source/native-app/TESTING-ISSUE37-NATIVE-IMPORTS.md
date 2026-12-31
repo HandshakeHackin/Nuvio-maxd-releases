@@ -59,3 +59,8 @@ Tester: close Max'd, install one matching 1.0.1.19 format, keep saved data, and
 retry a small direct-file download. If it fails, send the updated Diagnostic
 summary screenshot. Check restart/offline playback after a successful download.
 This remains an unconfirmed fix until the affected console passes.
+
+Focused preflight passed on free Ubuntu 24.04 runner run 52957515041,
+preflight commit 8bcb5a26c9ecec7b77e8f831afa82874116b6764. The previous
+lookup failure, checked import behavior and actual host-linked GOT slots passed.
+Full native/pinned-dependency/package and complete host gates are still required.
