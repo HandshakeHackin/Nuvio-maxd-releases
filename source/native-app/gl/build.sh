@@ -126,6 +126,7 @@ for f in shims console_curl subtitle_dns ps5_modules heap posix_fixes kernel_mem
 	"$CC" -O2 -w -I"$SDK/target/user/homebrew/include" -c "$NATIVE/$f.c" -o "$B/$f.o"
 done
 "$CC" -shared -nostdlib -fPIC -Wl,-soname,libSceVideodec2.sprx "$NATIVE/stubs/videodec2.c" -o "$B/stubs/libSceVideodec2.so"
+"$CC" -shared -nostdlib -fPIC -Wl,-soname,libSceAppContent.sprx "$NATIVE/stubs/app_content.c" -o "$B/stubs/libSceAppContent.so"
 
 "$CC" -O2 -c "$ROOT/third_party/qrcodegen.c" -o "$B/qrcodegen.o"
 objs+=("$B/qrcodegen.o")
@@ -161,9 +162,10 @@ python3 "$ROOT/tools/verify_curl_socket.py" "$B/pie.elf" "$B/subtitle_dns.o"
 python3 "$ROOT/tools/verify_vlc_picture_hooks.py" "$B/pie.elf"
 
 python3 "$NATIVE/check_imports.py" "$B/pie.elf" "$SDK/target/lib" "$B/stubs" "$GL/lib"
+python3 "$NATIVE/check_app_storage_imports.py" "$B/pie.elf" "$B/stubs/libSceAppContent.so"
 
 "$TOOL" link --in "$B/pie.elf" --out "$B/eboot.elf" --stub-dir "$SDK/target/lib" \
-	--stub "$B/stubs/libSceVideodec2.so" --stub "$GL/lib/libSceAgc.so" --stub "$GL/lib/libSceAgcDriver.so" \
+	--stub "$B/stubs/libSceVideodec2.so" --stub "$B/stubs/libSceAppContent.so" --stub "$GL/lib/libSceAgc.so" --stub "$GL/lib/libSceAgcDriver.so" \
 	--module-sdk 0x02000009 --companion-sdk 0x08050001 --file-name eboot.elf >/dev/null
 
 echo ">> packaging $TITLE"

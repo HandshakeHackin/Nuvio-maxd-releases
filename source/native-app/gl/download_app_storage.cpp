@@ -10,16 +10,25 @@
 #include <mutex>
 #include <unistd.h>
 #ifdef PLATFORM_PS5_NATIVE
-extern "C" int sceKernelGetModuleList(int*,std::size_t,std::size_t*);
-extern "C" int sceKernelLoadStartModule(const char*,std::size_t,const void*,unsigned,const void*,int*);
-extern "C" int sceKernelDlsym(int,const char*,void**);
 extern "C" int sceSysmoduleLoadModule(uint16_t);
+extern "C" int sceSysmoduleIsLoaded(uint16_t);
+extern "C" int sceAppContentDownloadDataGetAvailableSpaceKb(const sx::downloads::AppContentMount*,uint64_t*);
+extern "C" int sceAppContentInitialize(const sx::downloads::AppContentInit*,sx::downloads::AppContentBoot*);
 #endif
 namespace sx::downloads {
 namespace {
 constexpr uint32_t not_initialized=0x80d90001u;
 // Public AppContent module identifier, shared by the PS5 Sysmodule bindings.
 constexpr uint16_t app_content_module=0x00b4;
+#ifdef PLATFORM_PS5_NATIVE
+void native_imports(AppContentApi& api) {
+ // Read the native import addresses after Sysmodule has loaded the service.
+ // Volatile reads preserve the null guard even for strong linker imports.
+ AppContentQuery volatile query=&sceAppContentDownloadDataGetAvailableSpaceKb;
+ AppContentInitialize volatile initialize=&sceAppContentInitialize;
+ api.query=query;api.initialize=initialize;
+}
+#endif
 Diagnostic failure(Step step,int32_t rc,int code=0) {
  Diagnostic d;d.step=step;d.result=rc;d.error=code;d.method=CapacityMethod::app_content;return d;
 }
@@ -70,6 +79,19 @@ bool AppStorageAdapter::scan_modules(int& result) {
 void AppStorageAdapter::resolve() {
  if(resolved_)return;
  resolved_=true;resolution_=failure(Step::app_module,0,ENOSYS);
+ if(ops_.imports) {
+  if(!ops_.system_load){resolution_=failure(Step::app_sysmodule,0,ENOSYS);return;}
+  const int loaded=ops_.system_load(app_content_module);
+  // A duplicate/racing load is usable only when the platform confirms readiness.
+  if(loaded!=0 && (!ops_.system_is_loaded || ops_.system_is_loaded(app_content_module)!=0)) {
+   resolution_=failure(Step::app_sysmodule,loaded);return;
+  }
+  AppContentApi api{};ops_.imports(api);
+  if(!api.query){resolution_=failure(Step::app_import,0,ENOSYS);return;}
+  query_=api.query;init_=api.initialize;return;
+ }
+ // Legacy resolver retained for historical regression fixtures. Native titles
+ // use the checked import path above and never enumerate/resolve module symbols.
  if(!ops_.symbol)return;
  int scan_result=0;
  if(scan_modules(scan_result))return;
@@ -105,7 +127,7 @@ StorageInfo AppStorageAdapter::query() {
  int rc=query_(&mount,&kib);
  if(static_cast<uint32_t>(rc)==not_initialized && !init_attempted_) {
   init_attempted_=true;
-  if(!init_)return failed(failure(Step::app_symbol,rc,ENOSYS));
+  if(!init_)return failed(failure(ops_.imports?Step::app_import:Step::app_symbol,rc,ENOSYS));
   const AppContentInit init{};AppContentBoot boot{};
   const int initialized=init_(&init,&boot);
   if(initialized!=0)return failed(failure(Step::app_init,initialized));
@@ -122,7 +144,7 @@ bool app_storage_path(const std::string& path) {
 StorageInfo app_storage_info(const std::string& directory) {
  int code=0;if(!validate_path(directory,code))return failed(failure(Step::app_path,-1,code));
 #ifdef PLATFORM_PS5_NATIVE
- static AppStorageAdapter adapter({sceKernelGetModuleList,sceKernelLoadStartModule,sceKernelDlsym,sceSysmoduleLoadModule});
+ static AppStorageAdapter adapter({nullptr,nullptr,nullptr,sceSysmoduleLoadModule,native_imports,sceSysmoduleIsLoaded});
 #else
  static AppStorageAdapter adapter({});
 #endif

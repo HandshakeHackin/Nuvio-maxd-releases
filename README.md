@@ -20,14 +20,15 @@ Nuvio Max'd runs directly on a jailbroken PS5. Sign in with your phone or use
 Guest mode, then browse your library, addons, TV playlists and media servers.
 No companion PC app is required.
 
-## Test build: 1.0.1.18
+## Test candidate: 1.0.1.19
 
-- **Download storage:** possible #37 fix for the module-loading failure shown in the tester's diagnostics.
-- **On-screen diagnostics:** select a failed download → Diagnostic summary; no log.txt needed.
+- **Download storage:** possible #37 fix for the storage API lookup failure.
+- **On-screen diagnostics:** select a failed download → Diagnostic summary.
 
 Queues, recovery, offline subtitles and the blinking Search cursor are included.
-[Download the test ZIP](https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/refs/heads/builds/v1.0.1.18/test-builds/issue37-module-loader-da96147/PPSA99288.zip). Host checks and native packaging passed; PS5 confirmation remains pending.
-[Test checklist](source/native-app/TESTING-ISSUE37-MODULE-LOADER.md).
+Native package verification is pending. This is an unconfirmed test candidate.
+[Test checklist](source/native-app/TESTING-ISSUE37-NATIVE-IMPORTS.md).
+[Previous 1.0.1.18 test](https://github.com/HandshakeHackin/Nuvio-maxd-releases/tree/builds/v1.0.1.18/test-builds/issue37-module-loader-da96147).
 Official downloads remain **1.0.1.11**.
 
 ## What's new

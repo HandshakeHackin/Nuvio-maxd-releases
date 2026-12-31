@@ -19,6 +19,8 @@ LOADED = {
     # Loaded by the app itself before first use (native/ps5_modules.c,
     # src/hwdec_ps5.cpp).
     "libSceImeDialog", "libSceVideodec2",
+    # Loaded and checked before the first download-capacity call.
+    "libSceAppContent",
 }
 
 NM = os.environ.get("LLVM_NM", "llvm-nm")

@@ -17,9 +17,10 @@ if [[ -n "${PS5_PAYLOAD_SDK:-}" ]];then
 from pathlib import Path
 import sys
 symbols={line.split()[-1] for line in Path(sys.argv[1]).read_text().splitlines() if line.split()}
-assert {'sceKernelGetModuleList','sceKernelLoadStartModule','sceKernelDlsym','sceSysmoduleLoadModule'}.issubset(symbols),symbols
+assert {'sceAppContentDownloadDataGetAvailableSpaceKb','sceAppContentInitialize','sceSysmoduleLoadModule','sceSysmoduleIsLoaded'}.issubset(symbols),symbols
+assert not symbols.intersection({'sceKernelGetModuleList','sceKernelLoadStartModule','sceKernelDlsym'}),symbols
 assert not symbols.intersection({'__syscall','statfs','fstatfs','dup','openat','fstatat','dlopen','sceAppContentDownloadDataFormat','sceAppContentDownloadDataExpand'}),symbols
-print('Scoped AppContent loader uses imported module APIs; no raw filesystem calls, hard AppContent imports or storage resizing')
+print('AppContent uses normal read-only imports and checked Sysmodule readiness; no runtime symbol lookup, raw filesystem calls or storage resizing')
 PY
   "${LLVM_NM:-llvm-nm}" -u "$B/storage-ps5.o" > "$B/storage-imports.txt"
   python3 - "$B/storage-imports.txt" <<'PY'
