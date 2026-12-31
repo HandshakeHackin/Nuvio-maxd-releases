@@ -1,0 +1,89 @@
+name: Repair pinned PS5 download cache
+on:
+  push:
+    branches: ['builds/v1.0.1.19']
+    paths: ['.github/workflows/ps5-sdk-download-repair.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  downloads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 1a0d03e7ff1b6fbc3e0dd839793b4ed260675374
+          sparse-checkout: source/native-app
+          persist-credentials: false
+      - name: Prepare a fresh runner only
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo mkdir -p /workspace
+          sudo chown "$USER" /workspace
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            /workspace/nuvio-upgrade-toolchain/downloads
+            /workspace/nuvio-upgrade-toolchain/llvm23
+            /workspace/nuvio-upgrade-toolchain/host-venv
+            /workspace/nuvio-upgrade-toolchain/host-tools
+            /workspace/nuvio-upgrade-toolchain/sdk
+            /workspace/nuvio-1.0.1.5-toolchain/sdk
+          key: ps5-quarantine-52957670951
+      - name: Recover missing exact archives through HTTPS mirrors
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess, tempfile
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          pins=json.loads(Path('source/native-app/dependencies.json').read_text())
+          cache=Path('/workspace/nuvio-upgrade-toolchain/downloads')
+          cache.mkdir(parents=True,exist_ok=True)
+          sdk=pins['sdk'];llvm=pins['hostToolchain'];pac=sdk['pacbrewArchive']
+          items=[('ps5-payload-sdk-'+sdk['version']+'.zip',sdk['archiveUrl'],sdk['archiveSha256']),
+                 ('ps5-payload-dev.tar.gz',pac['url'],pac['sha256']),
+                 (llvm['archiveUrl'].rsplit('/',1)[-1],llvm['archiveUrl'],llvm['archiveSha256'])]
+          items += [(x['archive'],x['url'],x['sha256']) for x in pins['maintenanceLibraries']['sources'].values()]
+          g=llvm['gperf'];items += [('gperf-'+g['version']+'.tar.gz',g['url'],g['sha256'])]
+          def digest(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          for name,url,expected in items:
+              path=cache/name
+              if path.exists() or path.is_symlink():
+                  assert path.is_file() and not path.is_symlink() and digest(path)==expected, 'Existing archive differs: '+name
+                  print('Verified retained '+name,flush=True);continue
+              urls=[url]
+              if urlsplit(url).hostname=='ftp.gnu.org':
+                  relative=urlsplit(url).path.removeprefix('/pub').removeprefix('/gnu/')
+                  urls=['https://mirrors.kernel.org/gnu/'+relative,
+                        'https://ftpmirror.gnu.org/'+relative,url]
+              recovered=False
+              for candidate in urls:
+                  with tempfile.NamedTemporaryFile(dir=cache,prefix='.recovery-',suffix='.part',delete=False) as f:
+                      temporary=Path(f.name)
+                  try:
+                      r=subprocess.run(['curl','--fail','--silent','--show-error','--location','--ipv4',
+                                        '--proto','=https','--proto-redir','=https','--tlsv1.2',
+                                        '--connect-timeout','10','--max-time','45',candidate,'-o',str(temporary)])
+                      if r.returncode or digest(temporary)!=expected:continue
+                      os.link(temporary,path)
+                      recovered=True;print('Recovered and verified '+name,flush=True);break
+                  finally:temporary.unlink(missing_ok=True)
+              assert recovered, 'Could not recover pinned archive: '+name
+          PY
+          python3 source/native-app/tools/prepare_dependency_refresh.py /workspace/nuvio-upgrade-toolchain --verify-only
+          test -z "$(git status --porcelain)"
+      # Seed the exact fallback key used by the frozen native workflow on this
+      # new branch. Existing caches on prior branches remain unchanged.
+      # This is a download cache; the full SDK still requires strict rebuilding.
+      - uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            /workspace/nuvio-upgrade-toolchain/downloads
+            /workspace/nuvio-upgrade-toolchain/llvm23
+            /workspace/nuvio-upgrade-toolchain/host-venv
+            /workspace/nuvio-upgrade-toolchain/host-tools
+            /workspace/nuvio-upgrade-toolchain/sdk
+            /workspace/nuvio-1.0.1.5-toolchain/sdk
+          key: ps5-quarantine-52136969641
