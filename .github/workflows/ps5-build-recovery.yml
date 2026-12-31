@@ -23,9 +23,11 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       JOBS: '4'
+      BUILD_SOURCE: 1a0d03e7ff1b6fbc3e0dd839793b4ed260675374
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ env.BUILD_SOURCE }}
           persist-credentials: false
           fetch-depth: 1
           sparse-checkout: |
@@ -102,6 +104,10 @@ jobs:
           git clone --no-checkout https://github.com/LedyBacer/ps5-native-app-boilerplate.git /workspace/boilerplate
           git -C /workspace/boilerplate checkout --detach 2f672d1c2f508e26f82ce6e27cef289a0861413c
           test "$(git -C /workspace/boilerplate rev-parse HEAD)" = 2f672d1c2f508e26f82ce6e27cef289a0861413c
+          # Recover the identical host-tool source; never change the runtime pin.
+          mkdir -p /workspace/boilerplate/.deps/native/zlib
+          curl --fail --location --retry 2 --proto '=https' --proto-redir '=https' --tlsv1.2 https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz -o /workspace/boilerplate/.deps/native/zlib/zlib-1.3.2.tar.gz
+          echo 'bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16  /workspace/boilerplate/.deps/native/zlib/zlib-1.3.2.tar.gz' | sha256sum -c -
           CC=clang CXX=clang++ bash /workspace/boilerplate/tools/rebuild-libc.sh
           echo 'e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036  /workspace/boilerplate/runtime/libc.prx' | sha256sum -c -
           git clone --no-checkout https://github.com/PSBrew/MkPFS.git /workspace/mkpfs-source
@@ -129,14 +135,15 @@ jobs:
       - name: Compile complete native PS5 app
         run: |
           bash source/native-app/tests/download_storage.sh
+          test "$(git rev-parse HEAD)" = "$BUILD_SOURCE"
           test -z "$(git status --porcelain)"
           export BUILD_DIR=/workspace/nuvio-build
           export OUT_DIR=/workspace/nuvio-dist
           export VLC_BUILD_ROOT=/workspace/nuvio-vlc
           bash source/native-app/gl/build.sh PPSA99288 "Nuvio Max'd"
           python3 source/native-app/tools/validate_build_dependencies.py "$PS5_PAYLOAD_SDK" "$GL_SDK"
-          python3 source/native-app/tools/source_archive.py "$GITHUB_SHA" /workspace/nuvio-dist/NuvioMaxd-1.0.1.19-source.tar.gz --vlc-downloads /workspace/nuvio-vlc/downloads
-          python3 source/native-app/tools/verify_test_package.py /workspace/nuvio-dist "$GITHUB_SHA"
+          python3 source/native-app/tools/source_archive.py "$BUILD_SOURCE" /workspace/nuvio-dist/NuvioMaxd-1.0.1.19-source.tar.gz --vlc-downloads /workspace/nuvio-vlc/downloads
+          python3 source/native-app/tools/verify_test_package.py /workspace/nuvio-dist "$BUILD_SOURCE"
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: NuvioMaxd-1.0.1.19-unconfirmed-PS5-test
