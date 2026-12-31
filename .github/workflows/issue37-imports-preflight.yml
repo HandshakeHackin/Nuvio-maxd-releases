@@ -35,13 +35,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/import-probe"
           cc -shared -nostdlib -fPIC -Wl,-soname,libSceAppContent.sprx source/native-app/native/stubs/app_content.c -o "$RUNNER_TEMP/import-probe/libSceAppContent.so"
           g++ -std=c++20 -O2 -fPIC -DPLATFORM_PS5_NATIVE=1 -Isource/native-app/gl -c source/native-app/gl/download_app_storage.cpp -o "$RUNNER_TEMP/import-probe/adapter.o"
-          cat > "$RUNNER_TEMP/import-probe/main.cpp" <<'CPP'
+          cat > "$RUNNER_TEMP/import-probe/sysmodule.cpp" <<'CPP'
           #include <cstdint>
           extern "C" int sceSysmoduleLoadModule(uint16_t) {return 0;}
           extern "C" int sceSysmoduleIsLoaded(uint16_t) {return 0;}
-          int main() {return 0;}
           CPP
-          g++ -pie "$RUNNER_TEMP/import-probe/adapter.o" "$RUNNER_TEMP/import-probe/main.cpp" -L"$RUNNER_TEMP/import-probe" -lSceAppContent -pthread -o "$RUNNER_TEMP/import-probe/pie.elf"
+          g++ -shared -nostdlib -fPIC -Wl,-soname,libSceSysmodule.so "$RUNNER_TEMP/import-probe/sysmodule.cpp" -o "$RUNNER_TEMP/import-probe/libSceSysmodule.so"
+          printf '%s\n' 'int main() {return 0;}' > "$RUNNER_TEMP/import-probe/main.cpp"
+          g++ -pie "$RUNNER_TEMP/import-probe/adapter.o" "$RUNNER_TEMP/import-probe/main.cpp" -L"$RUNNER_TEMP/import-probe" -lSceAppContent -lSceSysmodule -pthread -o "$RUNNER_TEMP/import-probe/pie.elf"
           LLVM_NM=nm LLVM_READELF=readelf python3 source/native-app/native/check_app_storage_imports.py "$RUNNER_TEMP/import-probe/pie.elf" "$RUNNER_TEMP/import-probe/libSceAppContent.so"
       - name: Check whitespace
         run: git diff --check
