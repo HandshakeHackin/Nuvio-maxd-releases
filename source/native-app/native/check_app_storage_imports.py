@@ -13,7 +13,7 @@ assert symbols(stub, '-D', '--defined-only') == expected, 'Unexpected AppContent
 imports = symbols(pie, '-D', '--undefined-only')
 assert expected | {'sceSysmoduleLoadModule', 'sceSysmoduleIsLoaded'} <= imports
 assert not imports & {'sceKernelDlsym', 'sceKernelLoadStartModule', 'sceKernelGetModuleList'}
-relocations = subprocess.check_output([readelf, '--relocations', '--wide', pie], text=True)
+relocations = subprocess.check_output([readelf, '-r', '--wide', pie], text=True)
 for name in expected:
     assert any(name in line and 'R_X86_64_GLOB_DAT' in line for line in relocations.splitlines()), 'Storage import lacks an addressable GOT slot: ' + name
 receipt = {'pieSha256': hashlib.sha256(Path(pie).read_bytes()).hexdigest(),
