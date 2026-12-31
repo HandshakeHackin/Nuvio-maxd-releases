@@ -19,8 +19,8 @@ while True:
     time.sleep(30)
 native=chosen['Isolated PS5 build recovery']
 out=Path(os.environ['RUNNER_TEMP'])/'verified-ps5-artifact'
-subprocess.run(['gh','run','download',str(native['id']),'--repo',repo,'--name','NuvioMaxd-1.0.1.18-unconfirmed-PS5-test','--dir',str(out)],check=True)
-names={'PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.18-source.tar.gz','verification.json','SHA256SUMS'}
+subprocess.run(['gh','run','download',str(native['id']),'--repo',repo,'--name','NuvioMaxd-1.0.1.19-unconfirmed-PS5-test','--dir',str(out)],check=True)
+names={'PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.19-source.tar.gz','verification.json','SHA256SUMS'}
 assert {p.name for p in out.iterdir()}==names and all(p.is_file() and not p.is_symlink() for p in out.iterdir())
 def digest(path):
     with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
@@ -32,23 +32,23 @@ for line in (out/'SHA256SUMS').read_text().splitlines():
 assert set(expected)==names-{'SHA256SUMS'}
 for name,value in expected.items():assert digest(out/name)==value
 report=json.loads((out/'verification.json').read_text())
-assert report['sourceCommit']==source and report['version']=='1.0.1.18-native' and report['hardwareVerified'] is False
-for field in ['testBuild','nativeSelfVerified','nativeImageDeepExtractionMatches','matchingSourceArchiveVerified','zipFilesMatchImage']:assert report[field] is True
+assert report['sourceCommit']==source and report['version']=='1.0.1.19-native' and report['hardwareVerified'] is False
+for field in ['testBuild','nativeAppContentImportsVerified','nativeSelfVerified','nativeImageDeepExtractionMatches','matchingSourceArchiveVerified','zipFilesMatchImage']:assert report[field] is True
 for file in out.iterdir():assert file.stat().st_size<100*1024*1024, 'Artifact exceeds GitHub Git-file limit; retain the Actions artifact instead.'
-folder=Path('test-builds')/('issue37-module-loader-'+source[:7])
+folder=Path('test-builds')/('issue37-native-imports-'+source[:7])
 assert not folder.exists(), 'Published artifacts already exist; never overwrite them.'
 folder.mkdir(parents=True)
 for name in names:shutil.copy2(out/name,folder/name)
 (folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()}},indent=2)+'\n')
-(folder/'README.md').write_text("# Nuvio Max'd 1.0.1.18 — unconfirmed download-storage test\n\n"+
-    "Possible #37 fix for DLS1/app-module/80020002: use the platform module loader before querying the app's own download area through read-only AppContent. Unknown capacity stops safely; the 256 MiB reserve, profile quota and private atomic files remain. No automatic resizing or deletion of saved data.\n\n"+
+(folder/'README.md').write_text("# Nuvio Max'd 1.0.1.19 — unconfirmed download-storage test\n\n"+
+    "Possible #37 fix for DLS1/app-symbol/00000000/e78: use checked native imports for the read-only AppContent storage query. Unknown capacity stops safely; the 256 MiB reserve, profile quota and private atomic files remain. No automatic resizing or deletion of saved data.\n\n"+
     "Close Max'd, install this ZIP or matching FFPFSC, and keep saved data. Try a small direct-file download first, then restart/offline playback. If it fails, open Downloads > failed item > Diagnostic summary and send a screenshot with firmware/install format. No log.txt needed.\n\n"+
     "The manifest requests 16 GiB of private storage; console-wide free space and a 100 GB profile limit do not measure that area.\n\n"+
     "This unsigned test has no physical PS5 confirmation. SHA256SUMS, verification.json and CI_VERIFICATION.json record package and host checks. Matching source commit: "+source+".\n")
 readme=Path('README.md')
 if readme.is_file():
-    text=readme.read_text().replace('## Test candidate: 1.0.1.18','## Test build: 1.0.1.18')
-    link=f'https://raw.githubusercontent.com/{repo}/refs/heads/builds/v1.0.1.18/{folder.as_posix()}/PPSA99288.zip'
+    text=readme.read_text().replace('## Test candidate: 1.0.1.19','## Test build: 1.0.1.19')
+    link=f'https://raw.githubusercontent.com/{repo}/refs/heads/builds/v1.0.1.19/{folder.as_posix()}/PPSA99288.zip'
     text=text.replace('Native package verification is pending. This is an unconfirmed test candidate.',
                       '[Download the test ZIP]('+link+'). Host checks and native packaging passed; PS5 confirmation remains pending.')
     readme.write_text(text)
@@ -56,11 +56,11 @@ subprocess.run(['git','config','user.name','github-actions[bot]'],check=True)
 subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],check=True)
 subprocess.run(['git','add','--sparse','-f','--',str(folder)],check=True)
 if readme.is_file():subprocess.run(['git','add','--','README.md'],check=True)
-subprocess.run(['git','commit','-m','Deliver verified unconfirmed PS5 test build 1.0.1.18 from '+source[:7]],check=True)
-subprocess.run(['git','push','origin','HEAD:refs/heads/builds/v1.0.1.18'],check=True)
+subprocess.run(['git','commit','-m','Deliver verified unconfirmed PS5 test build 1.0.1.19 from '+source[:7]],check=True)
+subprocess.run(['git','push','origin','HEAD:refs/heads/builds/v1.0.1.19'],check=True)
 published=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
 links={}
-for name in ['PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.18-source.tar.gz']:
+for name in ['PPSA99288.zip','PPSA99288.ffpfsc','NuvioMaxd-1.0.1.19-source.tar.gz']:
     url=f'https://raw.githubusercontent.com/{repo}/{published}/{folder.as_posix()}/{name}'
     for attempt in range(6):
         try:
@@ -78,14 +78,14 @@ print('PUBLIC TEST BUILD '+json.dumps({'artifactCommit':published,'sourceCommit'
 # Post the authorized test request only after all gates and public-byte checks.
 issue=json.loads(gh('api',f'repos/{repo}/issues/37'))
 if issue['state']=='open':
-    marker='<!-- nuvio-test-1.0.1.18-'+source+' -->'
+    marker='<!-- nuvio-test-1.0.1.19-'+source+' -->'
     pages=json.loads(gh('api','--paginate','--slurp',f'repos/{repo}/issues/37/comments?per_page=100'))
     prior=next((c for page in pages for c in page if marker in c.get('body','')),None)
     if prior:
         comment=prior
     else:
-        body=("Please try **1.0.1.18**: [ZIP]("+links['PPSA99288.zip']['url']+") · [FFPFSC]("+links['PPSA99288.ffpfsc']['url']+").\n\n"+
-              "Unconfirmed fix for the module-loading error in your screenshot. Keep saved data and retry the small download. If it still fails, send the updated **Diagnostic summary** screenshot.\n\n"+marker)
+        body=("Please try **1.0.1.19**: [ZIP]("+links['PPSA99288.zip']['url']+") · [FFPFSC]("+links['PPSA99288.ffpfsc']['url']+").\n\n"+
+              "Unconfirmed fix for the storage API lookup error. Keep saved data and retry a small download. If it still fails, send the updated **Diagnostic summary** screenshot.\n\n"+marker)
         request=Path(os.environ['RUNNER_TEMP'])/'nuvio-issue37-comment.json'
         request.write_text(json.dumps({'body':body})+'\n')
         comment=json.loads(gh('api','-X','POST',f'repos/{repo}/issues/37/comments','--input',str(request)))
