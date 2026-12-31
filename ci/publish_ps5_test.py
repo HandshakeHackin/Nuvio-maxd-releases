@@ -3,7 +3,8 @@ import hashlib,json,os,re,shutil,subprocess,time,urllib.request
 from pathlib import Path
 repo='HandshakeHackin/Nuvio-maxd-releases'
 source=os.environ['EXPECTED_SOURCE']
-assert re.fullmatch('[0-9a-f]{40}',source)
+native_workflow=os.environ['NATIVE_WORKFLOW_COMMIT']
+assert re.fullmatch('[0-9a-f]{40}',source) and re.fullmatch('[0-9a-f]{40}',native_workflow)
 def gh(*args):return subprocess.check_output(['gh',*args],text=True)
 required={'Native Nuvio Max\'d checks','Issue adapter and keyboard checks','Isolated PS5 build recovery','Download library metadata regression'}
 deadline=time.monotonic()+85*60
@@ -12,6 +13,15 @@ while True:
     chosen={}
     for run in sorted(runs,key=lambda r:r['id'],reverse=True):
         if run['head_sha']==source and run['name'] in required and run['name'] not in chosen:chosen[run['name']]=run
+    # The controlled native workflow checks out the exact frozen source and
+    # verifies it in the package/source receipt. Its GitHub head is the immutable
+    # workflow controller, recorded separately rather than pretending it is source.
+    native_runs=json.loads(gh('api',f'repos/{repo}/actions/runs?head_sha={native_workflow}&event=push&per_page=100'))['workflow_runs']
+    candidates=[r for r in native_runs if r['head_sha']==native_workflow and r['event']=='push'
+                and r['head_branch']=='builds/v1.0.1.19' and r['name']=='Isolated PS5 build recovery'
+                and r['path']=='.github/workflows/ps5-build-recovery.yml']
+    chosen.pop('Isolated PS5 build recovery',None)
+    if candidates:chosen['Isolated PS5 build recovery']=max(candidates,key=lambda r:r['id'])
     print('Verification gates: '+json.dumps({k:{'id':v['id'],'status':v['status'],'conclusion':v['conclusion']} for k,v in chosen.items()}),flush=True)
     if len(chosen)==len(required) and all(v['status']=='completed' and v['conclusion']=='success' for v in chosen.values()):break
     if any(v['status']=='completed' and v['conclusion'] in ['failure','cancelled','timed_out','action_required'] for v in chosen.values()):raise SystemExit('A required check failed; test publication stopped.')
@@ -39,7 +49,7 @@ folder=Path('test-builds')/('issue37-native-imports-'+source[:7])
 assert not folder.exists(), 'Published artifacts already exist; never overwrite them.'
 folder.mkdir(parents=True)
 for name in names:shutil.copy2(out/name,folder/name)
-(folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()}},indent=2)+'\n')
+(folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'nativeWorkflowCommit':native_workflow,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'sourceCommit':source,'sourceBinding':'verified-native-package-and-exact-source-archive' if k=='Isolated PS5 build recovery' else 'workflow-head','conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()}},indent=2)+'\n')
 (folder/'README.md').write_text("# Nuvio Max'd 1.0.1.19 — unconfirmed download-storage test\n\n"+
     "Possible #37 fix for DLS1/app-symbol/00000000/e78: use checked native imports for the read-only AppContent storage query. Unknown capacity stops safely; the 256 MiB reserve, profile quota and private atomic files remain. No automatic resizing or deletion of saved data.\n\n"+
     "Close Max'd, install this ZIP or matching FFPFSC, and keep saved data. Try a small direct-file download first, then restart/offline playback. If it fails, open Downloads > failed item > Diagnostic summary and send a screenshot with firmware/install format. No log.txt needed.\n\n"+
