@@ -3,9 +3,7 @@ import hashlib,json,os,re,shutil,subprocess,time,urllib.request
 from pathlib import Path
 repo='HandshakeHackin/Nuvio-maxd-releases'
 source=os.environ['EXPECTED_SOURCE']
-native_controller=os.environ['NATIVE_WORKFLOW_COMMIT']
-download_controller=os.environ['DOWNLOAD_CHECK_WORKFLOW_COMMIT']
-assert re.fullmatch('[0-9a-f]{40}',source) and re.fullmatch('[0-9a-f]{40}',download_controller) and re.fullmatch('[0-9a-f]{40}',native_controller)
+assert re.fullmatch('[0-9a-f]{40}',source)
 def gh(*args):return subprocess.check_output(['gh',*args],text=True)
 required={'Native Nuvio Max\'d checks','Issue adapter and keyboard checks','Isolated PS5 build recovery','Download library metadata regression'}
 deadline=time.monotonic()+85*60
@@ -15,14 +13,6 @@ while True:
     for run in sorted(runs,key=lambda r:r['id'],reverse=True):
         if run['head_sha']==source and run['name'] in required and run['name'] not in chosen:chosen[run['name']]=run
     chosen={k:v for k,v in chosen.items() if v['head_sha']==source and v['event']=='push' and v['head_branch']=='builds/v1.0.1.20'}
-    controlled=json.loads(gh('api',f'repos/{repo}/actions/runs?head_sha={download_controller}&event=push&per_page=100'))['workflow_runs']
-    downloads=[r for r in controlled if r['head_sha']==download_controller and r['event']=='push' and r['head_branch']=='builds/v1.0.1.20' and r['path']=='.github/workflows/download-library-checks.yml' and r['name']=='Download library metadata regression']
-    chosen.pop('Download library metadata regression',None)
-    if downloads:chosen['Download library metadata regression']=max(downloads,key=lambda r:r['id'])
-    controlled_native=json.loads(gh('api',f'repos/{repo}/actions/runs?head_sha={native_controller}&event=push&per_page=100'))['workflow_runs']
-    native_candidates=[r for r in controlled_native if r['head_sha']==native_controller and r['event']=='push' and r['head_branch']=='builds/v1.0.1.20' and r['path']=='.github/workflows/ps5-build-recovery.yml' and r['name']=='Isolated PS5 build recovery']
-    chosen.pop('Isolated PS5 build recovery',None)
-    if native_candidates:chosen['Isolated PS5 build recovery']=max(native_candidates,key=lambda r:r['id'])
     print('Verification gates: '+json.dumps({k:{'id':v['id'],'status':v['status'],'conclusion':v['conclusion']} for k,v in chosen.items()}),flush=True)
     if len(chosen)==len(required) and all(v['status']=='completed' and v['conclusion']=='success' for v in chosen.values()):break
     if any(v['status']=='completed' and v['conclusion'] in ['failure','cancelled','timed_out','action_required'] for v in chosen.values()):raise SystemExit('A required check failed; test publication stopped.')
@@ -50,7 +40,7 @@ folder=Path('test-builds')/('issues37-38-40-'+source[:7])
 assert not folder.exists(), 'Published artifacts already exist; never overwrite them.'
 folder.mkdir(parents=True)
 for name in names:shutil.copy2(out/name,folder/name)
-(folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'downloadCheckWorkflowCommit':download_controller,'nativeWorkflowCommit':native_controller,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'sourceCommit':source,'sourceBinding':'workflow-checkout-and-explicit-HEAD-check' if k=='Download library metadata regression' else 'workflow-checkout-and-verified-native-source-archive' if k=='Isolated PS5 build recovery' else 'workflow-head','conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()}},indent=2)+'\n')
+(folder/'CI_VERIFICATION.json').write_text(json.dumps({'sourceCommit':source,'checks':{k:{'runId':v['id'],'headSha':v['head_sha'],'sourceCommit':source,'sourceBinding':'workflow-head-and-verified-native-source-archive' if k=='Isolated PS5 build recovery' else 'workflow-head','conclusion':v['conclusion'],'url':v['html_url']} for k,v in chosen.items()}},indent=2)+'\n')
 (folder/'README.md').write_text("# Nuvio Max'd 1.0.1.20 — unconfirmed PS5 test\n\n"+
     "Retains the #37 native storage lookup fix, requests a 512 MiB default download reservation (#38), and adds per-profile live subtitle positioning (#40).\n\n"+
     "Keep saved data. Existing allocations may remain: there is no automatic shrinking, formatting or expansion. A profile quota does not allocate space. A fresh 512 MiB area retains the 256 MiB reserve: test a direct video under 200 MiB. Larger downloads require more actual app storage.\n\n"+
