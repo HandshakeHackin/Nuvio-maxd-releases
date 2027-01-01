@@ -23,7 +23,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       JOBS: '4'
-      BUILD_SOURCE: ${{ github.sha }}
+      BUILD_SOURCE: 7abfc4b238c63b7b26803c9d9d8f054cc9e2ebc9
     steps:
       - uses: actions/checkout@v7
         with:
@@ -73,7 +73,9 @@ jobs:
           python3 - <<'PY'
           import hashlib,json,os,subprocess,tempfile
           from pathlib import Path
-          pins=json.loads(Path('source/native-app/dependencies.json').read_text())['maintenanceLibraries']['sources']
+          manifest=json.loads(Path('source/native-app/dependencies.json').read_text())
+          gperf=manifest['hostToolchain']['gperf']
+          pins={'libiconv':manifest['maintenanceLibraries']['sources']['libiconv'], 'gperf':dict(gperf,archive=gperf['url'].rsplit('/',1)[1])}
           root=Path('/workspace/nuvio-upgrade-toolchain/downloads')
           root.mkdir(parents=True,exist_ok=True)
           for name in ('libiconv','gperf'):
