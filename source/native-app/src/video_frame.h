@@ -48,3 +48,9 @@ struct VideoRect { float x, y, w, h; };
 // subtitle thread, with the screen's width/height. Zero keeps the normal fit.
 void video_fit_set_ultrawide(float aspect);
 VideoRect video_fit(int w, int h, double sar, float canvas_w, float canvas_h);
+// Finds black bars encoded inside the picture. Call on the presentation thread for
+// every uploaded picture; it does nothing unless the output is ultrawide.
+void video_bars_update(const VideoPicture& picture);
+// video_fit for the full-screen picture: on an ultrawide output the encoded bars
+// fall outside the canvas. Subtitles keep video_fit so they stay on screen.
+VideoRect video_fit_screen(int w, int h, double sar, float canvas_w, float canvas_h);

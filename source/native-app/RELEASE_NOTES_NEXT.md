@@ -1,7 +1,8 @@
 # Ultrawide display output
 
 - Follow PS5 recognizes ultrawide console outputs and fills the screen with
-  cinema-shaped films instead of showing black bars.
+  cinema-shaped films instead of showing black bars, also when the bars are encoded
+  in the video. Narrower pictures keep their proportions between side bars.
 - Add an Ultrawide choice to Settings → Display output for monitors that stretch
   a 16:9 signal. The 1080p, 1440p and 4K choices keep the normal fit.
 
