@@ -32,6 +32,7 @@ jobs:
           fetch-depth: 1
           sparse-checkout: |
             source/native-app
+            sce_sys
             source/ps5
             source/.github
       - name: Prepare disposable runner

@@ -8,7 +8,8 @@ for p in params:
     assert p['downloadDataSize']==512
     assert p['contentVersion']=='07.001.020'
 tree=ast.parse((r/'tools/build_info.py').read_text())
-info=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='info' for t in n.targets))
+node=next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='info' for t in n.targets))
+info={ast.literal_eval(k):ast.literal_eval(v) for k,v in zip(node.keys,node.values) if isinstance(k,ast.Constant) and k.value in ('appStorageCapacity','downloadReservation')}
 assert info['appStorageCapacity']['declaredMiB']==512
 assert info['downloadReservation']['profileQuotaAllocatesStorage'] is False
 assert info['downloadReservation']['automaticResize'] is False

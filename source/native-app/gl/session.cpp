@@ -951,7 +951,7 @@ void Session::refresh_settings()
     group("Sports Hub",{kSportsEnable,kSportsOpen,kSportsRegion,kSportsBrowse,kSportsFollowing,kSportsScores,kSportsChannels,kSportsClock});
     set(kDownloadsEnable,Kind::toggle,i18n::tr("Video downloads"),"",i18n::tr("Save complete movie and episode files on this PS5 for offline playback. Downloads stay separate for each profile."),downloads_visible);
     set(kDownloadsOpen,Kind::action,i18n::tr("Open Downloads"),"",i18n::tr("Play saved videos, check progress, cancel or delete downloads."));
-    set(kDownloadsLimit,Kind::action,i18n::tr("Download storage limit"),downloads::size_label(download_quota_),i18n::tr("Limits this profile's saved videos. Existing downloads are never removed automatically."));
+    set(kDownloadsLimit,Kind::action,i18n::tr("Download storage limit"),downloads::size_label(download_quota_),i18n::tr("Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically."));
     group("Downloads",{kDownloadsEnable,kDownloadsOpen,kDownloadsLimit});
     group("Torrents",{kTorrents,kTorrentOptions});
     set(kControllerButtons,Kind::action,i18n::tr("Controller button mapping"),std::to_string(controller::count(controller_bindings_))+i18n::tr(" changed"),i18n::tr("Change controller shortcuts for this profile. Select, Back and navigation stay available. Dialogs and keyboards use standard controls. You can reset the mappings at any time."));

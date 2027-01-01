@@ -757,8 +757,8 @@ void VlcBackend::select_audio(int s) {
         if(libvlc_media_player_is_seekable(d_->player))seek(at);
     }
 }
-void VlcBackend::select_subtitle(int s, double delay, int position) {
-    d_->options.subtitle_position=subtitle_position::normalize(position);
+void VlcBackend::select_subtitle(int s, double delay, int position_index) {
+    d_->options.subtitle_position=subtitle_position::normalize(position_index);
     d_->options.subtitle = s;
     d_->options.subtitle_delay = std::isfinite(delay) ? delay : 0;
     d_->restore_sub=-2; // a newer manual choice (including Off) supersedes startup restore
