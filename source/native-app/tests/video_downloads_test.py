@@ -89,6 +89,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if route == '/deny':
             status, body = 403, b'Access denied'
         length = len(body)
+        if route == '/capacity300':
+            length = 300 * (1 << 20)
         if route == '/oversize':
             length = 101 * (1 << 30)
         if route == '/changed' and head:
@@ -516,6 +518,26 @@ class Downloads(unittest.TestCase):
         r = self.call(**self.args(action='list', profile=str(other)))
         self.assertEqual(r['items'], [])
         self.assertFalse(r['available'])
+
+    @unittest.skipUnless(os.environ.get('NUVIO_TEST_APP_STORAGE') == '1', 'native AppContent boundary only')
+    def test_512mib_allocation_respects_reserve_despite_large_profile_quota(self):
+        env=dict(os.environ, NUVIO_TEST_APP_SPACE='512mib')
+        def call(**changes):
+            p=subprocess.run([BINARY], input=json.dumps(self.args(**changes))+'\n',
+                             text=True,capture_output=True,timeout=20,env=env)
+            self.assertEqual(p.returncode,0,p.stderr)
+            return json.loads(p.stdout.splitlines()[-1])
+        small=call(quota=100*(1<<30))
+        self.assertTrue(small['ok'],small)
+        saved=(self.library/('a'*32+'.video')).read_bytes()
+        too_big=call(route='/capacity300',id='b'*32,quota=100*(1<<30))
+        self.assertTrue(too_big['probe_ok'])
+        self.assertFalse(too_big['ok'])
+        self.assertIn('DLS1/storage-insufficient/',too_big['diagnostic'])
+        self.assertIn('available_bytes=536870912',too_big['diagnostic'])
+        self.assertEqual((self.library/('a'*32+'.video')).read_bytes(),saved)
+        self.assertFalse((self.library/('b'*32+'.video')).exists())
+        self.assertFalse((self.library/('b'*32+'.part')).exists())
 
     def test_quota_keeps_existing_downloads(self):
         self.assertTrue(self.call(**self.args())['ok'])

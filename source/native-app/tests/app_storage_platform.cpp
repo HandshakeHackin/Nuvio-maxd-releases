@@ -22,7 +22,7 @@ int query(const AppContentMount* mount,uint64_t* out) {
  const char* mode=std::getenv("NUVIO_TEST_APP_SPACE");
  if(mode && std::strcmp(mode,"unknown")==0)return int(0x80d90004u);
  if(mode && std::strcmp(mode,"untouched")==0)return 0;
- *out=mode && std::strcmp(mode,"zero")==0?0:16ull*1024*1024;return 0;
+ *out=mode && std::strcmp(mode,"zero")==0?0:mode && std::strcmp(mode,"512mib")==0?512ull*1024:16ull*1024*1024;return 0;
 }
 }
 extern "C" int sceKernelDlsym(int module,const char* name,void** out) {

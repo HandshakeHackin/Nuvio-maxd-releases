@@ -49,7 +49,7 @@ ${HOST_CXX:-g++} -std=c++20 -O1 -g -ffunction-sections -fdata-sections -DHAVE_FR
   -Wl,--gc-sections -Wl,--wrap=lstat -Wl,--wrap=fstat -Wl,--wrap=statvfs -Wl,--wrap=geteuid -Wl,--wrap=fwrite -Wl,--wrap=fflush -Wl,--wrap=fsync -Wl,--wrap=fclose -Wl,--wrap=rename -o "$R/test-output/downloads/downloads-host"
 if [[ "${NUVIO_TEST_APP_STORAGE:-}" == 1 ]];then
  NUVIO_TEST_BLOCK_LSTAT=1 python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host" \
- Downloads.test_complete_bytes_private_modes_and_offline_decode_after_restart Downloads.test_disconnect_resumes_with_validated_range_and_exact_video Downloads.test_profiles_do_not_share_files_or_library Downloads.test_saved_subtitles_reload_offline_private_and_profile_scoped Downloads.test_app_storage_unknown_zero_and_diagnostic_restart Downloads.test_file_failure_stages_persist_without_destroying_saved_video
+ Downloads.test_complete_bytes_private_modes_and_offline_decode_after_restart Downloads.test_disconnect_resumes_with_validated_range_and_exact_video Downloads.test_profiles_do_not_share_files_or_library Downloads.test_saved_subtitles_reload_offline_private_and_profile_scoped Downloads.test_app_storage_unknown_zero_and_diagnostic_restart Downloads.test_file_failure_stages_persist_without_destroying_saved_video Downloads.test_512mib_allocation_respects_reserve_despite_large_profile_quota
 elif [[ "${NUVIO_TEST_EXPECT_LEGACY:-}" == 1 ]]; then
   NUVIO_TEST_BLOCK_LSTAT=1 python3 "$R/tests/video_downloads_test.py" "$R/test-output/downloads/downloads-host" Downloads.test_legacy_metadata_failure_reproduces_reported_error
 elif [[ "${NUVIO_TEST_EXPECT_STORAGE_LEGACY:-}" == 1 ]]; then
