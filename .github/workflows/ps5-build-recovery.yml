@@ -23,7 +23,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       JOBS: '4'
-      BUILD_SOURCE: ${{ github.sha }}
+      BUILD_SOURCE: 657eccc7a421b5fe7ab8b38e3dd83429ae6de9f5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,7 +67,7 @@ jobs:
             /workspace/nuvio-upgrade-toolchain/host-tools
             /workspace/nuvio-upgrade-toolchain/sdk
             /workspace/nuvio-1.0.1.5-toolchain/sdk
-          key: ps5-quarantine-52136969641
+          key: ps5-quarantine-53140609589
       - name: Recover identical pinned GNU source bytes
         run: |
           python3 - <<'PY'
@@ -93,6 +93,55 @@ jobs:
               finally:
                   temporary.unlink(missing_ok=True)
           print('GNU mirror archives match unchanged dependency SHA-256 pins')
+          PY
+      - name: Restore only byte-exact retained OpenSSL headers
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,tarfile,zipfile
+          from pathlib import Path
+          m=json.loads(Path('source/native-app/dependencies.json').read_text())
+          w=Path('/workspace/nuvio-upgrade-toolchain'); final=Path('/workspace/nuvio-1.0.1.5-toolchain/sdk')
+          expected=m['maintenanceLibraries']['targetFileSha256']
+          def sha(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          cli={'target/user/homebrew/bin/'+n for n in ('curl','iconv','psl')}
+          missing={}
+          for name,digest in expected.items():
+              if name in cli or sha(final/name)==digest:continue
+              assert name.startswith('target/user/homebrew/include/openssl/') and name.endswith('.h'), 'Unexpected dependency mismatch: '+name
+              missing[name]=digest
+          assert missing, 'No retained-header mismatch to recover'
+          wanted={Path(n).name:(n,d) for n,d in missing.items()}; recovered={}
+          sdk=m['sdk']; pac=sdk['pacbrewArchive']; openssl=m['maintenanceLibraries']['sources']['openssl']
+          inputs=[(w/'downloads'/('ps5-payload-sdk-'+sdk['version']+'.zip'),sdk['archiveSha256']),
+                  (w/'downloads'/'ps5-payload-dev.tar.gz',pac['sha256']),
+                  (w/'downloads'/openssl['archive'],openssl['sha256'])]
+          def consider(name,data):
+              item=wanted.get(Path(name).name)
+              if item and hashlib.sha256(data).hexdigest()==item[1]:recovered[item[0]]=data
+          for archive,digest in inputs:
+              assert sha(archive)==digest, 'Pinned archive mismatch'
+              if zipfile.is_zipfile(archive):
+                  with zipfile.ZipFile(archive) as f:
+                      for item in f.infolist():
+                          if not item.is_dir() and Path(item.filename).name in wanted:consider(item.filename,f.read(item))
+              else:
+                  with tarfile.open(archive) as f:
+                      for item in f:
+                          if item.isfile() and Path(item.name).name in wanted:consider(item.name,f.extractfile(item).read())
+          absent=sorted(set(missing)-set(recovered))
+          assert not absent, 'No exact pinned bytes found for: '+', '.join(absent)
+          backup=w/('retained-header-recovery-'+os.environ['GITHUB_RUN_ID'])
+          backup.mkdir()
+          for index,sdkroot in enumerate((w/'sdk',final)):
+              for name,data in recovered.items():
+                  path=sdkroot/name; saved=backup/str(index)/name
+                  saved.parent.mkdir(parents=True,exist_ok=True);saved.write_bytes(path.read_bytes())
+                  path.unlink();path.write_bytes(data)
+                  assert sha(path)==expected[name]
+          for name,digest in expected.items():
+              if name not in cli:assert sha(final/name)==digest, 'Retained dependency still differs: '+name
+          print('Recovered '+str(len(recovered))+' headers from hash-verified pinned archives; every retained app dependency matches its original manifest.')
           PY
       - name: Rebuild and verify pinned SDK
         run: bash source/native-app/tools/github_ps5_bootstrap.sh
