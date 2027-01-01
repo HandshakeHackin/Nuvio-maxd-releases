@@ -14,7 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: source/native-app
+          ref: 7abfc4b238c63b7b26803c9d9d8f054cc9e2ebc9
+          sparse-checkout: |
+            source/native-app
+            sce_sys
+      - name: Verify frozen app source
+        run: test "$(git rev-parse HEAD)" = 7abfc4b238c63b7b26803c9d9d8f054cc9e2ebc9
       - name: Install integration dependencies
         run: |
           sudo apt-get update -qq
