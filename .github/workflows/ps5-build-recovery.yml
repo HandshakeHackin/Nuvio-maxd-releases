@@ -131,7 +131,18 @@ jobs:
                   with tarfile.open(archive) as f:
                       for item in f:
                           if item.isfile() and Path(item.name).name in wanted:consider(item.name,f.extractfile(item).read())
+          # Generated OpenSSL notices use the build year. Restore the known
+          # 2026 notice only when the ENTIRE resulting file matches its pin.
+          for name,digest in missing.items():
+              if name in recovered:continue
+              raw=(final/name).read_bytes()
+              previous=b''.join(line.replace(b'2027',b'2026') if b'Copyright' in line else line for line in raw.splitlines(keepends=True))
+              if hashlib.sha256(previous).hexdigest()==digest:recovered[name]=previous
           absent=sorted(set(missing)-set(recovered))
+          if absent:
+              sample=(final/absent[0]).read_text().splitlines()[:12]
+              print('Generated header notice sample: '+json.dumps(sample))
+
           assert not absent, 'No exact pinned bytes found for: '+', '.join(absent)
           backup=w/('retained-header-recovery-'+os.environ['GITHUB_RUN_ID'])
           backup.mkdir()
@@ -143,7 +154,7 @@ jobs:
                   assert sha(path)==expected[name]
           for name,digest in expected.items():
               if name not in cli:assert sha(final/name)==digest, 'Retained dependency still differs: '+name
-          print('Recovered '+str(len(recovered))+' headers from hash-verified pinned archives; every retained app dependency matches its original manifest.')
+          print('Recovered '+str(len(recovered))+' headers from pinned archives or byte-exact 2026 generation metadata; every retained app dependency matches its original manifest.')
           PY
       - name: Rebuild and verify pinned SDK
         run: bash source/native-app/tools/github_ps5_bootstrap.sh
