@@ -391,6 +391,9 @@ for the requirements, backups and remaining console checks.
   opening its display, following the approach in
   [Stremio-Plus](https://github.com/LoZazaMastro/Stremio-Plus). Settings also offers
   1080p, 1440p and 4K overrides; close and reopen Nuvio Max'd after changing one.
+- **Ultrawide (21:9) monitors:** With an ultrawide PS5 output, Follow PS5 fills the
+  screen with cinema-shaped films. Choose **Ultrawide** only when the monitor
+  stretches a normal PS5 picture to 21:9. Menus keep their usual layout.
 - **More precise video conversion:** Common YUV pictures use a 10-bit RGB
   intermediate at the original decoded dimensions. SDR output remains 8-bit;
   the new experimental HDR10 path preserves 10-bit values through final output.

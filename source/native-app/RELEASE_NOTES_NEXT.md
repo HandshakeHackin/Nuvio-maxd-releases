@@ -1,3 +1,10 @@
+# Ultrawide display output
+
+- Follow PS5 recognizes ultrawide console outputs and fills the screen with
+  cinema-shaped films instead of showing black bars.
+- Add an Ultrawide choice to Settings → Display output for monitors that stretch
+  a 16:9 signal. The 1080p, 1440p and 4K choices keep the normal fit.
+
 # Automatic channel-list refresh
 
 - Add Off, 1, 3, 6, 12 and 24-hour choices in Settings → Live TV, with a six-hour

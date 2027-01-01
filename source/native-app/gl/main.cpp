@@ -96,6 +96,7 @@ int main()
         nuvio_diagnostics::record({{"phase","fatal"}});
         sys::park();
     }
+    video_fit_set_ultrawide(selected.ultrawide_aspect);
     // Load VideoDec2 while the system loader still has its original context.
     // Compute/codec queries stay deferred until the EGL/AGC renderer is ready.
     HwDecoder::load_module();

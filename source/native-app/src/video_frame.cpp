@@ -80,11 +80,26 @@ int video_sample_shift(const YuvPicture& src) {
 	return 0;
 }
 
+namespace {
+// Zero unless the picture should fill an ultrawide screen.
+float ultrawide_aspect = 0.0f;
+}
+
+void video_fit_set_ultrawide(float aspect) { ultrawide_aspect = aspect; }
+
 VideoRect video_fit(int w, int h, double sar, float canvas_w, float canvas_h) {
 	if (w <= 0 || h <= 0 || canvas_w <= 0 || canvas_h <= 0) return {};
 	if (!std::isfinite(sar) || sar <= 0) sar = 1.0;
 	const double dar = double(w) * sar / h;
 	float dw = canvas_w, dh = float(canvas_w / dar);
+	// Undo the console's squeeze for pictures wider than the 16:9 surface, so a
+	// cinema film fills an ultrawide screen instead of being letterboxed twice.
+	// Within 3% of the screen's shape the remaining bar is not worth keeping.
+	// Small tiles, such as multiview, are not full-screen surfaces.
+	if (ultrawide_aspect > 2.2f && dh < canvas_h && canvas_w < canvas_h * 2) {
+		dh = dh * ultrawide_aspect * canvas_h / canvas_w;
+		if (dh * 1.03f >= canvas_h) dh = canvas_h;
+	}
 	if (dh > canvas_h) { dh = canvas_h; dw = float(canvas_h * dar); }
 	return {(canvas_w - dw) * 0.5f, (canvas_h - dh) * 0.5f, dw, dh};
 }

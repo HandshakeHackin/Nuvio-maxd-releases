@@ -276,6 +276,21 @@ int main(int argc, char** argv) try {
         require(std::abs(b.w-1440)<0.01&&b.h==1080&&b.x==240,"sample aspect ratio lost");
         auto c=video_fit(0,2160,1,1920,1080); require(c.w==0&&c.h==0,"invalid aspect accepted");
     });
+    test("ultrawide output fills the screen with cinema pictures only", [] {
+        struct Reset { ~Reset(){ video_fit_set_ultrawide(0); } } reset;
+        const auto full=[](const VideoRect& r){ return r.x==0&&r.y==0&&r.w==1920&&r.h==1080; };
+        auto plain=video_fit(1696,720,0.9978,1920,1080); require(std::abs(plain.h-816.9)<0.1,"normal TV fit changed");
+        video_fit_set_ultrawide(3840.0f/1607);
+        require(full(video_fit(1696,720,0.9978,1920,1080)),"cinema picture still has bars");
+        require(full(video_fit(3840,1606,1,1920,1080)),"2.39:1 picture still has bars");
+        require(full(video_fit(1920,960,1,1920,1080)),"2:1 picture still has bars");
+        auto wide=video_fit(2760,1000,1,1920,1080);
+        // Shape as seen after the console's squeeze.
+        require(wide.w==1920&&std::abs(wide.w/wide.h*(1080.0/1920.0)*(3840.0/1607.0)-2.76)<0.01,"wider picture distorted");
+        require(full(video_fit(1920,1080,1,1920,1080)),"16:9 picture changed");
+        auto tv=video_fit(640,480,1,1920,1080); require(tv.w==1440&&tv.h==1080,"4:3 picture changed");
+        auto tile=video_fit(3840,1606,1,900,370); require(std::abs(tile.w-884.7)<0.1&&tile.h==370,"multiview tile changed");
+    });
     test("odd-sized low-bit HDR retains tone mapping and last row", [] {
         Source s(17,9,true,6); s.fill(512,512,512); VideoFrame f; f.colors=YuvColors::Hdr10;
         require(pack_video_yuv(s.view(),f),"odd HDR rejected");

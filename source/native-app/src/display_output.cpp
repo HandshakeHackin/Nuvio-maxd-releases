@@ -46,18 +46,29 @@ int supported_mode(uint32_t width, uint32_t height) {
         if (width == uint32_t(widths[i]) && height == uint32_t(heights[i])) return i;
     return -1;
 }
+
+bool is_ultrawide(uint32_t width, uint32_t height) {
+    return height > 0 && width <= 16384 && uint64_t(width) * 5 > uint64_t(height) * 11;
+}
+
+// The console squeezes a 16:9 surface to an ultrawide output. Use the smallest
+// surface that is at least as wide as the screen.
+int ultrawide_mode(uint32_t width) {
+    return width <= uint32_t(widths[0]) ? 0 : width <= uint32_t(widths[1]) ? 1 : 2;
+}
 }  // namespace
 
 int display_output_preference(std::string_view stored) {
     if (stored == "1080p") return 0;
     if (stored == "1440p") return 1;
     if (stored == "2160p") return 2;
+    if (stored == "ultrawide") return kDisplayOutputUltrawide;
     return kDisplayOutputAutomatic;
 }
 
 const char* display_output_preference_name(int preference) {
-    constexpr const char* names[] = {"1080p", "1440p", "2160p"};
-    return preference >= 0 && preference < 3 ? names[preference] : "ps5";
+    constexpr const char* names[] = {"1080p", "1440p", "2160p", "ultrawide"};
+    return preference >= 0 && preference < 4 ? names[preference] : "ps5";
 }
 
 DisplayOutputSelection display_output_select(int preference, bool dynamic_modes) {
@@ -84,8 +95,16 @@ DisplayOutputSelection display_output_select(int preference, bool dynamic_modes)
         probe_error = "videoout_open_failed";
     }
 #endif
-    const int configured = result.query_result == 0
-        ? supported_mode(result.configured_width, result.configured_height) : -1;
+    const bool ultrawide = result.query_result == 0 &&
+        is_ultrawide(result.configured_width, result.configured_height);
+    const int configured = result.query_result != 0 ? -1 : ultrawide
+        ? ultrawide_mode(result.configured_width)
+        : supported_mode(result.configured_width, result.configured_height);
+    // A forced 16:9 resolution keeps the plain fit.
+    if (result.automatic && ultrawide)
+        result.ultrawide_aspect = float(result.configured_width) / float(result.configured_height);
+    else if (preference == kDisplayOutputUltrawide)
+        result.ultrawide_aspect = 43.0f / 18.0f;  // 3440x1440
     int selected = result.automatic ? configured : preference;
     if (selected < 0) {
         selected = 0;

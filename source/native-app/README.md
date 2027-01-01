@@ -347,6 +347,14 @@ it never changes the decoded source dimensions. Render size and the console's
 startup configuration are reported separately. Use the TV's signal information
 to confirm the actual HDMI resolution.
 
+When the console reports an ultrawide output, such as 3840x1607 for a 3440x1440
+signal, Follow PS5 picks the smallest 16:9 surface at least as wide as the screen.
+The console squeezes that surface to the screen's shape, so full-screen pictures
+wider than 16:9 are made taller to fill it without changing their proportions.
+**Ultrawide** does the same when the console still reports a 16:9 output and the
+monitor stretches it to 21:9; it would distort pictures on a normal TV. The
+1080p, 1440p and 4K overrides always keep the normal fit.
+
 The frame loop follows the display backend's accepted 60/120 Hz rate, limiting
 extra submissions when swap returns early. This does not change the source
 frame rate or add motion interpolation. Timing logs restart after pauses and

@@ -43,4 +43,8 @@ int video_sample_shift(const YuvPicture& src);
 bool video_dimensions_valid(int w, int h);
 
 struct VideoRect { float x, y, w, h; };
+// On an ultrawide output (for example 3840x1607) the console squeezes the app's
+// 16:9 surface to the screen's shape. Call once at startup, before any decoder or
+// subtitle thread, with the screen's width/height. Zero keeps the normal fit.
+void video_fit_set_ultrawide(float aspect);
 VideoRect video_fit(int w, int h, double sar, float canvas_w, float canvas_h);
