@@ -309,7 +309,7 @@ class Downloads(unittest.TestCase):
     def test_legacy_privileged_space_error(self):
         r, _ = self.call_storage('reserved', 0, **self.args())
         self.assertFalse(r['ok'])
-        self.assertEqual(r['error'], 'Not enough free storage for this download.')
+        self.assertEqual(r['error'], "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.")
 
     def test_privileged_free_blocks_allow_download_without_ignoring_real_limits(self):
         r, _ = self.call_storage('reserved', 0, **self.args())

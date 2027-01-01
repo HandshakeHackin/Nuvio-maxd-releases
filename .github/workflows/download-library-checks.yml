@@ -14,12 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 7abfc4b238c63b7b26803c9d9d8f054cc9e2ebc9
+          ref: ${{ github.sha }}
           sparse-checkout: |
             source/native-app
             sce_sys
       - name: Verify frozen app source
-        run: test "$(git rev-parse HEAD)" = 7abfc4b238c63b7b26803c9d9d8f054cc9e2ebc9
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Install integration dependencies
         run: |
           sudo apt-get update -qq

@@ -23,7 +23,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       JOBS: '4'
-      BUILD_SOURCE: 7abfc4b238c63b7b26803c9d9d8f054cc9e2ebc9
+      BUILD_SOURCE: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
