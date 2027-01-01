@@ -276,6 +276,59 @@ int main(int argc, char** argv) try {
         require(std::abs(b.w-1440)<0.01&&b.h==1080&&b.x==240,"sample aspect ratio lost");
         auto c=video_fit(0,2160,1,1920,1080); require(c.w==0&&c.h==0,"invalid aspect accepted");
     });
+    test("ultrawide output fills the screen with cinema pictures and keeps other shapes", [] {
+        struct Reset { ~Reset(){ video_fit_set_ultrawide(0); } } reset;
+        const auto full=[](const VideoRect& r){ return r.x==0&&r.y==0&&r.w==1920&&r.h==1080; };
+        // Full height, side bars, and the wanted shape as seen after the console's stretch.
+        const auto shape=[](const VideoRect& r,double aspect){ return r.h==1080&&r.w<1920&&std::abs(r.x*2+r.w-1920)<0.01&&
+            std::abs(r.w/r.h*(1080.0/1920.0)*(3840.0/1607.0)-aspect)<0.01; };
+        auto plain=video_fit(1696,720,0.9978,1920,1080); require(std::abs(plain.h-816.9)<0.1,"normal TV fit changed");
+        video_fit_set_ultrawide(3840.0f/1607);
+        require(full(video_fit(1696,720,0.9978,1920,1080)),"cinema picture still has bars");
+        require(full(video_fit(3840,1606,1,1920,1080)),"2.39:1 picture still has bars");
+        require(shape(video_fit(1920,960,1,1920,1080),2.0),"2:1 picture distorted");
+        auto wide=video_fit(2760,1000,1,1920,1080);
+        // Shape as seen after the console's squeeze.
+        require(wide.w==1920&&std::abs(wide.w/wide.h*(1080.0/1920.0)*(3840.0/1607.0)-2.76)<0.01,"wider picture distorted");
+        require(shape(video_fit(1920,1080,1,1920,1080),16.0/9),"16:9 picture distorted");
+        require(shape(video_fit(640,480,1,1920,1080),4.0/3)&&shape(video_fit(720,576,16.0/15,1920,1080),4.0/3),"4:3 picture distorted");
+        auto tile=video_fit(3840,1606,1,900,370); require(std::abs(tile.w-884.7)<0.1&&tile.h==370,"multiview tile changed");
+    });
+    test("ultrawide output hides black bars encoded in the picture", [] {
+        struct Reset { ~Reset(){ video_fit_set_ultrawide(0); } } reset;
+        for(const int height:{1080,2160}) for(const int shift:{-1,0,6}) {
+            const int w=height*16/9,h=height,bar=h*276/2160;
+            std::vector<uint8_t> bytes(size_t(w)*h*(shift<0?1:2)),uv(16);
+            VideoPicture p; p.w=w;p.h=h;p.y=bytes.data();p.uv=uv.data();p.shift=std::max(shift,0);
+            p.format=shift<0?VideoFormat::Nv12:VideoFormat::Nv12_10;
+            // Rows outside [top,bottom) are black.
+            const auto show=[&](int top,int bottom,int count,int level=90){
+                for(int y=0;y<h;++y) { const int v=y>=top&&y<bottom?level:16;
+                    if(shift<0)std::fill_n(bytes.begin()+size_t(y)*w,w,uint8_t(v));
+                    else for(int x=0;x<w;++x){const int s=(v*4)<<shift;bytes[(size_t(y)*w+x)*2]=uint8_t(s);bytes[(size_t(y)*w+x)*2+1]=uint8_t(s>>8);} }
+                for(int i=0;i<count;++i)video_bars_update(p);
+                return video_fit_screen(w,h,1,1920,1080);
+            };
+            const auto full=[](const VideoRect& r){return r.x==0&&r.y==0&&r.w==1920&&r.h==1080;};
+            video_fit_set_ultrawide(0); require(full(show(bar,h-bar,60)),"normal TV picture was zoomed");
+            video_fit_set_ultrawide(3840.0f/1607);
+            const float plain=float(1920*16.0/9/(3840.0/1607));
+            const auto whole=[&](const VideoRect& r){return r.y==0&&r.h==1080&&std::abs(r.w-plain)<0.01&&std::abs(r.x*2+r.w-1920)<0.01;};
+            require(whole(show(bar,h-bar,20)),"bars hidden before they were certain");
+            auto r=show(bar,h-bar,60);
+            require(r.w==1920&&std::abs(r.y+r.h*bar/h)<4&&std::abs(r.y*2+r.h-1080)<0.01,"encoded bars still visible");
+            // The film keeps its 2.39:1 shape after the console's squeeze.
+            require(std::abs(1920/(r.h*(h-2*bar)/h)*(1080.0/1920)*(3840.0/1607)-double(w)/(h-2*bar))<0.02,"film distorted");
+            const auto fitted=video_fit(w,h,1,1920,1080); require(whole(fitted),"subtitles moved off screen");
+            require(show(0,0,200).h==r.h&&show(h/2-9,h/2+9,200).h==r.h,"a dark scene changed the zoom");
+            require(whole(show(0,h,1)),"a full-height scene was cropped");
+            for(int i=0;i<200;++i)require(whole(show(bar+i%9*h/50,h-bar-i%9*h/50,1)),"moving shadows were taken for bars");
+            r=show(h*120/2160,h-h*120/2160,60); require(r.h>1200&&r.h<1225&&std::abs(r.w/r.h-plain/1080)<0.001&&r.w<1920,"2:1 bars still visible or shape lost");
+            r=show(h*384/2160,h-h*384/2160,60); require(std::abs(r.h-1080*h/(w/(3840.0/1607)))<4,"very wide film was cropped at the sides");
+            require(whole(show(0,h-bar,1))&&whole(show(0,h-bar,60)),"one-sided darkness was taken for bars");
+            require(show(bar,h-bar,60).h>1080&&video_fit_screen(w+16,h,1,1920,1080).h==1080,"another picture size kept the zoom");
+        }
+    });
     test("odd-sized low-bit HDR retains tone mapping and last row", [] {
         Source s(17,9,true,6); s.fill(512,512,512); VideoFrame f; f.colors=YuvColors::Hdr10;
         require(pack_video_yuv(s.view(),f),"odd HDR rejected");

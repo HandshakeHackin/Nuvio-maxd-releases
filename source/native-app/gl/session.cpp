@@ -823,7 +823,7 @@ void Session::refresh_settings()
         settings.rows[kLibrarySource].help += sx::i18n::tr(" Tracker unavailable. Using Nuvio Library until it reconnects.");
     if (jstr(tracking_status_, "progressPreferred", "nuvio") != progress_source)
         settings.rows[kServer].help += sx::i18n::tr(" Tracker unavailable. Using Nuvio Sync until it reconnects.");
-    const char* display_labels[] = {sx::i18n::tr("Follow PS5"), "1080p", "1440p", "4K"};
+    const char* display_labels[] = {sx::i18n::tr("Follow PS5"), "1080p", "1440p", "4K", "Ultrawide"};
     set(kDisplay, Kind::value, sx::i18n::tr("Display output"), display_labels[display_output_preference(prefs_.display_output) + 1],
         sx::i18n::tr("Follow the PS5's output resolution, or choose an override. Close and reopen Nuvio Max'd to apply a change."));
     set(kHdr, Kind::value, i18n::tr("HDR playback"), prefs_.native_hdr ? (prefs_.auto_hdr_fallback ? sx::i18n::tr("Auto (HDR or SDR fallback)") : sx::i18n::tr("Require native HDR10")) : sx::i18n::tr("Convert HDR to SDR"),
@@ -1056,9 +1056,9 @@ void Session::settings_activate(int row)
         tracking_source_menu(true);
         break;
     case kDisplay:
-        open_dropdown(sx::i18n::tr("Display output"), {sx::i18n::tr("Follow PS5"), "1080p", "1440p", "4K"},
+        open_dropdown(sx::i18n::tr("Display output"), {sx::i18n::tr("Follow PS5"), "1080p", "1440p", "4K", "Ultrawide"},
                       display_output_preference(prefs_.display_output) + 1, [this](int i) {
-            if (i < 0 || i > 3) return;
+            if (i < 0 || i > 4) return;
             prefs_.display_output = display_output_preference_name(i - 1);
             save_prefs();
             cue(hui::audio::Cue::saved);

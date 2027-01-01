@@ -758,8 +758,8 @@ void Shell::draw(hui::gfx::DrawList &list, hui::gfx::BackdropSpec &backdrop) con
                 list.rounded_rect({0, 0, theme::kScreenW, theme::kScreenH}, 0, hui::gfx::Color::rgb(0x000000));
             if (s_.video_texture != 0 && !s_.video_hdr)
             {
-                const VideoRect rect = video_fit(s_.video_w, s_.video_h, s_.video_sar,
-                                                theme::kScreenW, theme::kScreenH);
+                const VideoRect rect = video_fit_screen(s_.video_w, s_.video_h, s_.video_sar,
+                                                       theme::kScreenW, theme::kScreenH);
                 list.image(s_.video_texture, {rect.x, rect.y, rect.w, rect.h},
                            hui::gfx::kFullUv, hui::gfx::Color::rgb(0xffffff));
             }

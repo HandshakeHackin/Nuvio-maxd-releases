@@ -894,6 +894,7 @@ void Session::upload_video(bool reuse_picture)
         say(error + sx::i18n::tr(". Try another stream."), 10.0);
         return;
     }
+    video_bars_update(*pic);
     if (!video_texture || pic->w != video_w || pic->h != video_h)
     {
         dlog("player: presenting %dx%d at native resolution via GPU (%s%s); sample aspect %.4f",

@@ -75,9 +75,9 @@ int main() {
                display_output_preference("invalid") == -1,
                "missing or invalid new preference uses the automatic migration default");
         expect(display_output_preference("1080p") == 0 && display_output_preference("1440p") == 1 &&
-               display_output_preference("2160p") == 2,
+               display_output_preference("2160p") == 2 && display_output_preference("ultrawide") == 3,
                "only explicit new manual preference strings select manual output modes");
-        for (int preference = -1; preference < 3; ++preference)
+        for (int preference = -1; preference < 4; ++preference)
             expect(display_output_preference(display_output_preference_name(preference)) == preference,
                    "stored automatic and manual preferences round-trip without index migration ambiguity");
         expect(std::string(display_output_preference_name(99)) == "ps5",
@@ -111,7 +111,7 @@ int main() {
         output = display_output_select(-1);
         expect(output.width == 1920 && output.fallback && calls == "OQC",
                "empty full resolution fails safely instead of substituting cropped pane geometry");
-        reset(3840, 1440);
+        reset(3840, 2400);
         output = display_output_select(-1);
         expect(output.width == 1920 && output.height == 1080 && output.fallback &&
                std::string(output.fallback_reason) == "unsupported_resolution",
@@ -152,6 +152,32 @@ int main() {
         output = display_output_select(99);
         expect(output.width == 2560 && output.automatic && !output.fallback,
                "invalid in-memory mode follows the console without out-of-bounds indexing");
+        struct Shape { uint32_t width, height; int surface; };
+        for (const auto& shape : {Shape{3840, 1607, 2160}, Shape{3440, 1440, 2160}, Shape{2560, 1080, 1440}, Shape{1920, 804, 1080}}) {
+            for (int preference : {-1, 3}) {
+                reset(shape.width, shape.height);
+                output = display_output_select(preference);
+                expect(output.height == shape.surface && output.width * 9 == output.height * 16 && !output.fallback && output.automatic &&
+                       output.ultrawide_aspect == float(shape.width) / float(shape.height),
+                       "an ultrawide output is followed with a surface at least as wide as the screen");
+            }
+            for (int preference : {0, 1, 2}) {
+                reset(shape.width, shape.height);
+                output = display_output_select(preference);
+                expect(output.height == heights[preference] && output.ultrawide_aspect == 0.0f,
+                       "a forced 16:9 resolution is not stretched to an ultrawide screen");
+            }
+        }
+        for (int mode = 0; mode < 3; ++mode) {
+            reset(uint32_t(widths[mode]), uint32_t(heights[mode]));
+            expect(display_output_select(-1).ultrawide_aspect == 0.0f, "a normal TV keeps the plain fit");
+            output = display_output_select(3);
+            expect(output.height == heights[mode] && !output.fallback && output.ultrawide_aspect > 2.38f && output.ultrawide_aspect < 2.39f,
+                   "Ultrawide fills the screen even when the console sends a 16:9 picture");
+        }
+        reset(3840, 1607); query_result = -88;
+        expect(display_output_select(-1).ultrawide_aspect == 0.0f && display_output_select(3).ultrawide_aspect > 2.38f,
+               "a failed query is never taken for an ultrawide screen unless it was chosen");
         expect(!bad_arguments, "all real helper calls use the observed VideoOut open/query/close ABI");
         std::cout << "PS5 display output: " << checks << " display output selection and probe-lifecycle assertions\n";
         return 0;

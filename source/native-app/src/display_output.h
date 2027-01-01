@@ -7,8 +7,10 @@
 #include <cstdint>
 #include <string_view>
 
-// -1 follows the console; 0/1/2 explicitly request 1080p/1440p/2160p.
+// -1 follows the console; 0/1/2 explicitly request 1080p/1440p/2160p; 3 treats
+// the screen as ultrawide even when the console reports another shape.
 constexpr int kDisplayOutputAutomatic = -1;
+constexpr int kDisplayOutputUltrawide = 3;
 int display_output_preference(std::string_view stored);
 const char* display_output_preference_name(int preference);
 
@@ -23,6 +25,8 @@ struct DisplayOutputSelection {
     // A failed close cannot safely be followed by a second VideoOut open.
     bool safe_to_open = true;
     const char* fallback_reason = "none";
+    // Width/height of the ultrawide screen to fill; zero for a normal 16:9 picture.
+    float ultrawide_aspect = 0.0f;
 };
 
 // Call once before EGL initialization. The native probe only opens, reads and
