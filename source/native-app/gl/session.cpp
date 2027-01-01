@@ -1,6 +1,7 @@
 #include "../ui/i18n.hpp"
 #include "start_page.hpp"
 #include "../src/subtitle_size.hpp"
+#include "../src/subtitle_position.hpp"
 // The session's core: setup, the account, addons, the library, settings, the
 // pop-ups and the artwork. The Board, Discover and Library are session_browse.cpp,
 // a title's page is session_detail.cpp.
@@ -98,6 +99,7 @@ enum SettingIndex
     kDownloadsEnable,kDownloadsOpen,kDownloadsLimit,
     kControllerButtons,kKeyboardSettings,
     kConnectionHealth,kSmartRecovery,kLiveTimeshift,
+    kSubPosition,
     kSettingCount
 };
 
@@ -867,6 +869,7 @@ void Session::refresh_settings()
         sx::i18n::tr("Preferred order, for example \"gre, eng\"."));
     set(kAutoSubs, Kind::toggle, sx::i18n::tr("Subtitles on automatically"), "", sx::i18n::tr("Prefer matching subtitles inside the video file. Use addon subtitles when the file has no matching track."),
         prefs_.auto_subtitles);
+    set(kSubPosition, Kind::value, sx::i18n::tr("Subtitle position"), i18n::tr(subtitle_position::labels[subtitle_position::normalize(prefs_.subtitle_style.position)]), i18n::tr("Move subtitles lower or higher. Saved for this profile."));
     set(kSubSize, Kind::value, sx::i18n::tr("Subtitle size"), size_label(prefs_.sub_size), sx::i18n::tr("How large subtitles are drawn over the video."));
     static const char* fonts[]={sx::i18n::tr("Regular"), sx::i18n::tr("Bold"), sx::i18n::tr("Display")};
     static const char* colours[]={sx::i18n::tr("White"), sx::i18n::tr("Yellow"), sx::i18n::tr("Cyan")};
@@ -875,7 +878,7 @@ void Session::refresh_settings()
     set(kSubColour, Kind::value, sx::i18n::tr("Subtitle colour"), colours[prefs_.subtitle_style.colour], sx::i18n::tr("Choose a colour that is comfortable to read."));
     set(kSubEffect, Kind::value, sx::i18n::tr("Subtitle effect"), effects[prefs_.subtitle_style.effect], sx::i18n::tr("Add an outline or shadow to separate text from the picture."));
     set(kSubBackground, Kind::value, sx::i18n::tr("Subtitle background"), std::to_string(prefs_.subtitle_style.background)+"%", sx::i18n::tr("Choose the opacity behind subtitle text."));
-    for(int i : {kSubSize,kSubFont,kSubColour,kSubEffect,kSubBackground}) settings.rows[i].subtitle_preview=true;
+    for(int i : {kSubSize,kSubFont,kSubColour,kSubEffect,kSubBackground,kSubPosition}) settings.rows[i].subtitle_preview=true;
     set(kSeek, Kind::value, sx::i18n::tr("D-pad seek interval"), std::to_string(prefs_.seek_seconds)+" s", sx::i18n::tr("How far Left and Right skip during playback."));
     set(kShoulderSeek, Kind::value, sx::i18n::tr("L1 / R1 seek interval"), std::to_string(prefs_.shoulder_seek_seconds)+" s", sx::i18n::tr("How far the shoulder buttons skip during playback."));
     set(kCountdown, Kind::value, sx::i18n::tr("Next-episode countdown"), std::to_string(prefs_.next_episode_seconds)+" s", sx::i18n::tr("Countdown during credits or when an episode ends, once a matching stream is ready. Pause or buffering holds the countdown; Circle cancels it."));
@@ -916,7 +919,7 @@ void Session::refresh_settings()
     group("Account & Services", {kAccount,kProfiles,kTracking,kLibrarySource,kConnectedServices,kServer,kMediaServers,kAgeRatingCountry});
     group("Video", {kDisplay,kRefresh,kHdr,kPlaybackEngine});
     group("Audio", {kAudioMode,kAudioOutput,kAudioLangs,kAudioGain,kAudioDelay,kNightMode,kLfeMix});
-    group("Subtitles", {kSubLangs,kAutoSubs,kSubSize,kSubFont,kSubColour,kSubEffect,kSubBackground,kSubtitleDelay,kSubtitleAutoSync});
+    group("Subtitles", {kSubLangs,kAutoSubs,kSubSize,kSubFont,kSubColour,kSubEffect,kSubBackground,kSubPosition,kSubtitleDelay,kSubtitleAutoSync});
     group("Playback", {kSeek, kShoulderSeek, kCountdown, kAutoplay, kSkipSegments, kReadAhead, kChapterSkip, kTrailerLanguage});
     group("Appearance & Lighting", {kReducedMotion,kHighContrast,kUiSounds,kCalmBackgrounds,kConsoleLights});
     set(kSourceOptions,Kind::action,sx::i18n::tr("Source preferences"),sx::i18n::tr("Quality, language and checks"),sx::i18n::tr("Rank sources using advertised metadata. Filter likely samples, wrong episodes, quality, size and HDR. Unknown metadata remains available. Preferences belong to this profile."));
@@ -1295,6 +1298,9 @@ void Session::settings_activate(int row)
         prefs_.auto_subtitles = !prefs_.auto_subtitles;
         save_prefs();
         cue(hui::audio::Cue::toggle);
+        break;
+    case kSubPosition:
+        subtitle_position_menu(false);
         break;
     case kSubSize:
     {

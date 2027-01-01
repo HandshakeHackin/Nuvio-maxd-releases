@@ -834,6 +834,17 @@
     "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "Clavier de recherche : ordre ABC latin et raccourcis personnalisés par profil.",
     "SIMKL: restore resume, Next Up and library posters.": "SIMKL : rétablir la reprise, l’épisode suivant et les affiches de la bibliothèque.",
     "Trailers: prefer compatible video files and offer an official YouTube phone link.": "Bandes-annonces : privilégier les fichiers compatibles et proposer un lien YouTube officiel sur téléphone.",
-    "Includes download queues, interruption recovery and saved offline subtitles.": "Comprend les files de téléchargements, leur reprise après interruption et les sous-titres hors ligne."
+    "Includes download queues, interruption recovery and saved offline subtitles.": "Comprend les files de téléchargements, leur reprise après interruption et les sous-titres hors ligne.",
+    "Subtitle position": "Position des sous-titres",
+    "Lowest": "Tout en bas",
+    "Lower": "Plus bas",
+    "Higher": "Plus haut",
+    "Highest": "Tout en haut",
+    "Position": "Position",
+    "Move subtitles lower or higher. Saved for this profile.": "Déplace les sous-titres vers le bas ou le haut. Enregistré pour ce profil.",
+    "Could not save subtitle position.": "Impossible d’enregistrer la position des sous-titres.",
+    "Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.": "Limite les vidéos enregistrées de ce profil. Ne réserve ni n’agrandit le stockage PS5. Les téléchargements existants ne sont jamais supprimés automatiquement.",
+    "Could not read the app's available download storage. Open Diagnostic summary for details.": "Impossible de lire l’espace de téléchargement disponible de l’application. Consultez le résumé du diagnostic.",
+    "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.": "Espace de téléchargement insuffisant dans l’application. Choisissez une vidéo plus petite ; augmenter la limite du profil n’alloue pas plus d’espace."
   }
 }

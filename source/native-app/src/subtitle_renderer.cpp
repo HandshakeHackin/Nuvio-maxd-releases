@@ -1,4 +1,5 @@
 #include "../src/subtitle_size.hpp"
+#include "subtitle_position.hpp"
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "subtitle_renderer.h"
 #include "util.h"
@@ -274,7 +275,7 @@ void SubtitleRenderer::seek() {
     }
     d_->last_id=-1; ++d_->generation;
 }
-SubtitleOverlay SubtitleRenderer::render(int id,double seconds,int vw,int vh,double sar,float lift,int font,int colour,int effect,int background,int size,double embedded_seconds) {
+SubtitleOverlay SubtitleRenderer::render(int id,double seconds,int vw,int vh,double sar,float lift,int font,int colour,int effect,int background,int size,double embedded_seconds,int position) {
     std::lock_guard<std::mutex> lock(d_->mutex);
 #ifdef NUVIO_SUBTITLE_TEST_HOOK
     extern void subtitle_render_test_boundary();
@@ -285,7 +286,8 @@ SubtitleOverlay SubtitleRenderer::render(int id,double seconds,int vw,int vh,dou
     auto it=d_->tracks.find(id);
     if(it==d_->tracks.end() || !d_->renderer) { out.changed=d_->last_id!=id || d_->last_had_pixels; d_->last_id=id; d_->last_had_pixels=false; return out; }
     auto& t=it->second; out.supported=t.ass || t.bitmap;
-    const int style=font+colour*4+effect*16+background*64+size*8192;
+    position=subtitle_position::normalize(position);
+    const int style=font+colour*4+effect*16+background*64+size*8192+position*65536;
     if(!out.supported) return out;
     if(id==d_->last_id && seconds==d_->last_time && lift==d_->last_lift && d_->generation==d_->last_generation && style==d_->last_style) return out;
     std::vector<Tile> tiles;
@@ -328,6 +330,14 @@ SubtitleOverlay SubtitleRenderer::render(int id,double seconds,int vw,int vh,dou
             for(int y=0;y<tile.h;++y) for(int x=0;x<tile.w;++x)
                 memcpy(tile.rgba.data()+(size_t(y)*tile.w+x)*4,src.rgba.data()+(size_t(y*src.h/tile.h)*src.w+x*src.w/tile.w)*4,4);
             tiles.push_back(std::move(tile));
+        }
+    }
+    if(subtitle_position::offset(position)!=0) {
+        int64_t top=H,bottom=0;bool any=false;
+        for(const auto& tile:tiles){top=std::min(top,int64_t(tile.y));bottom=std::max(bottom,int64_t(tile.y)+tile.h);any=true;}
+        if(any && ((!t.authored&&!t.bitmap) || top>H/2)) {
+            const int shift=subtitle_position::translation(top,bottom,position,H);
+            for(auto& tile:tiles)tile.y+=shift;
         }
     }
     int x0=W,y0=H,x1=0,y1=0;

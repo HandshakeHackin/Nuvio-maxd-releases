@@ -1,5 +1,6 @@
 #include "../ui/i18n.hpp"
 #include "../src/subtitle_size.hpp"
+#include "../src/subtitle_position.hpp"
 #include "settings.hpp"
 #include "i18n.hpp"
 #include "player.hpp"
@@ -143,7 +144,7 @@ void Settings::draw_help(hui::gfx::DrawList &list, const SettingRow &row) const
         const float size=subtitle_size::height(content_->subtitle_size);
         // Keep the larger preview at its real size without covering the help text.
         const char* sample=size>60 ? sx::i18n::tr("Subtitles") : sx::i18n::tr("Your subtitles look like this.");
-        draw_subtitle_block(list,env_.fonts,sample,content_->subtitle_style,size,kHelp.cx(),kHelp.y+510,kHelp.w-90);
+        draw_subtitle_block(list,env_.fonts,sample,content_->subtitle_style,size,kHelp.cx(),kHelp.y+510+subtitle_position::offset(content_->subtitle_style.position)*.5f,kHelp.w-90);
     }
     const char *verb = row.kind == SettingRow::Kind::toggle ? sx::i18n::tr("Switch") : row.kind == SettingRow::Kind::action ? sx::i18n::tr("Open") : sx::i18n::tr("Change");
     const float hint_y=kHelp.y+kHelp.h-62.0f;

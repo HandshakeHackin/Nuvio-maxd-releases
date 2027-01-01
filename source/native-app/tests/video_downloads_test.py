@@ -316,7 +316,7 @@ class Downloads(unittest.TestCase):
         self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), VIDEO)
         r, log = self.call_storage('reserved', 1001, **self.args(id='b'*32))
         self.assertFalse(r['ok'])
-        self.assertEqual(r['error'], 'Not enough free storage for this download.')
+        self.assertEqual(r['error'], "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.")
         self.assertIn('storage_check stage=insufficient', log)
         self.assertEqual((self.library/('a'*32+'.video')).read_bytes(), VIDEO)
 
@@ -334,7 +334,7 @@ class Downloads(unittest.TestCase):
                 self.assertNotIn('Not enough free storage', r['error'])
                 self.assertIn('[downloads] storage_query stage=query errno=1', log)
             else:
-                self.assertEqual(r['error'], 'Not enough free storage for this download.')
+                self.assertEqual(r['error'], "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.")
                 self.assertIn('storage_check stage=insufficient available_bytes=0', log)
         self.assertTrue(self.call(**self.args(action='decode'))['ok'])
 

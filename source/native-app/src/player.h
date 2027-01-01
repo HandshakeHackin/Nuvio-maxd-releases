@@ -106,7 +106,7 @@ public:
     bool set_audio_gain(int percent);
     void set_audio_delay(double seconds);
     double video_sync_offset() const { return vlc_ ? 0 : audio_delay_.load(); }
-	void select_embedded_subtitle(int stream, double delay) { if(vlc_) vlc_->select_subtitle(stream,delay); }
+	void select_embedded_subtitle(int stream, double delay, int position=2) { if(vlc_) vlc_->select_subtitle(stream,delay,position); }
 
 	// Text and bitmap subtitles inside the file (SRT/ASS/WebVTT/mov_text).
 	std::vector<Track> subtitle_tracks() const;

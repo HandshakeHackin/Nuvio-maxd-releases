@@ -1,5 +1,6 @@
 #include "../ui/i18n.hpp"
 #include "../src/subtitle_size.hpp"
+#include "../src/subtitle_position.hpp"
 #include "player.hpp"
 
 #include "cards.hpp"
@@ -92,7 +93,7 @@ void PlayerUi::draw_subtitle(hui::gfx::DrawList &list) const
     if(state.subtitle_texture) { list.image(state.subtitle_texture,{state.subtitle_rect.x,state.subtitle_rect.y,state.subtitle_rect.w,state.subtitle_rect.h},{0,0,1,1},Color::rgb(0xffffff)); return; }
     const float size=subtitle_size::height(state.sub_size);
     const float raise=150.0f*tween::smoothstep(controls_.value);
-    draw_subtitle_block(list,env_.fonts,state.line,state.subtitle_style,size,theme::kScreenW*0.5f,960.0f-raise,1640.0f);
+    draw_subtitle_block(list,env_.fonts,state.line,state.subtitle_style,size,theme::kScreenW*0.5f,subtitle_position::baseline(960.0f,raise,size,state.subtitle_style.position),1640.0f);
 }
 
 void PlayerUi::draw_controls(hui::gfx::DrawList &list, float amount) const

@@ -261,14 +261,14 @@ bool space(const std::string &p,uint64_t needed,std::string* error=nullptr,Diagn
  const auto free=info.available;
  if(report){const auto policy=report->policy;*report=info.diagnostic;report->required=needed;report->policy=policy;}
  if(!free) {
-  if(error)*error="Could not finish the download. Check storage and choose the source again.";
+  if(error)*error="Could not read the app's available download storage. Open Diagnostic summary for details.";
   return false;
  }
  if(needed>UINT64_MAX-reserve || *free<needed+reserve) {
   if(report && report->step==Step::none)report->step=Step::storage_insufficient;
   download_log("[downloads] storage_check stage=insufficient available_bytes=%llu required_bytes=%llu reserve_bytes=%llu",
    (unsigned long long)*free,(unsigned long long)needed,(unsigned long long)reserve);
-  if(error)*error="Not enough free storage for this download.";
+  if(error)*error="Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.";
   return false;
  }
  return true;

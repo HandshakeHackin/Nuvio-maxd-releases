@@ -20,15 +20,14 @@ Nuvio Max'd runs directly on a jailbroken PS5. Sign in with your phone or use
 Guest mode, then browse your library, addons, TV playlists and media servers.
 No companion PC app is required.
 
-## Test build: 1.0.1.19
+## Test build: 1.0.1.20 candidate
 
-- **Download storage:** possible #37 fix for the storage API lookup failure.
-- **On-screen diagnostics:** select a failed download → Diagnostic summary.
+- **Downloads:** retains the possible #37 storage lookup fix.
+- **Storage:** requests a smaller 512 MiB default reservation (#38).
+- **Subtitles:** move captions lower or higher, saved per profile (#40).
 
-Queues, recovery, offline subtitles and the blinking Search cursor are included.
-[Download the test ZIP](https://raw.githubusercontent.com/HandshakeHackin/Nuvio-maxd-releases/refs/heads/builds/v1.0.1.19/test-builds/issue37-native-imports-1a0d03e/PPSA99288.zip). Host checks and native packaging passed; PS5 confirmation remains pending.
-[Test checklist](source/native-app/TESTING-ISSUE37-NATIVE-IMPORTS.md).
-[Previous 1.0.1.18 test](https://github.com/HandshakeHackin/Nuvio-maxd-releases/tree/builds/v1.0.1.18/test-builds/issue37-module-loader-da96147).
+Native packaging and host checks are in progress. Console results are unconfirmed.
+[Test checklist](source/native-app/TESTING-ISSUES37-38-40.md). Existing storage may not shrink; the download limit does not expand it. Try a video under 200 MiB on a fresh allocation.
 Official downloads remain **1.0.1.11**.
 
 ## What's new

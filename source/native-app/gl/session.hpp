@@ -801,6 +801,8 @@ class Session
     void watch_build_menu();
     void watch_options(int selected=0);
     void watch_style();
+    void subtitle_position_menu(bool in_player=false);
+    bool subtitle_position_save(int position);
     void watch_sources();
     double source_switch_position_ = -1;
     unsigned playback_file_request_=0;

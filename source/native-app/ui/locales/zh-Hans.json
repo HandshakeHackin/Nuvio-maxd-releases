@@ -834,6 +834,17 @@
     "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "搜索键盘：拉丁字母ABC顺序和每个个人资料独立的快捷键。",
     "SIMKL: restore resume, Next Up and library posters.": "SIMKL：恢复续播、下一集和媒体库海报。",
     "Trailers: prefer compatible video files and offer an official YouTube phone link.": "预告片：优先选择兼容的视频文件，并提供手机观看的官方YouTube链接。",
-    "Includes download queues, interruption recovery and saved offline subtitles.": "包含下载队列、中断恢复和离线字幕。"
+    "Includes download queues, interruption recovery and saved offline subtitles.": "包含下载队列、中断恢复和离线字幕。",
+    "Subtitle position": "字幕位置",
+    "Lowest": "最低",
+    "Lower": "较低",
+    "Higher": "较高",
+    "Highest": "最高",
+    "Position": "位置",
+    "Move subtitles lower or higher. Saved for this profile.": "将字幕下移或上移。按个人资料保存。",
+    "Could not save subtitle position.": "无法保存字幕位置。",
+    "Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.": "限制此个人资料保存的视频大小。不会预留或扩展 PS5 存储空间，也不会自动删除现有下载。",
+    "Could not read the app's available download storage. Open Diagnostic summary for details.": "无法读取应用可用的下载空间。请打开诊断摘要查看详情。",
+    "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.": "应用下载空间不足。请选择较小的视频；提高个人资料上限不会分配更多空间。"
   }
 }

@@ -1751,6 +1751,17 @@
     "saved",
     "then choose Copy text on your phone",
     "timed out",
-    "{count} countries selected"
+    "{count} countries selected",
+    "Subtitle position",
+    "Lowest",
+    "Lower",
+    "Higher",
+    "Highest",
+    "Position",
+    "Move subtitles lower or higher. Saved for this profile.",
+    "Could not save subtitle position.",
+    "Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.",
+    "Could not read the app's available download storage. Open Diagnostic summary for details.",
+    "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space."
   ]
 }

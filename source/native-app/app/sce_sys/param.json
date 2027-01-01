@@ -15,8 +15,8 @@
   "conceptId": "99288",
   "contentBadgeType": 1,
   "contentId": "UP9000-PPSA99288_00-NUVIOPS5NAT00001",
-  "contentVersion": "07.001.019",
-  "downloadDataSize": 16384,
+  "contentVersion": "07.001.020",
+  "downloadDataSize": 512,
   "gameIntent": {
     "permittedIntents": [
       {

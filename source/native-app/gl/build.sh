@@ -107,8 +107,8 @@ for f in "$EVO/media/src/evo_vdec_ffmpeg.c" "$EVO/media/src/evo_vdec_native.c" \
     objs+=("$o")
 done
 # VLC's private C bridge and static module table share the exact core headers.
-vlc_flags=(-O2 -fPIC -DHAVE_CONFIG_H -I"$VLC_BUILD" -I"$VLC_SRC/include" -I"$SDK/target/user/homebrew/include" -I"$ROOT/src")
-for f in "$ROOT/src/vlc_picture_memory.c" "$ROOT/src/vlc_colour.c" "$ROOT/third_party/vlc/modules/ps5vdec.c" \
+vlc_flags=(-O2 -fPIC -DHAVE_CONFIG_H -I"$VLC_BUILD" -I"$VLC_SRC/include" -I"$VLC_SRC/lib" -I"$SDK/target/user/homebrew/include" -I"$ROOT/src")
+for f in "$ROOT/src/vlc_picture_memory.c" "$ROOT/src/vlc_colour.c" "$ROOT/src/vlc_subtitle_position.c" "$ROOT/third_party/vlc/modules/ps5vdec.c" \
          "$ROOT/third_party/vlc/compat/vlc_missing.c" "$ROOT/third_party/vlc/compat/vlc_search.c" "$VLC_STATIC/static_modules.c"; do
     o="$B/obj/vlc_$(basename "$f").o"
     "$CC" -std=gnu11 "${vlc_flags[@]}" -c "$f" -o "$o"

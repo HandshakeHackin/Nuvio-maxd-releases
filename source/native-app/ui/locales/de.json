@@ -1741,6 +1741,17 @@
     "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "Suchbildschirm-Tastatur: lateinische ABC-Reihenfolge und eigene Tastenkürzel pro Profil.",
     "SIMKL: restore resume, Next Up and library posters.": "SIMKL: Wiedergabefortschritt, nächste Folgen und Bibliotheksposter wiederherstellen.",
     "Trailers: prefer compatible video files and offer an official YouTube phone link.": "Trailer: passende Videodateien bevorzugen und einen offiziellen YouTube-Link fürs Handy anbieten.",
-    "Includes download queues, interruption recovery and saved offline subtitles.": "Mit Download-Warteschlange, Wiederaufnahme unterbrochener Downloads und gespeicherten Offline-Untertiteln."
+    "Includes download queues, interruption recovery and saved offline subtitles.": "Mit Download-Warteschlange, Wiederaufnahme unterbrochener Downloads und gespeicherten Offline-Untertiteln.",
+    "Subtitle position": "Untertitelposition",
+    "Lowest": "Ganz unten",
+    "Lower": "Tiefer",
+    "Higher": "Höher",
+    "Highest": "Ganz oben",
+    "Position": "Position",
+    "Move subtitles lower or higher. Saved for this profile.": "Untertitel tiefer oder höher anzeigen. Wird für dieses Profil gespeichert.",
+    "Could not save subtitle position.": "Untertitelposition konnte nicht gespeichert werden.",
+    "Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.": "Begrenzt gespeicherte Videos dieses Profils. Reserviert oder erweitert keinen PS5-Speicher. Vorhandene Downloads werden nie automatisch entfernt.",
+    "Could not read the app's available download storage. Open Diagnostic summary for details.": "Verfügbarer Download-Speicher der App konnte nicht gelesen werden. Details stehen in der Diagnoseübersicht.",
+    "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.": "Nicht genug Platz im Download-Speicher der App. Wähle ein kleineres Video; ein höheres Profillimit schafft keinen Speicherplatz."
   }
 }

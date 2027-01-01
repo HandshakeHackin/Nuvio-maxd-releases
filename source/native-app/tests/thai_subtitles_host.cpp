@@ -54,6 +54,34 @@ int main(int argc,char** argv) {
   FontLog log;SubtitleRenderer r;r.configure(argv[1]);require(r.external(-2,ass("{\\pos(400,200)\\fnArial}"+thai+" English Ελληνικά Русский"),"und"),"ASS rejected");
   auto image=r.render(-2,2,1920,1080,1,0);require(image.w>50&&image.y<250,"positioned ASS lost");log.check();
  });
+ test("live vertical position moves complete multiline text without clipping or changing pixels",[&]{
+  SubtitleRenderer r;r.configure(argv[1]);require(r.external(-2,"1\n00:00:01,000 --> 00:00:03,000\nLine one\nLine two\n","eng"),"SRT rejected");
+  const auto draw=[&](int position,float lift=0){return r.render(-2,2,1920,1080,1,lift,1,0,1,0,1,std::numeric_limits<double>::quiet_NaN(),position);};
+  auto original=draw(2);require(original.w>0&&original.h>0,"empty default");
+  require(!draw(2).changed,"same timestamp should reuse cache");
+  auto low=draw(0),high=draw(4);
+  require(low.changed&&high.changed&&low.y>original.y&&high.y<original.y,"position did not apply live");
+  require(low.w==original.w&&low.h==original.h&&low.rgba==original.rgba&&high.rgba==original.rgba,"position clipped or restyled text");
+  require(low.y>=24&&low.y+low.h<=1056&&high.y>=24,"caption left safe frame");
+  require(draw(0,125).y<low.y,"controls no longer lift subtitles");
+  auto reset=draw(2);require(reset.y==original.y,"default position did not restore");
+ });
+ test("authored top-positioned ASS remains intact",[&]{
+  SubtitleRenderer r;r.configure(argv[1]);require(r.external(-2,ass("{\\pos(400,200)}Hello"),"eng"),"ASS rejected");
+  auto original=r.render(-2,2,1920,1080,1,0);
+  for(int position=0;position<5;++position){auto image=r.render(-2,2,1920,1080,1,0,1,0,1,0,1,std::numeric_limits<double>::quiet_NaN(),position);if(image.changed)require(image.y==original.y&&image.rgba==original.rgba,"top ASS layout changed");}
+ });
+ test("bitmap captions support the same live position offsets",[&]{
+  SubtitleRenderer r;r.configure(argv[1]);auto* p=avcodec_parameters_alloc();p->codec_id=AV_CODEC_ID_HDMV_PGS_SUBTITLE;p->width=1920;p->height=1080;r.add_track(4,p,"eng");avcodec_parameters_free(&p);
+  std::vector<uint8_t> pixels(120*30,1);std::array<uint32_t,256> palette{};palette[1]=0xffffffff;
+  AVSubtitleRect rect{};rect.type=SUBTITLE_BITMAP;rect.x=800;rect.y=920;rect.w=120;rect.h=30;rect.nb_colors=2;rect.linesize[0]=120;rect.data[0]=pixels.data();rect.data[1]=reinterpret_cast<uint8_t*>(palette.data());
+  AVSubtitleRect* rows[]={&rect};AVSubtitle sub{};sub.num_rects=1;sub.rects=rows;sub.end_display_time=3000;AVPacket packet{};r.packet(4,&packet,1,3,&sub);
+  auto original=r.render(4,2,1920,1080,1,0);
+  auto low=r.render(4,2,1920,1080,1,0,1,0,1,0,1,std::numeric_limits<double>::quiet_NaN(),0);
+  auto high=r.render(4,2,1920,1080,1,0,1,0,1,0,1,std::numeric_limits<double>::quiet_NaN(),4);
+  require(original.w>0&&low.y>original.y&&high.y<original.y,"bitmap position did not move");
+  require(original.rgba==low.rgba&&original.rgba==high.rgba,"bitmap pixels changed");
+ });
  test("VLC font options render generic ASS without system font services",[&]{
   auto options=subtitle_fonts::vlc_options();const std::string prefix=":freetype-font=/app0/fonts/";require(options[0].starts_with(prefix),"unexpected font option");
   const auto path=std::string(argv[1])+"/"+options[0].substr(prefix.size());require(options[2]==":ssa-fontsdir=/app0/fonts","bundled ASS font directory missing");

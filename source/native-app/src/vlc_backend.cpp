@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "vlc_backend.h"
 #include "subtitle_fonts.hpp"
+#include "subtitle_position.hpp"
 #include "pcm_out.h"
 #include "util.h"
 #include "vlc_colour.h"
@@ -23,6 +24,7 @@
 #ifdef NUVIO_VLC_STATIC
 #include "hwdec_ps5.h"
 extern "C" void nuvio_vlc_static_anchor();
+extern "C" int nuvio_vlc_set_subtitle_margin(libvlc_media_player_t*,int);
 extern "C" int nuvio_vlc_track_default(libvlc_media_t *, int);
 extern "C" void vlc_ps5_vdec_prepare();
 static std::atomic<bool> vlc_hw_failed{false};
@@ -75,6 +77,8 @@ struct VlcBackend::Impl {
     int restore_audio = -1, restore_sub = -2;
     int64_t sub_delay = INT64_MIN, applied_audio_delay=0;
     double logged_at = 0, video_wait_since = 0;
+    double subtitle_margin_retry_at=0;
+    int subtitle_margin=10000;
     void fail(const char *why) {
         std::lock_guard<std::mutex> lock(mutex);
         failure = why;
@@ -426,6 +430,7 @@ bool VlcBackend::open(const Options &o) {
     d_ = std::make_unique<Impl>();
     auto &s = *d_;
     s.options = o;
+    s.subtitle_margin=10000;s.subtitle_margin_retry_at=0;
     s.pcm.set_gain(o.gain_percent);
     s.pcm.set_night_mode(o.night_mode);
     s.stream_serial = nuvio_vlc_stream_begin();
@@ -467,6 +472,7 @@ bool VlcBackend::open(const Options &o) {
     option(":adaptive-use-access=1");
     option(":nuvio-stream-serial=" + std::to_string(s.stream_serial));
     option(":sub-track=-1");
+    option(":sub-margin="+std::to_string(subtitle_position::vlc_margin(o.subtitle_position)));
     option(":network-caching=2000");
     option(":file-caching=500");
     if (o.start > 0)
@@ -751,11 +757,21 @@ void VlcBackend::select_audio(int s) {
         if(libvlc_media_player_is_seekable(d_->player))seek(at);
     }
 }
-void VlcBackend::select_subtitle(int s, double delay) {
+void VlcBackend::select_subtitle(int s, double delay, int position) {
+    d_->options.subtitle_position=subtitle_position::normalize(position);
     d_->options.subtitle = s;
     d_->options.subtitle_delay = std::isfinite(delay) ? delay : 0;
     d_->restore_sub=-2; // a newer manual choice (including Off) supersedes startup restore
     if (!d_->player)return;
+#ifdef NUVIO_VLC_STATIC
+    const int margin=subtitle_position::vlc_margin(d_->options.subtitle_position);
+    const double now=now_seconds();
+    if(margin!=d_->subtitle_margin || now>=d_->subtitle_margin_retry_at) {
+        d_->subtitle_margin=margin;d_->subtitle_margin_retry_at=now+.5;
+        // Replacement vouts after seeking/adaptive switches inherit and refresh.
+        nuvio_vlc_set_subtitle_margin(d_->player,margin);
+    }
+#endif
     if (s != d_->selected_sub || s!=libvlc_video_get_spu(d_->player)) {
         const double at = position();
         if (libvlc_video_set_spu(d_->player, s) == 0) {
@@ -893,7 +909,7 @@ int VlcBackend::audio_stream() const {
 void VlcBackend::select_audio(int) {}
 void VlcBackend::set_audio_gain(int) {}
 void VlcBackend::set_audio_delay(double) {}
-void VlcBackend::select_subtitle(int, double) {}
+void VlcBackend::select_subtitle(int, double, int) {}
 std::string VlcBackend::audio_output() const {
     return "unavailable";
 }

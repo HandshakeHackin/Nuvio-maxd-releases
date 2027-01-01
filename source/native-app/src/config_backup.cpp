@@ -66,7 +66,7 @@ Json project(const Json &j, const char *file) {
   if (std::string(file) == "profile-settings.json") {
     for (const auto *k :
          {"extra_addons", "provider_enabled", "provider_settings",
-          "subtitle_languages", "audio_languages", "auto_subtitles",
+          "subtitle_languages", "audio_languages", "auto_subtitles", "subtitle_position",
           "source_preferences", "sports_hub", "age_rating_country", "start_page", "top_navigation", "search_keyboard_language", "search_keyboard", "controller_button_mappings"})
       if (j.contains(k))
         out[k] = j[k];
@@ -151,6 +151,11 @@ bool valid_file(const std::string &name, const std::string &bytes,
         error = "Invalid language preferences.";
         return false;
       }
+    if (j.contains("subtitle_position") &&
+        (!j["subtitle_position"].is_number_integer() || j["subtitle_position"]<0 || j["subtitle_position"]>4)) {
+      error = "Invalid subtitle position.";
+      return false;
+    }
     if (j.contains("auto_subtitles") && !j["auto_subtitles"].is_boolean()) {
       error = "Invalid subtitle preference.";
       return false;

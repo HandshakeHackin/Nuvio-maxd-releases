@@ -754,7 +754,7 @@ void Session::watch_update()
     }
     int embedded_stream=-1;
     if(w_sub_active_>=0 && w_sub_active_<int(w_subs_.size())) embedded_stream=w_subs_[size_t(w_sub_active_)].embedded;
-    if(st==Player::State::Playing)player_.select_embedded_subtitle(embedded_stream,w_sub_delay_);
+    if(st==Player::State::Playing)player_.select_embedded_subtitle(embedded_stream,w_sub_delay_,prefs_.subtitle_style.position);
     double subtitle_time=pos+player_.video_sync_offset()-w_sub_delay_;
     const double embedded_time=subtitle_time;
     if(w_sub_active_>=0 && w_sub_active_<int(w_subs_.size())) {
@@ -764,13 +764,13 @@ void Session::watch_update()
     const auto& style=prefs_.subtitle_style;
     auto overlay=player_.subtitle_renderer().render(rich_id,subtitle_time,video_w,video_h,video_sar,
         playing.controls?125.0f:0.0f,style.font,style.colour,style.effect,style.background,
-        subtitle_size::index(prefs_.sub_size),embedded_time);
+        subtitle_size::index(prefs_.sub_size),embedded_time,style.position);
     if(!overlay.supported && rich_id < -1 && w_sub_active_>=0 && w_sub_active_<int(w_subs_.size())) {
         auto& selected=w_subs_[size_t(w_sub_active_)];
         if(!selected.rich_text.empty() && player_.subtitle_renderer().external(rich_id,selected.rich_text,selected.lang))
             overlay=player_.subtitle_renderer().render(rich_id,subtitle_time,video_w,video_h,video_sar,
                 playing.controls?125.0f:0.0f,style.font,style.colour,style.effect,style.background,
-                subtitle_size::index(prefs_.sub_size),embedded_time);
+                subtitle_size::index(prefs_.sub_size),embedded_time,style.position);
     }
     if(overlay.supported) sub.clear();
     if(overlay.changed) {
@@ -1369,13 +1369,14 @@ void Session::watch_style() {
     const auto profile=profile_generation_;const int generation=w_gen_;
     const auto valid=[this,profile,generation]{return watching && profile==profile_generation_ && generation==w_gen_;};
     const auto changed=[this,valid]{if(!valid())return;save_prefs();refresh_settings();playing.subtitle_style=prefs_.subtitle_style;playing.sub_size=subtitle_size::index(prefs_.sub_size);watch_style();};
-    open_dropdown(sx::i18n::tr("Subtitle appearance"),{sx::i18n::tr("Size: ")+prefs_.sub_size,sx::i18n::tr("Font"),sx::i18n::tr("Colour"),sx::i18n::tr("Effect"),sx::i18n::tr("Background")},0,[this,valid,changed](int pick){
+    open_dropdown(sx::i18n::tr("Subtitle appearance"),{sx::i18n::tr("Size: ")+prefs_.sub_size,sx::i18n::tr("Font"),sx::i18n::tr("Colour"),sx::i18n::tr("Effect"),sx::i18n::tr("Background"),sx::i18n::tr("Position")},0,[this,valid,changed](int pick){
         if(!valid())return;
         if(pick==0)open_dropdown(sx::i18n::tr("Subtitle size"),std::vector<std::string>(subtitle_size::labels.begin(),subtitle_size::labels.end()),subtitle_size::index(prefs_.sub_size),[this,valid,changed](int i){if(valid()&&i>=0&&i<int(subtitle_size::ids.size())){prefs_.sub_size=subtitle_size::ids[size_t(i)];changed();}});
         else if(pick==1)open_dropdown(sx::i18n::tr("Subtitle font"),{sx::i18n::tr("Regular"),sx::i18n::tr("Bold"),sx::i18n::tr("Display")},prefs_.subtitle_style.font,[this,valid,changed](int i){if(valid()&&i>=0&&i<3){prefs_.subtitle_style.font=i;changed();}});
         else if(pick==2)open_dropdown(sx::i18n::tr("Subtitle colour"),{sx::i18n::tr("White"),sx::i18n::tr("Yellow"),sx::i18n::tr("Cyan")},prefs_.subtitle_style.colour,[this,valid,changed](int i){if(valid()&&i>=0&&i<3){prefs_.subtitle_style.colour=i;changed();}});
         else if(pick==3)open_dropdown(sx::i18n::tr("Subtitle effect"),{sx::i18n::tr("Plain"),sx::i18n::tr("Outline"),sx::i18n::tr("Shadow")},prefs_.subtitle_style.effect,[this,valid,changed](int i){if(valid()&&i>=0&&i<3){prefs_.subtitle_style.effect=i;changed();}});
         else if(pick==4)open_dropdown(sx::i18n::tr("Subtitle background"),{sx::i18n::tr("Off"),"25%","50%","75%","100%"},prefs_.subtitle_style.background/25,[this,valid,changed](int i){if(valid()&&i>=0&&i<5){prefs_.subtitle_style.background=i*25;changed();}});
+        else if(pick==5)subtitle_position_menu(true);
     });
     dropdown.message=sx::i18n::tr("Changes apply live and are saved for this profile. Image subtitles cannot be restyled; authored ASS/VLC rendering may retain its own styling.");
 }

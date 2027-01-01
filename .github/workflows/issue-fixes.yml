@@ -41,6 +41,7 @@ jobs:
           bash source/native-app/tests/search_navigation.sh
           bash source/native-app/tests/search_caret.sh
           bash source/native-app/tests/keyboard_settings.sh
+          bash source/native-app/tests/subtitle_position.sh
       - name: Test tracker and trailer adapters
         run: |
           bash source/native-app/tests/tracking.sh
@@ -66,4 +67,4 @@ jobs:
             -I"$R/gl" -I"$R/ui" -I"$R/src" -I"$R/third_party" -I"$R/third_party/hui/src" \
             $(pkg-config --cflags libass harfbuzz fribidi libcurl) \
             "$R/gl/session.cpp" "$R/gl/session_downloads.cpp" "$R/gl/session_profiles.cpp" "$R/gl/session_search.cpp" \
-            "$R/gl/session_keyboard.cpp" "$R/gl/session_detail.cpp" "$R/gl/session_trailer_options.cpp"
+            "$R/gl/session_keyboard.cpp" "$R/gl/session_detail.cpp" "$R/gl/session_trailer_options.cpp" "$R/gl/session_subtitle_position.cpp" "$R/gl/session_watch.cpp"

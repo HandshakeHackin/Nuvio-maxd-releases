@@ -20,7 +20,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y g++ pkg-config libcurl4-openssl-dev libssl-dev ffmpeg libavformat-dev libavcodec-dev libavutil-dev libfribidi-dev
       - name: Verify host metadata and native imported ABI
-        run: bash source/native-app/tests/download_files.sh
+        run: |
+          python3 source/native-app/tests/download_reservation.py
+          bash source/native-app/tests/download_files.sh
       - name: Reproduce the 1.0.1.18 symbol-lookup failure
         run: |
           git fetch --no-tags --depth=1 origin da96147947d744c35351966d1490cb836cf66978

@@ -3,6 +3,7 @@
 // history and source switches are scoped to the selected account/profile.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "session.hpp"
+#include "subtitle_position_preferences.hpp"
 #include "watched_history.hpp"
 #include "nuvio_account.h"
 #include "config_backup.h"
@@ -21,6 +22,7 @@ void Session::load_profile_settings() {
     prefs_.subtitle_langs = "eng"; prefs_.audio_langs.clear(); prefs_.auto_subtitles = true;
     json j;
     load_json(profile_dir_ + "/profile-settings.json", j);
+    prefs_.subtitle_style.position=subtitle_position::load(j);
     controller_bindings_=controller::load(j);
     search_keyboard_preferences_=search_keyboard::load_settings(j);
     prefs_.age_rating_country=age_ratings::load_preference(j);
@@ -67,9 +69,11 @@ void Session::save_profile_settings() {
     j["subtitle_languages"] = prefs_.subtitle_langs;
     j["audio_languages"] = prefs_.audio_langs;
     j["auto_subtitles"] = prefs_.auto_subtitles;
+    subtitle_position::save(j,prefs_.subtitle_style.position);
     if (!save_json(profile_dir_ + "/profile-settings.json", j)) say(sx::i18n::tr("Could not save profile preferences"), 8.0, true);
 }
 void Session::clear_profile_views() {
+    prefs_.subtitle_style.position=subtitle_position::default_index;
     controller_bindings_=controller::defaults();
     search_keyboard_preferences_={};
     ime_.cancel();text_done_=nullptr;

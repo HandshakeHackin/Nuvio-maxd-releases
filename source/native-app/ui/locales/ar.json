@@ -834,6 +834,17 @@
     "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "لوحة مفاتيح البحث: ترتيب ABC اللاتيني واختصارات مخصصة لكل ملف شخصي.",
     "SIMKL: restore resume, Next Up and library posters.": "SIMKL: استعادة متابعة المشاهدة والحلقة التالية وصور المكتبة.",
     "Trailers: prefer compatible video files and offer an official YouTube phone link.": "المقاطع الدعائية: تفضيل الملفات المتوافقة وتوفير رابط YouTube رسمي للهاتف.",
-    "Includes download queues, interruption recovery and saved offline subtitles.": "يتضمن قوائم التنزيل واستعادة التنزيلات المتوقفة وترجمات محفوظة بلا اتصال."
+    "Includes download queues, interruption recovery and saved offline subtitles.": "يتضمن قوائم التنزيل واستعادة التنزيلات المتوقفة وترجمات محفوظة بلا اتصال.",
+    "Subtitle position": "موضع الترجمة",
+    "Lowest": "الأدنى",
+    "Lower": "أسفل",
+    "Higher": "أعلى",
+    "Highest": "الأعلى",
+    "Position": "الموضع",
+    "Move subtitles lower or higher. Saved for this profile.": "حرّك الترجمة لأسفل أو لأعلى. يُحفظ لهذا الملف الشخصي.",
+    "Could not save subtitle position.": "تعذّر حفظ موضع الترجمة.",
+    "Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.": "يحدّ مقاطع الفيديو المحفوظة لهذا الملف الشخصي. لا يحجز مساحة PS5 ولا يوسّعها. لا تُحذف التنزيلات الحالية تلقائيًا.",
+    "Could not read the app's available download storage. Open Diagnostic summary for details.": "تعذّرت قراءة مساحة التنزيل المتاحة للتطبيق. افتح ملخّص التشخيص للتفاصيل.",
+    "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.": "مساحة التنزيل في التطبيق غير كافية. اختر فيديو أصغر؛ رفع حدّ الملف الشخصي لا يخصّص مساحة إضافية."
   }
 }

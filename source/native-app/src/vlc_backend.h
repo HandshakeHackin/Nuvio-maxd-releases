@@ -16,6 +16,7 @@ class VlcBackend {
         bool surround = false, paused = false, software = false;
         int audio = -1, subtitle = -2;
         double subtitle_delay = 0;
+        int subtitle_position=2;
         int gain_percent=100;
         int night_mode=0;
         double audio_delay=0;
@@ -49,7 +50,7 @@ class VlcBackend {
     void select_audio(int);
     void set_audio_gain(int);
     void set_audio_delay(double);
-    void select_subtitle(int, double delay);
+    void select_subtitle(int, double delay, int position=2);
     std::string audio_output() const;
     std::string codec_summary() const;
     std::pair<std::string,std::string> diagnostic_codecs() const;

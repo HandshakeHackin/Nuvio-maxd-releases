@@ -165,8 +165,7 @@ void Session::downloads_limit() {
         refresh_settings();
         downloads_build();
       });
-  dropdown.message = i18n::tr("Limits this profile's saved videos. Existing "
-                              "downloads are never removed automatically.");
+  dropdown.message = i18n::tr("Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.");
 }
 void Session::downloads_diagnostics(const downloads::Diagnostic &report) {
   open_dropdown(i18n::tr("Diagnostic summary"),{i18n::tr("Back")},0,[](int){});

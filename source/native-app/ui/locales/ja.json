@@ -834,6 +834,17 @@
     "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "検索キーボード：ラテン文字のABC順とプロフィール別のショートカット。",
     "SIMKL: restore resume, Next Up and library posters.": "SIMKL：続きから再生、次のエピソード、ライブラリーのポスターを改善。",
     "Trailers: prefer compatible video files and offer an official YouTube phone link.": "予告編：互換性のある動画ファイルを優先し、スマートフォン用の公式YouTubeリンクを表示。",
-    "Includes download queues, interruption recovery and saved offline subtitles.": "ダウンロードキュー、中断からの再開、保存済みオフライン字幕を搭載。"
+    "Includes download queues, interruption recovery and saved offline subtitles.": "ダウンロードキュー、中断からの再開、保存済みオフライン字幕を搭載。",
+    "Subtitle position": "字幕の位置",
+    "Lowest": "最も低い",
+    "Lower": "低い",
+    "Higher": "高い",
+    "Highest": "最も高い",
+    "Position": "位置",
+    "Move subtitles lower or higher. Saved for this profile.": "字幕を上下に移動します。プロフィールごとに保存されます。",
+    "Could not save subtitle position.": "字幕の位置を保存できませんでした。",
+    "Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.": "このプロフィールに保存する動画の上限です。PS5 の容量を確保・拡張しません。既存のダウンロードを自動削除することはありません。",
+    "Could not read the app's available download storage. Open Diagnostic summary for details.": "アプリのダウンロード空き容量を読み取れませんでした。診断の概要を開いて確認してください。",
+    "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.": "アプリのダウンロード領域の空き容量が不足しています。小さい動画を選んでください。プロフィールの上限を増やしても容量は増えません。"
   }
 }

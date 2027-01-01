@@ -960,17 +960,18 @@ class AccountTests(unittest.TestCase):
     def test_configuration_restore_preserves_history_and_retires_old_context(self):
         key = self.pair()['result']['authKey']
         path = self.profile_path()
-        (path / 'profile-settings.json').write_text(json.dumps({'subtitle_languages': 'eng', 'account_session': 'excluded'}))
+        (path / 'profile-settings.json').write_text(json.dumps({'subtitle_languages': 'eng', 'subtitle_position': 0, 'account_session': 'excluded'}))
         (path / 'progress.json').write_text('history-fixture')
         captured = self.command('configuration_capture', auth_key=key, directory=str(path))
         self.assertTrue(captured['ok'], captured)
         data = captured['result']
         self.assertNotIn('account_session', data['snapshot']['files']['profile-settings.json'])
-        data['snapshot']['files']['profile-settings.json'] = json.dumps({'subtitle_languages': 'deu'})
+        self.assertEqual(json.loads(data['snapshot']['files']['profile-settings.json'])['subtitle_position'], 0)
+        data['snapshot']['files']['profile-settings.json'] = json.dumps({'subtitle_languages': 'deu', 'subtitle_position': 4})
         restored = self.command('configuration_restore', auth_key=key, directory=str(path), **data)
         self.assertTrue(restored['ok'], restored)
         self.assertNotEqual(restored['result']['authKey'], key)
-        self.assertEqual(json.loads((path / 'profile-settings.json').read_text()), {'subtitle_languages': 'deu'})
+        self.assertEqual(json.loads((path / 'profile-settings.json').read_text()), {'subtitle_languages': 'deu', 'subtitle_position': 4})
         self.assertEqual((path / 'progress.json').read_text(), 'history-fixture')
         self.assertFalse(self.command('configuration_capture', auth_key=key, directory=str(path))['ok'])
         self.assertFalse(self.command('progress_write', auth_key=key, changes=[self.progress_item()])['ok'])

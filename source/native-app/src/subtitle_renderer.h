@@ -26,7 +26,7 @@ public:
     void seek();
     // External subtitle auto-sync may use a different timeline. Embedded event
     // retention follows the source clock supplied separately by the player UI.
-    SubtitleOverlay render(int id, double seconds, int video_w, int video_h, double sar, float lift, int font=1, int colour=0, int effect=1, int background=0, int size=1, double embedded_seconds=std::numeric_limits<double>::quiet_NaN());
+    SubtitleOverlay render(int id, double seconds, int video_w, int video_h, double sar, float lift, int font=1, int colour=0, int effect=1, int background=0, int size=1, double embedded_seconds=std::numeric_limits<double>::quiet_NaN(), int position=2);
 private:
     struct Impl;
     std::unique_ptr<Impl> d_;

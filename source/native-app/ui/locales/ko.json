@@ -834,6 +834,17 @@
     "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "검색 키보드: 라틴 문자 ABC 순서와 프로필별 단축키를 선택할 수 있습니다.",
     "SIMKL: restore resume, Next Up and library posters.": "SIMKL: 이어보기, 다음 에피소드, 라이브러리 포스터를 복원합니다.",
     "Trailers: prefer compatible video files and offer an official YouTube phone link.": "예고편: 호환되는 동영상 파일을 우선하고 휴대전화용 공식 YouTube 링크를 제공합니다.",
-    "Includes download queues, interruption recovery and saved offline subtitles.": "다운로드 대기열, 중단 복구, 저장된 오프라인 자막을 포함합니다."
+    "Includes download queues, interruption recovery and saved offline subtitles.": "다운로드 대기열, 중단 복구, 저장된 오프라인 자막을 포함합니다.",
+    "Subtitle position": "자막 위치",
+    "Lowest": "가장 낮게",
+    "Lower": "낮게",
+    "Higher": "높게",
+    "Highest": "가장 높게",
+    "Position": "위치",
+    "Move subtitles lower or higher. Saved for this profile.": "자막을 위아래로 이동합니다. 프로필별로 저장됩니다.",
+    "Could not save subtitle position.": "자막 위치를 저장하지 못했습니다.",
+    "Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.": "이 프로필에 저장할 동영상의 한도입니다. PS5 저장 공간을 예약하거나 늘리지 않습니다. 기존 다운로드는 자동으로 삭제되지 않습니다.",
+    "Could not read the app's available download storage. Open Diagnostic summary for details.": "앱의 다운로드 여유 공간을 읽지 못했습니다. 진단 요약에서 자세한 내용을 확인하세요.",
+    "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.": "앱의 다운로드 공간이 부족합니다. 더 작은 동영상을 선택하세요. 프로필 한도를 높여도 공간이 추가로 할당되지 않습니다."
   }
 }

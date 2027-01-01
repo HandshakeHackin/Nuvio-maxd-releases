@@ -834,6 +834,17 @@
     "Search keyboard: choose Latin ABC order and customize shortcuts for each profile.": "Teclado de búsqueda: orden ABC latino y atajos personalizados por perfil.",
     "SIMKL: restore resume, Next Up and library posters.": "SIMKL: recuperar el progreso, el siguiente episodio y los pósteres de la biblioteca.",
     "Trailers: prefer compatible video files and offer an official YouTube phone link.": "Tráilers: priorizar archivos compatibles y ofrecer un enlace oficial de YouTube para el móvil.",
-    "Includes download queues, interruption recovery and saved offline subtitles.": "Incluye cola de descargas, recuperación de interrupciones y subtítulos sin conexión."
+    "Includes download queues, interruption recovery and saved offline subtitles.": "Incluye cola de descargas, recuperación de interrupciones y subtítulos sin conexión.",
+    "Subtitle position": "Posición de los subtítulos",
+    "Lowest": "Abajo del todo",
+    "Lower": "Más abajo",
+    "Higher": "Más arriba",
+    "Highest": "Arriba del todo",
+    "Position": "Posición",
+    "Move subtitles lower or higher. Saved for this profile.": "Mueve los subtítulos hacia abajo o arriba. Se guarda para este perfil.",
+    "Could not save subtitle position.": "No se pudo guardar la posición de los subtítulos.",
+    "Limits this profile's saved videos. It does not reserve or expand PS5 storage. Existing downloads are never removed automatically.": "Limita los vídeos guardados de este perfil. No reserva ni amplía el almacenamiento de PS5. Las descargas existentes nunca se eliminan automáticamente.",
+    "Could not read the app's available download storage. Open Diagnostic summary for details.": "No se pudo leer el espacio de descarga disponible de la aplicación. Abre el resumen de diagnóstico para ver los detalles.",
+    "Not enough space in the app's download storage. Choose a smaller video; raising the profile limit does not allocate more space.": "No hay suficiente espacio de descarga en la aplicación. Elige un vídeo más pequeño; aumentar el límite del perfil no asigna más espacio."
   }
 }
