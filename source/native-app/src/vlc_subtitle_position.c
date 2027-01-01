@@ -5,6 +5,9 @@
 #ifdef NUVIO_TEST_VLC_SUBTITLE_BOUNDARY
 #include "vlc_subtitle_position_boundary.h"
 #else
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
 #include <vlc_common.h>
 #include <vlc_input.h>
 #include <vlc_variables.h>
