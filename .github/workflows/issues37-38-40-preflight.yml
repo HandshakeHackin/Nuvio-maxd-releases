@@ -18,7 +18,7 @@ jobs:
       - name: Install test headers
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y g++ pkg-config libcurl4-openssl-dev libssl-dev libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libswresample-dev libass-dev libharfbuzz-dev libfribidi-dev libfreetype-dev libfontconfig-dev python3-fonttools libexpat1-dev zlib1g-dev libegl1-mesa-dev libgl1-mesa-dev nasm
+          sudo apt-get install -y ffmpeg g++ pkg-config libcurl4-openssl-dev libssl-dev libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libswresample-dev libass-dev libharfbuzz-dev libfribidi-dev libfreetype-dev libfontconfig-dev python3-fonttools libexpat1-dev zlib1g-dev libegl1-mesa-dev libgl1-mesa-dev nasm
       - name: Regenerate and preserve deterministic catalogs
         run: |
           python3 source/native-app/tools/build_locales.py
