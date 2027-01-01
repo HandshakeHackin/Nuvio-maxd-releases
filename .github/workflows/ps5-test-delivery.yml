@@ -18,6 +18,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       EXPECTED_SOURCE: 657eccc7a421b5fe7ab8b38e3dd83429ae6de9f5
+      NATIVE_WORKFLOW_COMMIT: dfca07556f521ebea7798b12a85d188d98d99660
     steps:
       - uses: actions/checkout@v7
         with:
