@@ -110,9 +110,11 @@ jobs:
               if name in cli or sha(final/name)==digest:continue
               assert name.startswith('target/user/homebrew/include/openssl/') and name.endswith('.h'), 'Unexpected dependency mismatch: '+name
               missing[name]=digest
-          assert missing, 'No retained-header mismatch to recover'
+          if not missing:
+              print('All retained dependency headers already match their pinned hashes.')
+              raise SystemExit(0)
           wanted={Path(n).name:(n,d) for n,d in missing.items()}; recovered={}
-          sdk=m['sdk']; pac=sdk['pacbrewArchive']; openssl=m['maintenanceLibraries']['sources']['openssl']
+          sdk=m['sdk']; pac=sdk['pacbrewArchive']; openssl=m['maintenanceLibraries']['sources']['OpenSSL']
           inputs=[(w/'downloads'/('ps5-payload-sdk-'+sdk['version']+'.zip'),sdk['archiveSha256']),
                   (w/'downloads'/'ps5-payload-dev.tar.gz',pac['sha256']),
                   (w/'downloads'/openssl['archive'],openssl['sha256'])]
