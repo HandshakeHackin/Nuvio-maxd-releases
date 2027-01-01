@@ -18,6 +18,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       EXPECTED_SOURCE: 7abfc4b238c63b7b26803c9d9d8f054cc9e2ebc9
+      DOWNLOAD_CHECK_WORKFLOW_COMMIT: c69c3b1a66e75230ed69dc5c7135be278d118ceb
     steps:
       - uses: actions/checkout@v7
         with:
