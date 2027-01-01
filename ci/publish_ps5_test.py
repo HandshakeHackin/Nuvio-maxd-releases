@@ -84,7 +84,7 @@ print('PUBLIC TEST BUILD '+json.dumps({'artifactCommit':published,'sourceCommit'
 # Post concise requests only after every exact-source gate and public-byte check.
 requests={
  37:"Unconfirmed storage lookup fix. Keep saved data and retry a small download (under 200 MiB on a fresh install). If it fails, send the updated **Diagnostic summary** screenshot.",
- 38:"Requests a **512 MiB** default reservation. Existing allocations may remain; keep saved data. Please check the launch reservation and try a video under 200 MiB. Raising the profile limit does not expand storage.",
+ 38:"Unconfirmed fix: requests a **512 MiB** default reservation. Existing allocations may remain; keep saved data. Please check the launch reservation and try a video under 200 MiB. Raising the profile limit does not expand storage.",
  40:"Added **Settings → Subtitles → Subtitle position** and **player → Subtitle appearance → Position**. Please try moving subtitles lower while playing and after restarting; the choice is saved per profile."
 }
 for number,message in requests.items():
@@ -95,7 +95,7 @@ for number,message in requests.items():
     prior=next((c for page in pages for c in page if marker in c.get('body','')),None)
     if prior:comment=prior
     else:
-        body=("Please try **1.0.1.20**: [ZIP]("+links['PPSA99288.zip']['url']+") · [FFPFSC]("+links['PPSA99288.ffpfsc']['url']+").\n\n"+message+"\n\n"+marker)
+        body=("Please try **1.0.1.20 test build**: [ZIP]("+links['PPSA99288.zip']['url']+") · [FFPFSC]("+links['PPSA99288.ffpfsc']['url']+").\n\n"+message+"\n\n"+marker)
         request=Path(os.environ['RUNNER_TEMP'])/f'nuvio-issue{number}-comment.json'
         request.write_text(json.dumps({'body':body})+'\n')
         comment=json.loads(gh('api','-X','POST',f'repos/{repo}/issues/{number}/comments','--input',str(request)))
