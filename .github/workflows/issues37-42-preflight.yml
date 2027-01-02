@@ -1,5 +1,5 @@
 name: Issues 37 and 42 preflight
-# Verify the Expat callback ABI, standard NZB documents and actual playback limits.
+# Verify cancelled old-profile requests preserve current playback and standard NZBs parse safely.
 on:
   push:
     branches: ['ci/issues37-42-v21-preflight']
