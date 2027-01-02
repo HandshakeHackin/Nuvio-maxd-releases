@@ -32,7 +32,7 @@ def fixture(files):
             key=f'{i}-{n}@fixture';ARTICLES[key]=yenc(data[at:at+65536],name,n,at,len(data))
             segments.append(f'<segment bytes="65536" number="{n}">{key}</segment>')
         rows.append(f'<file subject="&quot;{escape(name)}&quot;"><segments>'+''.join(segments)+'</segments></file>')
-    return ('<nzb xmlns="http://www.newzbin.com/DTD/2003/nzb">'+''.join(rows)+'</nzb>').encode()
+    return ('<!DOCTYPE nzb PUBLIC "-//newzBin//DTD NZB 1.1//EN" "https://example.invalid/nzb.dtd"><nzb xmlns="http://www.newzbin.com/DTD/2003/nzb">'+''.join(rows)+'</nzb>').encode()
 class NNTP(socketserver.StreamRequestHandler):
     def handle(self):
         self.request.settimeout(5)

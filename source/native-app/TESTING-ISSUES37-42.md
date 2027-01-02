@@ -21,3 +21,5 @@ Host regressions exercise production import binding with a shared-library fixtur
 Focused host checks also cover Guest restart and switching between independent profile directories: saved Usenet connections reload in their own profile and remain absent in another profile.
 
 Private Usenet settings reuse the app’s verified descriptor metadata adapter. A regression blocks pathname `lstat` and SDK `fstat`, while exercising the actual PS5 adapter against a FreeBSD ABI fixture. It checks successful credential reload, symlink/directory rejection, oversized files and invalid JSON without unsupported metadata calls.
+
+Compatibility checks include normal NZB public-DTD declarations without loading external resources, continued rejection of internal entities, and cancelled stale launches that must not replace current playback. The IPTV connection test evaluates the production expression over IPTV, Usenet, offline, trailer, torrent, media-server, HLS and ordinary movie/series cases.
