@@ -1,5 +1,5 @@
 name: Issues 37 and 42 preflight
-# Exercise standard NZB documents, forbidden entities, actual playback and connection limits.
+# Verify the Expat callback ABI, standard NZB documents and actual playback limits.
 on:
   push:
     branches: ['ci/issues37-42-v21-preflight']
