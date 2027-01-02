@@ -12,7 +12,7 @@ struct Query {
   long timeout_ms = 60000;
 };
 struct Response : HttpResponse {
-  std::string etag;
+  std::string etag, location;
   int transport_code=0; // libcurl code only; never raw endpoint/error text
 };
 using Request =

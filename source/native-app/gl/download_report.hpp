@@ -10,7 +10,7 @@ enum class Step : uint8_t {
  none,app_path,app_module,app_symbol,app_init,app_query,app_output,
  storage_open,storage_query,storage_invalid,storage_readonly,storage_insufficient,
  index_read,index_write,file_open,file_write,file_flush,file_sync,file_close,
- file_rename,index_commit,file_incomplete,network,app_sysmodule,app_modules,app_import
+ file_rename,index_commit,file_incomplete,network,app_sysmodule,app_modules,app_import,app_plt
 };
 enum class CapacityMethod : uint8_t {none,app_content,native_stat,host_stat};
 struct Diagnostic {
@@ -25,7 +25,7 @@ inline constexpr const char* step_names[]={
  "none","app-path","app-module","app-symbol","app-init","app-query","app-output",
  "storage-open","storage-query","storage-invalid","storage-readonly","storage-insufficient",
  "index-read","index-write","file-open","file-write","file-flush","file-sync","file-close",
- "file-rename","index-commit","file-incomplete","network","app-sysmodule","app-modules","app-import"
+ "file-rename","index-commit","file-incomplete","network","app-sysmodule","app-modules","app-import","app-plt"
 };
 inline const char* step_name(Step step) {
  const auto n=unsigned(step);return n<std::size(step_names)?step_names[n]:"none";

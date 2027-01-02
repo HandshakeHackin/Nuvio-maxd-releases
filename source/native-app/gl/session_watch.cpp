@@ -161,7 +161,11 @@ void Session::play_stream(const ::Stream &st, bool transcode, bool trailer)
     }
     const auto local=offline&&downloads_store_?downloads_store_->playback_path(st.url.substr(std::char_traits<char>::length(downloads::scheme))):std::string();
     if(offline&&(local.empty()||transcode||trailer)){refuse(sx::i18n::tr("The downloaded file is missing or incomplete."));return;}
-    const bool resolving = !offline&&services_.can_resolve(st);
+    const bool is_usenet=!st.nzb_url.empty();
+    if(is_usenet&&(!usenet_->ready()||transcode||trailer)) {
+        refuse(sx::i18n::tr("Enable Usenet streaming and configure your provider and indexer in Settings first."));return;
+    }
+    const bool resolving = !offline&&!is_usenet&&services_.can_resolve(st);
     if (!offline&&!st.allowed(prefs_.builtin_torrents) && !resolving)
     {
         refuse(sx::i18n::tr("Choose a direct/debrid stream. Peer-to-peer torrents are off in Settings."));
@@ -207,7 +211,7 @@ void Session::play_stream(const ::Stream &st, bool transcode, bool trailer)
         p.type = w_item_.type;
         p.name = w_item_.name;
         p.poster = w_item_.poster;
-        p.stream_json = stream_to_json(st).dump();
+        p.stream_json = is_usenet ? std::string() : stream_to_json(st).dump();
         p.stream_video_id = w_video_id_;
         save_progress();
     }
@@ -322,9 +326,14 @@ void Session::play_stream(const ::Stream &st, bool transcode, bool trailer)
     const auto prepared = prepared_;
     const auto services_epoch = prepared->epoch();
     const int services_gen = services_generation_;
+    const auto usenet=usenet_;const auto usenet_gen=usenet_generation_;
     bg<Res>(
-        [s, srv, torrent, builtin, transcode, season, episode, cancel, prepared, services_epoch, resolving,local]() {
+        [s, srv, torrent, builtin, transcode, season, episode, cancel, prepared, services_epoch, resolving,local,usenet,is_usenet]() {
             Res r;
+            if(is_usenet) {
+                const auto result=usenet->open(s,season,episode,cancel.get());
+                r.url=result.url;r.error=result.error;return r;
+            }
             std::string media = local.empty()?s.url:local;
             if (!s.url.empty())
                 r.headers = s.request_headers;
@@ -462,9 +471,12 @@ void Session::play_stream(const ::Stream &st, bool transcode, bool trailer)
             }
             return r;
         },
-        [this, gen, start, force_start, title, subtitle, srv, s, builtin, resolving, services_gen](Res &r) {
+        [this, gen, start, force_start, title, subtitle, srv, s, builtin, resolving, services_gen, is_usenet, usenet_gen](Res &r) {
             if (gen != w_gen_ || !launch_open)
                 return;
+            if(is_usenet && usenet_gen!=usenet_generation_) {
+                watch_stop(false);say(sx::i18n::tr("Usenet settings changed. Select the stream again."),7);return;
+            }
             if (resolving && services_gen != services_generation_) {
                 watch_stop(false); say(sx::i18n::tr("Connected Services changed. Select the stream again."), 7.0); return;
             }
@@ -481,7 +493,7 @@ void Session::play_stream(const ::Stream &st, bool transcode, bool trailer)
             // Several connections and the long read-ahead for big files: direct links
             // and the streaming server's torrent streams. Not for transcoding, which is
             // a playlist of pieces.
-            const bool par = !w_offline_&&!w_trailer_ && w_item_.type != "tv" && w_item_.type != "media-video" && w_item_.type != "torrent" && !iptv::library_type(w_item_.type) && r.url.find("/hlsv2/") == std::string::npos;
+            const bool par = !is_usenet&&!w_offline_&&!w_trailer_ && w_item_.type != "tv" && w_item_.type != "media-video" && w_item_.type != "torrent" && !iptv::library_type(w_item_.type) && r.url.find("/hlsv2/") == std::string::npos;
             double actual_start = start;
             if (builtin && w_item_.type == "torrent" && r.file_idx >= 0) {
                 // The default file is chosen after metadata arrives; do not attribute
@@ -959,6 +971,7 @@ void Session::watch_stop(bool ended)
     if (launch_cancel_)
         *launch_cancel_ = true;
     player_.close();
+    if(w_stream_.usenet_source||!w_stream_.nzb_url.empty())usenet_->stop();
     watching = false;
     launch_open = false;
     t_visible_ = false;

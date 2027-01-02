@@ -3,8 +3,9 @@ set -euo pipefail
 R=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 B="$R/test-output/downloads"
 mkdir -p "$B"
-${HOST_CXX:-g++} -std=c++20 -O1 -Wall -Wextra -Werror -DPLATFORM_PS5_NATIVE=1 -DNUVIO_TEST_STAT_PROVIDED=1 -I"$R/gl" \
-  "$R/tests/download_storage_host.cpp" "$R/gl/download_storage.cpp" "$R/gl/download_app_storage.cpp" "$R/tests/app_storage_platform.cpp" -o "$B/storage-host"
+source "$R/tests/app_storage_fixture.sh"
+${HOST_CXX:-g++} -std=c++20 -O1 -Wall -Wextra -Werror -DPLATFORM_PS5_NATIVE=1 -I"$R/gl" \
+  "$R/tests/download_storage_host.cpp" "$R/gl/download_storage.cpp" "$R/gl/download_app_storage.cpp" -L"$B" -lapp-storage-platform -Wl,-rpath,"$B" -o LD_BIND_NOW=1 "$B/storage-host"
 "$B/storage-host"
 ${HOST_CXX:-g++} -std=c++20 -O1 -Wall -Wextra -Werror -I"$R/gl" \
   "$R/tests/download_app_storage_host.cpp" "${APP_STORAGE_IMPL:-$R/gl/download_app_storage.cpp}" -o "$B/app-storage-host"

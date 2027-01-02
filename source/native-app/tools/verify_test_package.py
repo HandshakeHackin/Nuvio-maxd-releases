@@ -31,8 +31,8 @@ with tempfile.TemporaryDirectory(prefix='nuvio-test-image-') as directory:
     info=json.loads((extracted/'build-info.json').read_text())
     param=json.loads((extracted/'sce_sys/param.json').read_text())
     validate_display_metadata(param)
-    assert param['contentVersion']=='07.001.020' and param['titleId']=='PPSA99288'
-    assert info['version']=='1.0.1.20-native' and info['sourceCommit']==commit and info['sourceDirty'] is False
+    assert param['contentVersion']=='07.001.021' and param['titleId']=='PPSA99288'
+    assert info['version']=='1.0.1.21-native' and info['sourceCommit']==commit and info['sourceDirty'] is False
     assert info['hardwareVerified'] is False and info['verifiedFirmwares']==[]
     assert param['downloadDataSize']==512
     storage=info['appStorageCapacity']
@@ -91,17 +91,17 @@ with tempfile.TemporaryDirectory(prefix='nuvio-test-image-') as directory:
         subprocess.run([sys.executable,str(root/'tools/create_release_manifest.py'),str(extracted),'--verify'],check=True)
     else: assert not (extracted/'release-manifest.sig').exists()
 
-source=dist/'NuvioMaxd-1.0.1.20-source.tar.gz'
+source=dist/'NuvioMaxd-1.0.1.21-source.tar.gz'
 with tarfile.open(source) as archive:
     members=archive.getmembers()
     assert len({m.name for m in members})==len(members), 'Duplicate source archive entry'
     for member in members:
         path=PurePosixPath(member.name)
-        assert not path.is_absolute() and '..' not in path.parts and path.parts[0]=='NuvioMaxd-1.0.1.20-source'
+        assert not path.is_absolute() and '..' not in path.parts and path.parts[0]=='NuvioMaxd-1.0.1.21-source'
         assert member.isfile() or member.isdir(), 'Source links are not supported'
     archived={m.name.split('/',1)[1]:archive.extractfile(m).read() for m in members if m.isfile()}
     receipt=json.loads(archived.pop('source-archive.json'))
-    assert receipt['sourceCommit']==commit and receipt['version']=='1.0.1.20'
+    assert receipt['sourceCommit']==commit and receipt['version']=='1.0.1.21'
     assert {name:hashlib.sha256(data).hexdigest() for name,data in archived.items()}==receipt['fileSha256']
     paths=['source/README.md','source/native-app','source/ps5/account-config.json','source/ps5/GITHUB.md','source/.github/workflows/native-checks.yml']
     original=subprocess.check_output(['git','-C',str(repo),'archive','--format=tar',commit,*paths])
@@ -117,6 +117,7 @@ binding=json.loads((native_build/'app-storage-imports.json').read_text())
 assert binding['pieSha256']==sha(native_build/'pie.elf')
 assert binding['stubSha256']==sha(native_build/'stubs/libSceAppContent.so')
 assert set(binding['normalImports'])=={'sceAppContentInitialize','sceAppContentDownloadDataGetAvailableSpaceKb'}
+assert binding['pltSlotsVerified'] is True and binding['eagerGlobalDataSlots'] is False
 assert binding['gotSlotsVerified'] is True and binding['runtimeLookupImports'] is False
 report={'sourceCommit':commit,'version':info['version'],'testBuild':True,'signedRelease':signed,'hardwareVerified':False,
         'hostTestsClaimedByThisVerifier':False,'nativeAppContentImportsVerified':True,'nativeSelfVerified':True,'nativeImageDeepExtractionMatches':True,

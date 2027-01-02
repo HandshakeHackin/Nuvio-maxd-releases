@@ -100,6 +100,7 @@ enum SettingIndex
     kControllerButtons,kKeyboardSettings,
     kConnectionHealth,kSmartRecovery,kLiveTimeshift,
     kSubPosition,
+    kUsenet,
     kSettingCount
 };
 
@@ -248,6 +249,7 @@ void Session::shutdown()
     picker_clear();
     profile_pin_cancel();
     if (device_cancel_) *device_cancel_ = true;
+    usenet_->stop();
     prepared_->shutdown();
     updater_.shutdown();
     if (watching)
@@ -828,6 +830,9 @@ void Session::refresh_settings()
     set(kTorrentOptions,Kind::action,sx::i18n::tr("Torrent settings"),prefs_.builtin_torrents?sx::i18n::tr("Enabled"):sx::i18n::tr("Off"),
         sx::i18n::tr("Cache limit and storage usage, safe buffered-data cleanup, and paired Web Drop. .torrent files and watch progress are kept separately."));
     const int connections = int(!services_.torbox.key.empty()) + int(!services_.premiumize.key.empty()) + int(!services_.animeskip.key.empty());
+    set(kUsenet, Kind::value, sx::i18n::tr("Usenet streaming"),
+        usenet::configured(usenet_settings_) ? sx::i18n::tr("On") : sx::i18n::tr("Off"),
+        sx::i18n::tr("Use your own NNTP providers and Newznab indexers. Credentials stay in this profile."));
     set(kConnectedServices, Kind::value, sx::i18n::tr("Connected Services"), connections ? std::to_string(connections) + " connected" : "TorBox / Premiumize",
         sx::i18n::tr("Connect TorBox or Premiumize, import connections from Nuvio Sync, and prepare cached links for faster playback. The selected file keeps its original quality."));
     set(kTracking, Kind::value, sx::i18n::tr("Tracking accounts"), "Trakt / SIMKL / MDBList",
@@ -916,7 +921,7 @@ void Session::refresh_settings()
     const auto group = [&](const char* name,std::initializer_list<int> ids) {
         for(int id:ids) settings.rows[id].category=name;
     };
-    group("Account & Services", {kAccount,kProfiles,kTracking,kLibrarySource,kConnectedServices,kServer,kMediaServers,kAgeRatingCountry});
+    group("Account & Services", {kAccount,kProfiles,kTracking,kLibrarySource,kConnectedServices,kUsenet,kServer,kMediaServers,kAgeRatingCountry});
     group("Video", {kDisplay,kRefresh,kHdr,kPlaybackEngine});
     group("Audio", {kAudioMode,kAudioOutput,kAudioLangs,kAudioGain,kAudioDelay,kNightMode,kLfeMix});
     group("Subtitles", {kSubLangs,kAutoSubs,kSubSize,kSubFont,kSubColour,kSubEffect,kSubBackground,kSubPosition,kSubtitleDelay,kSubtitleAutoSync});
@@ -1009,7 +1014,7 @@ void Session::settings_activate(int row)
         return;
     }
     if (signed_in() && !profile_ready_ &&
-        (row == kSourceOptions || row == kMediaServers || row == kTracking || row == kLibrarySource || row == kConnectedServices || row == kServer || row == kAddAddon || row == kReload ||
+        (row == kSourceOptions || row == kMediaServers || row == kTracking || row == kLibrarySource || row == kConnectedServices || row == kUsenet || row == kServer || row == kAddAddon || row == kReload ||
          row == kSubLangs || row == kAudioLangs || row == kAutoSubs)) {
         say(sx::i18n::tr("Choose a profile in Account & Services > Profiles first."), 7.0); return;
     }
@@ -1038,6 +1043,7 @@ void Session::settings_activate(int row)
     case kConsoleLights:
         prefs_.console_light_sync=!prefs_.console_light_sync; save_prefs(); cue(hui::audio::Cue::toggle); break;
     case kMediaServers: media_menu(); break;
+    case kUsenet: usenet_menu(); break;
     case kConnectedServices:
         services_menu();
         break;

@@ -313,6 +313,12 @@ std::vector<Stream> parse_streams(const json& j, const std::string& addon_name) 
 		st.name = jstr(s, "name", addon_name);
 		st.description = jstr(s, "description", jstr(s, "title"));
 		st.url = trim(jstr(s, "url"));
+		st.nzb_url = trim(jstr(s, "nzbUrl"));
+		if (!st.nzb_url.empty()) {
+			if(st.nzb_url.size()>16384||(!starts_with(st.nzb_url,"https://")&&!starts_with(st.nzb_url,"http://"))||
+               std::any_of(st.nzb_url.begin(),st.nzb_url.end(),[](unsigned char c){return c<=32||c==127;}))continue;
+			st.usenet_source=true;st.url.clear();
+		}
 		st.info_hash = lower(jstr(s, "infoHash"));
 		st.file_idx = int(jnum(s, "fileIdx", -1));
 		const json& resolve = jobj(s, "clientResolve");

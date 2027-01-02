@@ -11,6 +11,7 @@
 
 inline json stream_to_json(const ::Stream &s)
 {
+    if(s.usenet_source||!s.nzb_url.empty())return json{{"usenet",true}}; // re-search; never persist NZB/API or loopback URLs
     json j;
     j["name"] = s.name;
     j["description"] = s.description;

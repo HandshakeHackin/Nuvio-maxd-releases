@@ -6,7 +6,7 @@ params=[json.loads((r/'app/sce_sys/param.json').read_text()),
         json.loads((r.parents[1]/'sce_sys/param.json').read_text())]
 for p in params:
     assert p['downloadDataSize']==512
-    assert p['contentVersion']=='07.001.020'
+    assert p['contentVersion']=='07.001.021'
 tree=ast.parse((r/'tools/build_info.py').read_text())
 node=next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='info' for t in n.targets))
 info={ast.literal_eval(k):ast.literal_eval(v) for k,v in zip(node.keys,node.values) if isinstance(k,ast.Constant) and k.value in ('appStorageCapacity','downloadReservation')}

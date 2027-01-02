@@ -22,6 +22,7 @@
 #include "movie_picker.hpp"
 #include "controller_bindings.hpp"
 #include "connected_services.h"
+#include "usenet.h"
 #include "connected_preparer.h"
 #include "overlays.hpp"
 #include "player.h"
@@ -732,6 +733,10 @@ class Session
     void tracking_action(const std::string& action, const json& args, bool reload = false);
     void tracker_login_start(const std::string& provider);
     void tracker_login_poll();
+    void usenet_menu();
+    void usenet_provider_menu(size_t index);
+    void usenet_indexer_menu(size_t index);
+    bool usenet_save(const usenet::Settings& next);
     void services_menu();
     void animeskip_menu();
     void service_menu(const std::string& provider);
@@ -933,6 +938,9 @@ class Session
     int tracking_generation_ = 0;
     int library_generation_ = 0;
     std::string progress_file_ = "progress.json";
+    usenet::Settings usenet_settings_;
+    std::shared_ptr<usenet::Service> usenet_ = std::make_shared<usenet::Service>();
+    int usenet_generation_ = 0;
     debrid::Settings services_;
     std::shared_ptr<debrid::PreparedLinks> prepared_ = std::make_shared<debrid::PreparedLinks>();
     int services_generation_ = 0;

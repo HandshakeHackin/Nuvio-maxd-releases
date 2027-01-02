@@ -20,6 +20,7 @@ struct AppContentOps {
  int (*system_load)(uint16_t)=nullptr;
  void (*imports)(AppContentApi&)=nullptr;
  int (*system_is_loaded)(uint16_t)=nullptr;
+ bool plt_imports=false;
 };
 class AppStorageAdapter {
 public:

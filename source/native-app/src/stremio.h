@@ -111,13 +111,15 @@ struct Stream {
 	json client_resolve;           // AIOStreams client-side debrid instructions
 	bool debrid_resolvable = false; // session-derived; never implies local P2P
 	std::string debrid_service;
+	std::string nzb_url;            // private, in-memory NZB descriptor
+	bool usenet_source = false;
 	bool direct_http() const {
 		const std::string prefix = lower(url.substr(0, 8));
-		return starts_with(prefix, "https://") || starts_with(prefix, "http://");
+		return nzb_url.empty() && (starts_with(prefix, "https://") || starts_with(prefix, "http://"));
 	}
-	bool torrent() const { return url.empty() && !info_hash.empty() && !client_resolve.is_object(); }
-	bool playable() const { return direct_http() || torrent() || client_resolve.is_object(); }
-	bool allowed(bool allow_torrents) const { return direct_http() || (allow_torrents && torrent()); }
+	bool torrent() const { return nzb_url.empty() && url.empty() && !info_hash.empty() && !client_resolve.is_object(); }
+	bool playable() const { return !nzb_url.empty() || direct_http() || torrent() || client_resolve.is_object(); }
+	bool allowed(bool allow_torrents) const { return !nzb_url.empty() || direct_http() || (allow_torrents && torrent()); }
 };
 
 std::vector<Stream> parse_streams(const json& j, const std::string& addon_name);

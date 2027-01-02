@@ -474,6 +474,11 @@ void Session::detail_load_streams(const std::string &video_id, const std::string
             detail.stream_addons.push_back(source.name);
             sources.push_back(std::move(source));
         }
+    if(usenet_->ready() && (type=="movie"||type=="series")) {
+        ::Addon built_in; built_in.id="org.nuvio.maxd.usenet";built_in.name="Usenet";
+        built_in.version=std::to_string(usenet_generation_);
+        detail.stream_addons.push_back(built_in.name);sources.push_back(std::move(built_in));
+    }
     d_pending_ = static_cast<int>(sources.size());
     json source_identity=json::array();
     for(const auto& a:sources) {
@@ -508,15 +513,21 @@ void Session::detail_load_streams(const std::string &video_id, const std::string
     {
         const std::string name = s.name;
         const auto cancel = d_stream_cancel_;
-        const auto meta = d_meta_loaded_ ? d_meta_ : ::Meta{};
+        auto meta = d_meta_loaded_ ? d_meta_ : ::Meta{};
+        if(meta.id.empty())meta.id=d_item_.id;if(meta.type.empty())meta.type=type;if(meta.name.empty())meta.name=d_item_.name;
+        const auto usenet=usenet_;
         struct Res
         {
             std::vector<::Stream> streams;
             std::string error;
         };
-        auto work = [s, type, video_id, meta, cancel]()
+        auto work = [s, type, video_id, meta, cancel, usenet]()
         {
             try {
+                if(s.id=="org.nuvio.maxd.usenet") {
+                    auto found=usenet->search(meta,video_id,cancel.get());
+                    return Res{std::move(found.streams),std::move(found.error)};
+                }
                 auto found = providers::fetch(s, type, video_id, meta, cancel.get());
                 return Res{std::move(found.streams), std::move(found.error)};
             } catch (...) {return Res{{},sx::i18n::tr("Provider search failed; try reloading this source")};}

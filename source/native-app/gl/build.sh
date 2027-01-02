@@ -63,7 +63,7 @@ FLAGS+=(-DNUVIO_HAVE_VLC -DNUVIO_VLC_STATIC -I"$VLC_SRC/include")
 python3 "$ROOT/tools/build_locales.py" --check
 echo ">> compiling"
 sources=("$ROOT"/ui/*.cpp "$ROOT"/gl/*.cpp "$ROOT/update/core.cpp"
-	"$ROOT/src/feature_http.cpp" "$ROOT/src/free_tv.cpp" "$ROOT/src/unified_tv.cpp" "$ROOT/src/stalker.cpp" "$ROOT/src/tvdb.cpp" "$ROOT/src/config_backup.cpp" "$ROOT/src/config_drive.cpp" "$ROOT/src/people.cpp" "$ROOT/src/build_integrity.cpp"
+	"$ROOT/src/usenet.cpp" "$ROOT/src/usenet_data.cpp" "$ROOT/src/usenet_runtime.cpp" "$ROOT/src/feature_http.cpp" "$ROOT/src/free_tv.cpp" "$ROOT/src/unified_tv.cpp" "$ROOT/src/stalker.cpp" "$ROOT/src/tvdb.cpp" "$ROOT/src/config_backup.cpp" "$ROOT/src/config_drive.cpp" "$ROOT/src/people.cpp" "$ROOT/src/build_integrity.cpp"
 	"$ROOT/src/trailers.cpp" "$ROOT/src/live_tv.cpp" "$ROOT/src/live_guide.cpp" "$ROOT/src/iptv_library.cpp" "$ROOT/src/media_server.cpp" "$ROOT/src/plex.cpp" "$ROOT/src/nuvio_account.cpp" "$ROOT/src/watch_sync.cpp" "$ROOT/src/tracking.cpp" "$ROOT/src/connected_services.cpp" "$ROOT/src/connected_preparer.cpp" "$ROOT/src/bidi.cpp" "$ROOT/src/stremio.cpp" "$ROOT/src/providers.cpp" "$ROOT/src/http.cpp" "$ROOT/src/util.cpp" "$ROOT/src/tasks.cpp"
 	"$ROOT/src/live_timeshift.cpp" "$ROOT/src/connection_health.cpp" "$ROOT/src/packet_storage.cpp" "$ROOT/src/diagnostics.cpp" "$ROOT/src/player.cpp" "$ROOT/src/vlc_backend.cpp" "$ROOT/src/vlc_cancel.cpp" "$ROOT/src/netstream.cpp" "$ROOT/src/hwdec_ps5.cpp" "$ROOT/src/yuv_convert.cpp" "$ROOT/src/video_frame.cpp" "$ROOT/src/display_output.cpp"
 	"$ROOT/src/evo_backend.cpp" "$ROOT/src/evo_runtime.cpp"
@@ -235,6 +235,8 @@ python3 "$ROOT/tools/validate_tracker_applications.py" \
 # License notices travel with the app: the GPL, the component list, the license text of everything it
 # contains (app/licenses/README.txt), and the notices of the toolkit and the OpenGL SDK.
 cp -r "$ROOT/app/licenses" "$APP/"
+mkdir -p "$APP/licenses/usenet-reference"
+cp "$ROOT"/third_party/usenet-reference/{LICENSE,UPSTREAM.json,README.md} "$APP/licenses/usenet-reference/"
 cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY.md" "$APP/"
 cp "$ROOT/app/CREDITS.txt" "$APP/"
 mkdir -p "$APP/licenses/libass"

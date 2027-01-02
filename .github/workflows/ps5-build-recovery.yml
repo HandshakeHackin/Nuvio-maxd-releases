@@ -1,7 +1,7 @@
 name: Isolated PS5 build recovery
 on:
   push:
-    branches: ['builds/v1.0.1.20']
+    branches: ['builds/v1.0.1.21']
     paths:
       - 'source/native-app/**'
       - '.github/workflows/ps5-build-recovery.yml'
@@ -23,7 +23,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       JOBS: '4'
-      BUILD_SOURCE: 657eccc7a421b5fe7ab8b38e3dd83429ae6de9f5
+      BUILD_SOURCE: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -93,68 +93,6 @@ jobs:
               finally:
                   temporary.unlink(missing_ok=True)
           print('GNU mirror archives match unchanged dependency SHA-256 pins')
-          PY
-      - name: Restore only byte-exact retained OpenSSL headers
-        run: |
-          python3 - <<'PY'
-          import hashlib,json,os,tarfile,zipfile
-          from pathlib import Path
-          m=json.loads(Path('source/native-app/dependencies.json').read_text())
-          w=Path('/workspace/nuvio-upgrade-toolchain'); final=Path('/workspace/nuvio-1.0.1.5-toolchain/sdk')
-          expected=m['maintenanceLibraries']['targetFileSha256']
-          def sha(p):
-              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-          cli={'target/user/homebrew/bin/'+n for n in ('curl','iconv','psl')}
-          missing={}
-          for name,digest in expected.items():
-              if name in cli or sha(final/name)==digest:continue
-              assert name.startswith('target/user/homebrew/include/openssl/') and name.endswith('.h'), 'Unexpected dependency mismatch: '+name
-              missing[name]=digest
-          if not missing:
-              print('All retained dependency headers already match their pinned hashes.')
-              raise SystemExit(0)
-          wanted={Path(n).name:(n,d) for n,d in missing.items()}; recovered={}
-          sdk=m['sdk']; pac=sdk['pacbrewArchive']; openssl=m['maintenanceLibraries']['sources']['OpenSSL']
-          inputs=[(w/'downloads'/('ps5-payload-sdk-'+sdk['version']+'.zip'),sdk['archiveSha256']),
-                  (w/'downloads'/'ps5-payload-dev.tar.gz',pac['sha256']),
-                  (w/'downloads'/openssl['archive'],openssl['sha256'])]
-          def consider(name,data):
-              item=wanted.get(Path(name).name)
-              if item and hashlib.sha256(data).hexdigest()==item[1]:recovered[item[0]]=data
-          for archive,digest in inputs:
-              assert sha(archive)==digest, 'Pinned archive mismatch'
-              if zipfile.is_zipfile(archive):
-                  with zipfile.ZipFile(archive) as f:
-                      for item in f.infolist():
-                          if not item.is_dir() and Path(item.filename).name in wanted:consider(item.filename,f.read(item))
-              else:
-                  with tarfile.open(archive) as f:
-                      for item in f:
-                          if item.isfile() and Path(item.name).name in wanted:consider(item.name,f.extractfile(item).read())
-          # Generated OpenSSL notices use the build year. Restore the known
-          # 2026 notice only when the ENTIRE resulting file matches its pin.
-          for name,digest in missing.items():
-              if name in recovered:continue
-              raw=(final/name).read_bytes()
-              previous=b''.join(line.replace(b'2027',b'2026') if b'Copyright' in line else line for line in raw.splitlines(keepends=True))
-              if hashlib.sha256(previous).hexdigest()==digest:recovered[name]=previous
-          absent=sorted(set(missing)-set(recovered))
-          if absent:
-              sample=(final/absent[0]).read_text().splitlines()[:12]
-              print('Generated header notice sample: '+json.dumps(sample))
-
-          assert not absent, 'No exact pinned bytes found for: '+', '.join(absent)
-          backup=w/('retained-header-recovery-'+os.environ['GITHUB_RUN_ID'])
-          backup.mkdir()
-          for index,sdkroot in enumerate((w/'sdk',final)):
-              for name,data in recovered.items():
-                  path=sdkroot/name; saved=backup/str(index)/name
-                  saved.parent.mkdir(parents=True,exist_ok=True);saved.write_bytes(path.read_bytes())
-                  path.unlink();path.write_bytes(data)
-                  assert sha(path)==expected[name]
-          for name,digest in expected.items():
-              if name not in cli:assert sha(final/name)==digest, 'Retained dependency still differs: '+name
-          print('Recovered '+str(len(recovered))+' headers from pinned archives or byte-exact 2026 generation metadata; every retained app dependency matches its original manifest.')
           PY
       - name: Rebuild and verify pinned SDK
         run: bash source/native-app/tools/github_ps5_bootstrap.sh
@@ -231,15 +169,15 @@ jobs:
           export VLC_BUILD_ROOT=/workspace/nuvio-vlc
           bash source/native-app/gl/build.sh PPSA99288 "Nuvio Max'd"
           python3 source/native-app/tools/validate_build_dependencies.py "$PS5_PAYLOAD_SDK" "$GL_SDK"
-          python3 source/native-app/tools/source_archive.py "$BUILD_SOURCE" /workspace/nuvio-dist/NuvioMaxd-1.0.1.20-source.tar.gz --vlc-downloads /workspace/nuvio-vlc/downloads
+          python3 source/native-app/tools/source_archive.py "$BUILD_SOURCE" /workspace/nuvio-dist/NuvioMaxd-1.0.1.21-source.tar.gz --vlc-downloads /workspace/nuvio-vlc/downloads
           python3 source/native-app/tools/verify_test_package.py /workspace/nuvio-dist "$BUILD_SOURCE"
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: NuvioMaxd-1.0.1.20-unconfirmed-PS5-test
+          name: NuvioMaxd-1.0.1.21-unconfirmed-PS5-test
           path: |
             /workspace/nuvio-dist/PPSA99288.zip
             /workspace/nuvio-dist/PPSA99288.ffpfsc
-            /workspace/nuvio-dist/NuvioMaxd-1.0.1.20-source.tar.gz
+            /workspace/nuvio-dist/NuvioMaxd-1.0.1.21-source.tar.gz
             /workspace/nuvio-dist/verification.json
             /workspace/nuvio-dist/SHA256SUMS
           if-no-files-found: error

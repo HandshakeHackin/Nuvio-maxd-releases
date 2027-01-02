@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/NuvioMedia/nuvio-usenet-engine",
+  "commit": "aaaf67ef1fd08db4c8e6202816f7a2d51ae10452",
+  "license": "GPL-3.0-or-later",
+  "adaptedFiles": [
+    "internal/engine/rar.go"
+  ],
+  "localFiles": [
+    "src/usenet_data.cpp"
+  ],
+  "runtime": "App-owned native C++ implementation; no Go runtime or remote server required"
+}

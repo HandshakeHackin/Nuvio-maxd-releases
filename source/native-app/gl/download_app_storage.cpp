@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "download_app_storage.hpp"
 #include "download_diagnostics.hpp"
+#include "../native/checked_plt_import.hpp"
 #include <algorithm>
 #include <array>
 #include <cerrno>
@@ -22,11 +23,13 @@ constexpr uint32_t not_initialized=0x80d90001u;
 constexpr uint16_t app_content_module=0x00b4;
 #ifdef PLATFORM_PS5_NATIVE
 void native_imports(AppContentApi& api) {
- // Read the native import addresses after Sysmodule has loaded the service.
- // Volatile reads preserve the null guard even for strong linker imports.
- AppContentQuery volatile query=&sceAppContentDownloadDataGetAvailableSpaceKb;
- AppContentInitialize volatile initialize=&sceAppContentInitialize;
- api.query=query;api.initialize=initialize;
+ // Taking &sceAppContent... creates GLOB_DAT, which the reported title leaves
+ // null even after a successful module load. Use loader-managed jump slots.
+ const void* query_plt=nullptr;const void* init_plt=nullptr;
+ __asm__ volatile("leaq sceAppContentDownloadDataGetAvailableSpaceKb@PLT(%%rip), %0" : "=r"(query_plt));
+ __asm__ volatile("leaq sceAppContentInitialize@PLT(%%rip), %0" : "=r"(init_plt));
+ api.query=native_import::function<AppContentQuery>(query_plt);
+ api.initialize=native_import::function<AppContentInitialize>(init_plt);
 }
 #endif
 Diagnostic failure(Step step,int32_t rc,int code=0) {
@@ -87,7 +90,7 @@ void AppStorageAdapter::resolve() {
    resolution_=failure(Step::app_sysmodule,loaded);return;
   }
   AppContentApi api{};ops_.imports(api);
-  if(!api.query){resolution_=failure(Step::app_import,0,ENOSYS);return;}
+  if(!api.query){resolution_=failure(ops_.plt_imports?Step::app_plt:Step::app_import,0,ENOSYS);return;}
   query_=api.query;init_=api.initialize;return;
  }
  // Legacy resolver retained for historical regression fixtures. Native titles
@@ -127,7 +130,7 @@ StorageInfo AppStorageAdapter::query() {
  int rc=query_(&mount,&kib);
  if(static_cast<uint32_t>(rc)==not_initialized && !init_attempted_) {
   init_attempted_=true;
-  if(!init_)return failed(failure(ops_.imports?Step::app_import:Step::app_symbol,rc,ENOSYS));
+  if(!init_)return failed(failure(ops_.imports?(ops_.plt_imports?Step::app_plt:Step::app_import):Step::app_symbol,rc,ENOSYS));
   const AppContentInit init{};AppContentBoot boot{};
   const int initialized=init_(&init,&boot);
   if(initialized!=0)return failed(failure(Step::app_init,initialized));
@@ -144,7 +147,7 @@ bool app_storage_path(const std::string& path) {
 StorageInfo app_storage_info(const std::string& directory) {
  int code=0;if(!validate_path(directory,code))return failed(failure(Step::app_path,-1,code));
 #ifdef PLATFORM_PS5_NATIVE
- static AppStorageAdapter adapter({nullptr,nullptr,nullptr,sceSysmoduleLoadModule,native_imports,sceSysmoduleIsLoaded});
+ static AppStorageAdapter adapter({nullptr,nullptr,nullptr,sceSysmoduleLoadModule,native_imports,sceSysmoduleIsLoaded,true});
 #else
  static AppStorageAdapter adapter({});
 #endif

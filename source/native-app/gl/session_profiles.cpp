@@ -107,6 +107,7 @@ void Session::clear_profile_views() {
     device_provider_.clear();
     ++w_gen_; ++w_next_generation_; w_next_.reset(); w_next_streams_.clear(); w_next_requested_ = false;
     services_ = debrid::Settings{}; prepared_->configure(services_);
+    usenet_settings_ = {}; ++usenet_generation_; usenet_->configure(usenet_settings_);
     active_profile_ = json::object(); profiles_ = json::array(); source_attempted_.clear();
     inherit_addons_ = inherit_plugins_ = false;
     prefs_.extra_addons.clear(); prefs_.provider_enabled = json::object(); prefs_.provider_settings=json::object();
@@ -123,6 +124,8 @@ void Session::profile_apply(const json& result) {
     profile_ready_ = true; profiles_loading_ = false;
     services_ = debrid::Settings{};
     debrid::load(profile_dir_ + "/connected-services.json", services_);
+    usenet_settings_ = usenet::load(profile_dir_ + "/usenet.json");
+    ++usenet_generation_; usenet_->configure(usenet_settings_);
     const auto account = nuvio_account_user_id();
     if ((!services_.torbox.sync_owner.empty() && services_.torbox.sync_owner != account) ||
         (!services_.premiumize.sync_owner.empty() && services_.premiumize.sync_owner != account) ||

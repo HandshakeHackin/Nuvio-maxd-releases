@@ -41,6 +41,7 @@ struct Reporter { ~Reporter(){events.push_back("media reporter joined");} };
 struct Session {
     #include "shutdown_fields.hpp"
     std::shared_ptr<Boundary> prepared_ = std::make_shared<Boundary>(Boundary{"prepared"});
+    std::shared_ptr<Boundary> usenet_ = std::make_shared<Boundary>(Boundary{"usenet stopped"});
     Updater updater_;
     std::unique_ptr<Reporter> media_reporter_=std::make_unique<Reporter>();
     void person_leave() {if(person_cancel_)*person_cancel_=true;}

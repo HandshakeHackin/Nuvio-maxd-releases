@@ -64,7 +64,7 @@ size_t header(char *p, size_t a, size_t b, void *v) {
     return 0;
   std::string s(p, n);
   if (s.rfind("HTTP/", 0) == 0)
-    static_cast<Transfer *>(v)->result.etag.clear();
+    { static_cast<Transfer *>(v)->result.etag.clear(); static_cast<Transfer *>(v)->result.location.clear(); }
   if (s.size() > 5) {
     auto key = s.substr(0, 5);
     std::transform(key.begin(), key.end(), key.begin(),
@@ -75,6 +75,15 @@ size_t header(char *p, size_t a, size_t b, void *v) {
       if (begin != std::string::npos && end >= begin && end - begin < 1024)
         static_cast<Transfer *>(v)->result.etag =
             s.substr(begin, end - begin + 1);
+    }
+  }
+  if (s.size() > 9) {
+    auto key=s.substr(0,9);
+    std::transform(key.begin(),key.end(),key.begin(),[](unsigned char c){return std::tolower(c);});
+    if(key=="location:") {
+      auto begin=s.find_first_not_of(" \t",9),end=s.find_last_not_of(" \t\r\n");
+      if(begin!=s.npos&&end>=begin&&end-begin<16384)
+        static_cast<Transfer*>(v)->result.location=s.substr(begin,end-begin+1);
     }
   }
   return n;

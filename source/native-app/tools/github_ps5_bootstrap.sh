@@ -40,6 +40,7 @@ if [[ ! -f "$W5/verified-sdk.json" ]]; then
   bash "$ROOT/tools/build_dependency_refresh.sh" "$W5"
   unset REFRESH_COMPONENTS
   fi
+  python3 "$ROOT/tools/restore_pinned_generated_headers.py" "$W4/sdk" "$W5/sdk"
   bash "$ROOT/tools/rebuild_sdk_cli.sh" "$W4" "$W5/sdk"
   python3 "$ROOT/tools/validate_build_dependencies.py" "$W5/sdk" "$GL_SDK"
   python3 - "$ROOT/dependencies.json" "$W5/verified-sdk.json" <<'PY'

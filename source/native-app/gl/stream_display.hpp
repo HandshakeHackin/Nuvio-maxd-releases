@@ -142,7 +142,7 @@ inline Stream view_of(const ::Stream &st)
     Stream v;
     v.resolution = resolution_of(st);
     v.addon = st.addon;
-    v.identity = st.addon + "|" + st.url + "|" + st.info_hash + "|" + std::to_string(st.file_idx);
+    v.identity = st.addon + "|" + st.nzb_url + "|" + st.url + "|" + st.info_hash + "|" + std::to_string(st.file_idx);
     if (st.client_resolve.is_object()) v.identity += "|" + json::array({jstr(st.client_resolve, "service"),
         jstr(st.client_resolve, "infoHash"), jnum(st.client_resolve, "fileIdx", -1),
         jstr(st.client_resolve, "filename"), jstr(st.client_resolve, "magnetUri")}).dump();
@@ -152,7 +152,8 @@ inline Stream view_of(const ::Stream &st)
     if (v.detail.empty()) v.detail = v.name;
     v.size = size_of(st); v.language = language_of(st);
     const int seeds = seeds_of(st.description);
-    if (st.direct_http()) v.seeds = "Direct / debrid";
+    if (!st.nzb_url.empty()) v.seeds = "Usenet / prepare";
+    else if (st.direct_http()) v.seeds = "Direct / debrid";
     else if (st.debrid_resolvable) v.seeds = (st.debrid_service == "torbox" ? "TorBox" : "Premiumize") +
         std::string(st.client_resolve.is_object() && jbool(st.client_resolve, "isCached") ? " / cached" : " / resolve");
     else if (seeds >= 0) v.seeds = std::to_string(seeds) + (seeds == 1 ? " seed" : " seeds");
