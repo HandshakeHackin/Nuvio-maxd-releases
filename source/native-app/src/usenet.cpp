@@ -5,6 +5,7 @@
 #include "usenet_runtime.hpp"
 #include <algorithm>
 #include <cstdio>
+#include <cmath>
 #include <curl/curl.h>
 #include <fcntl.h>
 #include <mutex>
@@ -56,6 +57,10 @@ bool text(const std::string &s, size_t max = 1024) {
   return s.size() <= max &&
          std::none_of(s.begin(), s.end(),
                       [](unsigned char c) { return c < 32 || c == 127; });
+}
+int setting_number(const json& row,const char* key,int fallback,int maximum) {
+ const double n=jnum(row,key,fallback);
+ return std::isfinite(n)&&n>=1&&n<=maximum&&n==std::trunc(n)?int(n):-1;
 }
 std::string endpoint(const Indexer &i) {
   auto base = i.url;
@@ -148,8 +153,8 @@ Settings from_json(const json &j) {
       p.host = jstr(row, "host");
       p.user = jstr(row, "user");
       p.password = jstr(row, "password");
-      p.port = int(jnum(row, "port", 563));
-      p.priority = int(jnum(row, "priority", 1));
+      p.port = setting_number(row,"port",563,65535);
+      p.priority = setting_number(row,"priority",1,100);
       p.tls = jbool(row, "tls", true);
       p.enabled = jbool(row, "enabled", true);
       if (valid(p, false))
@@ -163,7 +168,7 @@ Settings from_json(const json &j) {
       i.url = jstr(row, "url");
       i.path = jstr(row, "path", "/api");
       i.key = jstr(row, "key");
-      i.priority = int(jnum(row, "priority", 1));
+      i.priority = setting_number(row,"priority",1,100);
       i.enabled = jbool(row, "enabled", true);
       if (valid(i, false))
         s.indexers.push_back(i);

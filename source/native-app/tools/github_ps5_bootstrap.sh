@@ -17,6 +17,7 @@ export JOBS=4
 trap 'python3 "$ROOT/tools/ps5_sdk_diagnostics.py" "$W5/sdk" "$W4" "$RUNNER_TEMP/ps5-sdk-diagnostics" || true' ERR
 if [[ ! -f "$W5/verified-sdk.json" ]]; then
   if [[ -d "$W4/sdk" && -d "$W5/sdk" ]]; then
+    python3 "$ROOT/tools/restore_pinned_generated_headers.py" "$W4/sdk" "$W5/sdk"
     python3 "$ROOT/tools/prepare_dependency_refresh.py" "$W4" --verify-only
   else
     [[ ! -e "$W4/sdk" && ! -e "$W5/sdk" ]] || { echo 'Incomplete SDK pair; refusing to overwrite it.' >&2; exit 2; }

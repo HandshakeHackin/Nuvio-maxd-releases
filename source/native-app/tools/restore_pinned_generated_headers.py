@@ -6,12 +6,16 @@ root=Path(__file__).resolve().parents[1]
 expected=json.loads((root/'dependencies.json').read_text())['maintenanceLibraries']['targetFileSha256']
 cli={'target/user/homebrew/bin/'+n for n in ('curl','iconv','psl')}
 backup=Path(os.environ['RUNNER_TEMP'])/('nuvio-generated-header-backup-'+os.environ['GITHUB_RUN_ID'])
-for index,directory in enumerate(sys.argv[1:]):
+directories=sys.argv[1:]
+for index,directory in enumerate(directories):
     sdk=Path(directory)
     if not sdk.exists():continue
     recovered=0
     for name,digest in expected.items():
         if name in cli:continue
+        # The base SDK retains its original FFmpeg; validate only the shared
+        # generated headers there. Validate every retained file in the final SDK.
+        if index<len(directories)-1 and not name.startswith("target/user/homebrew/include/openssl/"):continue
         path=sdk/name
         raw=path.read_bytes()
         if hashlib.sha256(raw).hexdigest()==digest:continue
@@ -24,4 +28,5 @@ for index,directory in enumerate(sys.argv[1:]):
         path.unlink();path.write_bytes(candidate)
         assert hashlib.sha256(path.read_bytes()).hexdigest()==digest
         recovered+=1
-    print('SDK '+str(index)+': restored '+str(recovered)+' generated headers; every retained file matches its original SHA-256')
+    scope='all retained final SDK files' if index==len(directories)-1 else 'base SDK generated OpenSSL headers'
+    print('SDK '+str(index)+': restored '+str(recovered)+' generated headers; '+scope+' match their original SHA-256 pins')

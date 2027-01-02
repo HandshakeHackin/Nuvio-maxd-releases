@@ -93,7 +93,7 @@ class Integration(unittest.TestCase):
     def setUp(self):
         REQUESTS.clear()
         self.dir=tempfile.TemporaryDirectory();self.addCleanup(self.dir.cleanup);self.root=Path(self.dir.name)
-    def run_media(self,files,expected=VIDEO,failover=False,error=None,profile=False,cancel=False):
+    def run_media(self,files,expected=VIDEO,failover=False,error=None,profile=False,cancel=False,decode=False):
         nzb=fixture(files)
         first=TCP(('127.0.0.1',0),NNTP);first.missing=failover;first.slow=cancel
         second=TCP(('127.0.0.1',0),NNTP);second.missing=False;second.slow=False
@@ -124,6 +124,9 @@ class Integration(unittest.TestCase):
                 self.assertEqual(req(range='bytes=1-3,8-9')[0],416)
                 self.assertEqual(req(path='/wrong-token')[0],404)
                 self.assertEqual(req()[2],expected)
+                if decode:
+                    decoded=subprocess.run(['ffmpeg','-v','error','-i',url,'-map','0:v:0','-f','null','-'],capture_output=True,timeout=30)
+                    self.assertEqual(decoded.returncode,0,decoded.stderr.decode())
                 if failover:
                     self.assertTrue(any(m for m,_ in REQUESTS));self.assertTrue(any(not m for m,_ in REQUESTS))
                 proc.stdin.write('profile\n' if profile else 'stop\n');proc.stdin.flush()
@@ -141,6 +144,11 @@ class Integration(unittest.TestCase):
         self.run_media([('film.mkv',VIDEO)],failover=True)
     def test_cancellation_stops_article_read(self):
         self.run_media([('film.mkv',VIDEO)],cancel=True,error='cancelled')
+    def test_real_video_decodes_through_nntp_and_loopback(self):
+        video=self.root/'fixture.mp4'
+        subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=320x180:rate=24','-t','5','-an','-c:v','libx264','-preset','ultrafast','-b:v','1M','-pix_fmt','yuv420p','-movflags','+faststart','-y',str(video)],check=True)
+        data=video.read_bytes();self.assertGreater(len(data),131101)
+        self.run_media([('film.mp4',data)],expected=data,decode=True)
     def test_stored_rar4(self):
         self.run_media([('film.rar',rar4(VIDEO))])
     def test_stored_rar5(self):

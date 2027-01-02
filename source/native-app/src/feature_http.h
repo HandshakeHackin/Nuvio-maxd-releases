@@ -12,8 +12,9 @@ struct Query {
   long timeout_ms = 60000;
 };
 struct Response : HttpResponse {
-  std::string etag, location;
+  std::string etag;
   int transport_code=0; // libcurl code only; never raw endpoint/error text
+  std::string location; // inspect redirects without forwarding headers or credentials
 };
 using Request =
     std::function<Response(const Query &, const std::atomic<bool> *)>;
