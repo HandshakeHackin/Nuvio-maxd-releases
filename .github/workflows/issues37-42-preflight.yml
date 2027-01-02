@@ -36,7 +36,9 @@ jobs:
         run: |
           bash source/native-app/tests/checked_plt.sh
           bash source/native-app/tests/usenet.sh
+          bash source/native-app/tests/usenet_session.sh
       - name: Existing storage, subtitle, profile and lifecycle regressions
+        if: ${{ !cancelled() }}
         run: |
           python3 source/native-app/tests/download_reservation.py
           python3 source/native-app/tests/build_version.py
@@ -45,8 +47,11 @@ jobs:
           bash source/native-app/tests/source_preferences.sh
           bash source/native-app/tests/subtitle_position.sh
           bash source/native-app/tests/video_downloads.sh
-          NUVIO_TEST_APP_STORAGE=1 bash source/native-app/tests/video_downloads.sh
+          sudo mkdir -p /download0/nuvio
+          sudo chown "$USER" /download0/nuvio
+          NUVIO_TEST_APP_IMPORTS_ONLY=1 NUVIO_TEST_APP_STORAGE=1 NUVIO_TEST_APP_STORAGE_ROOT=/download0/nuvio bash source/native-app/tests/video_downloads.sh
       - name: Check full changed Session integration against real headers
+        if: ${{ !cancelled() }}
         run: |
           R=source/native-app
           g++ -std=c++20 -fsyntax-only -DGL_GLEXT_PROTOTYPES=1 -DHAVE_FRIBIDI \
