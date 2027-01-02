@@ -1,0 +1,55 @@
+name: Issues 37 and 42 preflight
+on:
+  push:
+    branches: ['ci/issues37-42-v21-preflight']
+    paths: ['.github/workflows/issues37-42-preflight.yml']
+permissions:
+  contents: write
+jobs:
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            source/native-app
+            sce_sys
+      - name: Install real headers and fixture tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clang-format ffmpeg g++ pkg-config libcurl4-openssl-dev libssl-dev libavcodec-dev libavutil-dev libavformat-dev libswscale-dev libswresample-dev libass-dev libharfbuzz-dev libfribidi-dev libfreetype-dev libfontconfig-dev python3-fonttools libexpat1-dev zlib1g-dev libegl1-mesa-dev libgl1-mesa-dev nasm
+      - name: Preserve formatted new sources and deterministic catalogs
+        run: |
+          clang-format -i source/native-app/src/usenet*.{cpp,h,hpp} source/native-app/gl/session_usenet.cpp source/native-app/native/checked_plt_import.hpp source/native-app/tests/usenet{,_data}_host.cpp source/native-app/tests/checked_plt_host.cpp
+          python3 source/native-app/tools/build_locales.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add source/native-app
+          if ! git diff --cached --quiet; then
+            git commit -m 'Format new Usenet sources and generate menu catalogs [skip ci]'
+            git push origin HEAD:ci/issues37-42-v21-preflight
+          fi
+          python3 source/native-app/tools/build_locales.py --check
+      - name: Native binding and standalone Usenet network regressions
+        run: |
+          bash source/native-app/tests/checked_plt.sh
+          bash source/native-app/tests/usenet.sh
+      - name: Existing storage, subtitle, profile and lifecycle regressions
+        run: |
+          python3 source/native-app/tests/download_reservation.py
+          python3 source/native-app/tests/build_version.py
+          bash source/native-app/tests/shutdown.sh
+          bash source/native-app/tests/streams.sh
+          bash source/native-app/tests/source_preferences.sh
+          bash source/native-app/tests/subtitle_position.sh
+          bash source/native-app/tests/video_downloads.sh
+          NUVIO_TEST_APP_STORAGE=1 bash source/native-app/tests/video_downloads.sh
+      - name: Check full changed Session integration against real headers
+        run: |
+          R=source/native-app
+          g++ -std=c++20 -fsyntax-only -DGL_GLEXT_PROTOTYPES=1 -DHAVE_FRIBIDI \
+            -I"$R/gl" -I"$R/ui" -I"$R/src" -I"$R/third_party" -I"$R/third_party/hui/src" \
+            $(pkg-config --cflags libass harfbuzz fribidi libcurl) \
+            "$R/gl/session.cpp" "$R/gl/session_detail.cpp" "$R/gl/session_usenet.cpp" "$R/gl/session_downloads.cpp" "$R/gl/session_profiles.cpp" "$R/gl/session_watch.cpp"
+          git diff --check
