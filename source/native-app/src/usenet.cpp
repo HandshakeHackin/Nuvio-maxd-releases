@@ -413,12 +413,14 @@ Search Service::search(const Meta &meta, const std::string &video_id,
 }
 Playback Service::open(const ::Stream &stream, int season, int episode,
                        const std::atomic<bool> *cancel) {
-  if(cancel&&*cancel)return {{},message(Code::cancelled),0};
+  if (cancel && *cancel)
+    return {{}, message(Code::cancelled), 0};
   Settings settings;
   std::shared_ptr<Runtime> runtime, old;
   {
     std::lock_guard<std::mutex> lock(impl_->mutex);
-    if(cancel&&*cancel)return {{},message(Code::cancelled),0};
+    if (cancel && *cancel)
+      return {{}, message(Code::cancelled), 0};
     if (!configured(impl_->settings))
       return {{}, message(Code::invalid_settings), 0};
     settings = impl_->settings;
