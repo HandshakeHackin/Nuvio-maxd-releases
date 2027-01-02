@@ -62,7 +62,7 @@ struct Xml {
     XML_SetCharacterDataHandler(p, chars);
     XML_SetStartDoctypeDeclHandler(p, doctype);
     XML_SetParamEntityParsing(p, XML_PARAM_ENTITY_PARSING_NEVER);
-    XML_SetExternalEntityRefHandler(p,+[](XML_Parser,const XML_Char*,const XML_Char*,const XML_Char*,const XML_Char*) {return XML_STATUS_ERROR;});
+    XML_SetExternalEntityRefHandler(p,+[](XML_Parser,const XML_Char*,const XML_Char*,const XML_Char*,const XML_Char*) {return int(XML_STATUS_ERROR);});
   }
   ~Xml() { XML_ParserFree(p); }
   void bad() {
