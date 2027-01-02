@@ -155,11 +155,11 @@ void Session::usenet_provider_menu(size_t index) {
       "NNTP " + std::to_string(index + 1),
       {i18n::tr("Enabled") + std::string(": ") +
            (p.enabled ? i18n::tr("On") : i18n::tr("Off")),
-       i18n::tr("Server") + ": " + p.host,
-       i18n::tr("Port") + ": " + std::to_string(p.port),
+       std::string(i18n::tr("Server")) + ": " + p.host,
+       std::string(i18n::tr("Port")) + ": " + std::to_string(p.port),
        "TLS: " + std::string(p.tls ? i18n::tr("On") : i18n::tr("Off")),
        i18n::tr("Set username"), i18n::tr("Set password"),
-       i18n::tr("Priority") + ": " + std::to_string(p.priority),
+       std::string(i18n::tr("Priority")) + ": " + std::to_string(p.priority),
        i18n::tr("Test connection"), i18n::tr("Remove provider")},
       0, [this, index, generation, p](int choice) {
         if (generation != usenet_generation_ ||
@@ -193,7 +193,7 @@ void Session::usenet_provider_menu(size_t index) {
         } else if (choice == 1 || choice == 2 || choice == 4 || choice == 5 ||
                    choice == 6) {
           const char *title = choice == 1   ? i18n::tr("NNTP server hostname")
-                              : choice == 2 ? i18n::tr("Port")
+                              : choice == 2 ? std::string(i18n::tr("Port"))
                               : choice == 4 ? i18n::tr("Username")
                               : choice == 5 ? i18n::tr("Password")
                                             : i18n::tr("Priority (1 to 100)");
@@ -260,9 +260,9 @@ void Session::usenet_indexer_menu(size_t index) {
       "Newznab " + std::to_string(index + 1),
       {i18n::tr("Enabled") + std::string(": ") +
            (p.enabled ? i18n::tr("On") : i18n::tr("Off")),
-       i18n::tr("Set indexer URL"), i18n::tr("API path") + ": " + p.path,
+       i18n::tr("Set indexer URL"), std::string(i18n::tr("API path")) + ": " + p.path,
        i18n::tr("Set API key"),
-       i18n::tr("Priority") + ": " + std::to_string(p.priority),
+       std::string(i18n::tr("Priority")) + ": " + std::to_string(p.priority),
        i18n::tr("Test connection"), i18n::tr("Remove indexer")},
       0, [this, index, generation, p](int choice) {
         if (generation != usenet_generation_ ||
@@ -276,7 +276,7 @@ void Session::usenet_indexer_menu(size_t index) {
             usenet_indexer_menu(index);
         } else if (choice >= 1 && choice <= 4) {
           const char *title = choice == 1   ? i18n::tr("Newznab indexer URL")
-                              : choice == 2 ? i18n::tr("API path")
+                              : choice == 2 ? std::string(i18n::tr("API path"))
                               : choice == 3 ? i18n::tr("API key")
                                             : i18n::tr("Priority (1 to 100)");
           ask_text(

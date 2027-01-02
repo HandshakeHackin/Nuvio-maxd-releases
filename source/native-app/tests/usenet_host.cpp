@@ -5,6 +5,8 @@
 #include "../src/usenet_data.hpp"
 #include <cassert>
 #include <iostream>
+#include <thread>
+#include <chrono>
 #include <sys/stat.h>
 int main(int argc, char **argv) {
   if (argc < 3)
@@ -38,7 +40,17 @@ int main(int argc, char **argv) {
   auto persisted = stream_to_json(stream).dump();
   assert(persisted.find("http") == persisted.npos &&
          persisted.find("nzb") == persisted.npos);
-  auto result = service.open(stream, -1, -1);
+  std::atomic<bool> cancelled{false};
+  std::thread stopper;
+  const auto began=std::chrono::steady_clock::now();
+  const bool cancellation=std::string(argv[2])=="cancel-open";
+  if(cancellation)stopper=std::thread([&]{
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    cancelled=true;service.stop();
+  });
+  auto result = service.open(stream, -1, -1,&cancelled);
+  if(stopper.joinable())stopper.join();
+  if(cancellation)assert(std::chrono::steady_clock::now()-began<std::chrono::seconds(2));
   if (!result.error.empty()) {
     std::cout << "ERROR " << result.error << std::endl;
     return 0;

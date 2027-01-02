@@ -43,6 +43,7 @@ struct Nntp {
   CURL *curl = nullptr;
   curl_socket_t fd = CURL_SOCKET_BAD;
   std::string input;
+  size_t input_at=0;
   ~Nntp() {
     if (curl)
       curl_easy_cleanup(curl);
@@ -127,13 +128,13 @@ struct Nntp {
                    Clock::time_point deadline) {
     for (;;) {
       check(stop, ext, deadline);
-      auto at = input.find("\r\n");
+      auto at = input.find("\r\n",input_at);
       if (at != input.npos) {
-        auto result = input.substr(0, at);
-        input.erase(0, at + 2);
+        auto result = input.substr(input_at, at-input_at);
+        input_at=at+2;
         return result;
       }
-      if (input.size() > 65536)
+      if (input.size()-input_at > 65536)
         throw Error{Code::damaged};
       std::array<char, 16384> b;
       size_t n = 0;
@@ -144,6 +145,7 @@ struct Nntp {
       }
       if (rc != CURLE_OK || !n)
         throw Error{Code::network};
+      if(input_at>32768){input.erase(0,input_at);input_at=0;}
       input.append(b.data(), n);
     }
   }

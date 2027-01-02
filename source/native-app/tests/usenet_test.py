@@ -93,9 +93,9 @@ class Integration(unittest.TestCase):
     def setUp(self):
         REQUESTS.clear()
         self.dir=tempfile.TemporaryDirectory();self.addCleanup(self.dir.cleanup);self.root=Path(self.dir.name)
-    def run_media(self,files,expected=VIDEO,failover=False,error=None,profile=False):
+    def run_media(self,files,expected=VIDEO,failover=False,error=None,profile=False,cancel=False):
         nzb=fixture(files)
-        first=TCP(('127.0.0.1',0),NNTP);first.missing=failover;first.slow=False
+        first=TCP(('127.0.0.1',0),NNTP);first.missing=failover;first.slow=cancel
         second=TCP(('127.0.0.1',0),NNTP);second.missing=False;second.slow=False
         web=http.server.ThreadingHTTPServer(('127.0.0.1',0),Indexer);web.nzb=nzb
         with running(first),running(second),running(web):
@@ -103,7 +103,7 @@ class Integration(unittest.TestCase):
             if failover:providers.append(dict(providers[0],port=second.server_address[1],priority=2))
             config=dict(enabled=True,accepted=True,providers=providers,indexers=[dict(url=f'http://127.0.0.1:{web.server_port}',key='indexer-secret')])
             path=self.root/'usenet.json';path.write_text(json.dumps(config))
-            proc=subprocess.Popen([str(binary),str(path),'play'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+            proc=subprocess.Popen([str(binary),str(path),'cancel-open' if cancel else 'play'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
             try:
                 line=proc.stdout.readline().strip()
                 while line.startswith('[nuvio]'):line=proc.stdout.readline().strip()
@@ -139,6 +139,8 @@ class Integration(unittest.TestCase):
         self.run_media([('film.mkv',VIDEO)],profile=True)
     def test_missing_article_fails_over_to_second_provider(self):
         self.run_media([('film.mkv',VIDEO)],failover=True)
+    def test_cancellation_stops_article_read(self):
+        self.run_media([('film.mkv',VIDEO)],cancel=True,error='cancelled')
     def test_stored_rar4(self):
         self.run_media([('film.rar',rar4(VIDEO))])
     def test_stored_rar5(self):
@@ -146,6 +148,9 @@ class Integration(unittest.TestCase):
     def test_split_stored_rar4(self):
         mid=700000
         self.run_media([('film.part1.rar',rar4(VIDEO[:mid],flags=2,unpacked=len(VIDEO))),('film.part2.rar',rar4(VIDEO[mid:],flags=1,unpacked=len(VIDEO)))])
+    def test_classic_rar4_volume_order(self):
+        mid=700000
+        self.run_media([('film.rar',rar4(VIDEO[:mid],flags=2,unpacked=len(VIDEO))),('film.r00',rar4(VIDEO[mid:],flags=1,unpacked=len(VIDEO)))])
     def test_incomplete_volume_rejected(self):
         self.run_media([('film.part1.rar',rar4(VIDEO[:500000],flags=2,unpacked=len(VIDEO)))],error='incomplete')
     def test_compressed_archive_explained(self):
