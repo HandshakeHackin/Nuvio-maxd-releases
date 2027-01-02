@@ -733,6 +733,7 @@ class Session
     void tracking_action(const std::string& action, const json& args, bool reload = false);
     void tracker_login_start(const std::string& provider);
     void tracker_login_poll();
+    void usenet_load();
     void usenet_menu();
     void usenet_provider_menu(size_t index);
     void usenet_indexer_menu(size_t index);

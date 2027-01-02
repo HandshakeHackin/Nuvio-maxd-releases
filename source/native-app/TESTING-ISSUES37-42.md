@@ -18,4 +18,4 @@ The first implementation supports direct yEnc video and stored/uncompressed RAR4
 
 Host regressions exercise production import binding with a shared-library fixture, malformed/null/unresolved PLT guards, real NNTP authentication and provider failover, yEnc CRC/dot unstuffing, bounded/XXE-safe XML, RAR4/5 and split volumes, missing/encrypted/compressed archives, TLS trust rejection and acceptance, HTTP HEAD/ranges/seeking, and profile stop/private file modes. Full app compilation and package/source verification are required before delivery. `hardwareVerified` stays false.
 
-Focused preflight passed on a free Ubuntu 24.04 GitHub runner: production PLT/DSO binding, the NNTP/Newznab and real-video decode fixtures, private settings menus, exact-byte SDK header recovery, and changed Session files against real application headers. The complete native app and full host/package gates must still pass for this exact delivery source before publication.
+Focused host checks also cover Guest restart and switching between independent profile directories: saved Usenet connections reload in their own profile and remain absent in another profile.
