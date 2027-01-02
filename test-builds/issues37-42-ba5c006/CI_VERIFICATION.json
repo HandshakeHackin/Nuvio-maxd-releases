@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+  "nativeWorkflowCommit": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+  "nativeArtifact": {
+    "id": 18488026553,
+    "digest": "sha256:21dfcc647815cfe056207583b7a89ef930e02c827e9f1f4fdd8f7570b43aa72e",
+    "bytes": 146707897
+  },
+  "checks": {
+    "Issue adapter and keyboard checks": {
+      "runId": 53352470924,
+      "headSha": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+      "sourceCommit": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+      "sourceBinding": "workflow-head",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/53352470924"
+    },
+    "Download library metadata regression": {
+      "runId": 53352470908,
+      "headSha": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+      "sourceCommit": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+      "sourceBinding": "workflow-head",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/53352470908"
+    },
+    "Native Nuvio Max'd checks": {
+      "runId": 53352470904,
+      "headSha": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+      "sourceCommit": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+      "sourceBinding": "workflow-head",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/53352470904"
+    },
+    "Isolated PS5 build recovery": {
+      "runId": 53352470914,
+      "headSha": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+      "sourceCommit": "ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9",
+      "sourceBinding": "workflow-checkout-and-verified-native-source-archive",
+      "conclusion": "success",
+      "url": "https://github.com/HandshakeHackin/Nuvio-maxd-releases/actions/runs/53352470914"
+    }
+  }
+}
