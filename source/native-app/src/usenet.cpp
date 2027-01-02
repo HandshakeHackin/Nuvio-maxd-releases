@@ -1,9 +1,11 @@
 // User-configured Newznab search and native Usenet session ownership.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "usenet.h"
+#include "../gl/download_files.hpp"
 #include "usenet_data.hpp"
 #include "usenet_runtime.hpp"
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <curl/curl.h>
@@ -201,17 +203,23 @@ json to_json(const Settings &s) {
   return j;
 }
 Settings load(const std::string &path) {
-  struct stat st {};
-  if (lstat(path.c_str(), &st) || !S_ISREG(st.st_mode) || st.st_size < 0 ||
-      st.st_size > 65536)
-    return {};
-  int fd = open(path.c_str(), O_RDONLY | O_NOFOLLOW);
+  // Reuse the verified descriptor ABI: pathname lstat and SDK stat-layout
+  // assumptions caused the console compatibility failures in #37.
+  namespace files = sx::downloads::files;
+  const int fd = files::open_readonly(path);
   if (fd < 0)
     return {};
-  std::string data(size_t(st.st_size), '\0');
+  const auto info = files::descriptor(fd);
+  if (info.kind != files::Kind::regular || info.bytes > 65536) {
+    close(fd);
+    return {};
+  }
+  std::string data(size_t(info.bytes), '\0');
   size_t at = 0;
   while (at < data.size()) {
-    auto n = read(fd, data.data() + at, data.size() - at);
+    const auto n = read(fd, data.data() + at, data.size() - at);
+    if (n < 0 && errno == EINTR)
+      continue;
     if (n <= 0) {
       close(fd);
       return {};
@@ -219,7 +227,7 @@ Settings load(const std::string &path) {
     at += size_t(n);
   }
   close(fd);
-  auto j = json::parse(data, nullptr, false);
+  const auto j = json::parse(data, nullptr, false);
   try {
     return from_json(j);
   } catch (...) {

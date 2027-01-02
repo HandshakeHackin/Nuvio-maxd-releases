@@ -19,3 +19,5 @@ The first implementation supports direct yEnc video and stored/uncompressed RAR4
 Host regressions exercise production import binding with a shared-library fixture, malformed/null/unresolved PLT guards, real NNTP authentication and provider failover, yEnc CRC/dot unstuffing, bounded/XXE-safe XML, RAR4/5 and split volumes, missing/encrypted/compressed archives, TLS trust rejection and acceptance, HTTP HEAD/ranges/seeking, and profile stop/private file modes. Full app compilation and package/source verification are required before delivery. `hardwareVerified` stays false.
 
 Focused host checks also cover Guest restart and switching between independent profile directories: saved Usenet connections reload in their own profile and remain absent in another profile.
+
+Private Usenet settings reuse the app’s verified descriptor metadata adapter. A regression blocks pathname `lstat` and SDK `fstat`, while exercising the actual PS5 adapter against a FreeBSD ABI fixture. It checks successful credential reload, symlink/directory rejection, oversized files and invalid JSON without unsupported metadata calls.
