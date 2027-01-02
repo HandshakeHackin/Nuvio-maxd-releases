@@ -306,3 +306,7 @@ The existing vendored ps5-homebrew-ui Font header exposes its raw advance measur
 through measure_visual for an already shaped caret prefix. Normal text measurement,
 rendering, licensing and pinned upstream versions are unchanged. Max'd's own
 FriBidi wrapper supplies the logical-end mapping used by the search field.
+
+## Native Usenet integration
+
+Standalone NNTP/Newznab support is maintained in `src/usenet*`. Stored RAR4/5 header mapping is adapted from NuvioMedia/nuvio-usenet-engine commit `aaaf67ef1fd08db4c8e6202816f7a2d51ae10452` (GPL-3.0-or-later), including upstream adaptations from AltMount (Javier Blanco, MIT) and rardecode (Nicholas Waples, BSD). Full licenses, attribution and the pinned source reference are included under `third_party/usenet-reference` and packaged under `licenses/usenet-reference`.

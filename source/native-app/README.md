@@ -664,3 +664,7 @@ needed; genre, era and rating limits stay strict. A rating limit excludes titles
 without a verified US rating. Discovery and list sampling have fixed request,
 time and size limits, so an empty search can be retried. Availability still
 depends on your addons. This tab does not include movie streams.
+
+## 1.0.1.21 test
+
+See [the test checklist](TESTING-ISSUES37-42.md) for the checked PLT storage lookup candidate and standalone Usenet streaming. In Settings > Account & Services > Usenet streaming, add your own NNTP provider and Newznab indexer, test the connections and enable search. Direct yEnc videos and stored RAR4/5 archives are supported in this first test; compressed/password-protected and nested archives are not. Credentials stay private to each profile. No companion server or video disk reservation is needed.

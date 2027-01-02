@@ -355,6 +355,7 @@ std::vector<Stream> parse_streams(const json& j, const std::string& addon_name) 
 		}
 		// A direct URL wins over an accompanying hash; unsupported external
 		// protocols must not fall back to the torrent engine.
+		if(!st.nzb_url.empty()){st.info_hash.clear();st.client_resolve=nullptr;st.request_headers.clear();}
 		if (!st.playable()) continue;
 		out.push_back(st);
 	}

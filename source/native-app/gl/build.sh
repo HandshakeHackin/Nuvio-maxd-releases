@@ -236,7 +236,7 @@ python3 "$ROOT/tools/validate_tracker_applications.py" \
 # contains (app/licenses/README.txt), and the notices of the toolkit and the OpenGL SDK.
 cp -r "$ROOT/app/licenses" "$APP/"
 mkdir -p "$APP/licenses/usenet-reference"
-cp "$ROOT"/third_party/usenet-reference/{LICENSE,UPSTREAM.json,README.md} "$APP/licenses/usenet-reference/"
+cp "$ROOT"/third_party/usenet-reference/{LICENSE,UPSTREAM.json,README.md,AltMount-MIT.txt,rardecode-BSD.txt} "$APP/licenses/usenet-reference/"
 cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY.md" "$APP/"
 cp "$ROOT/app/CREDITS.txt" "$APP/"
 mkdir -p "$APP/licenses/libass"

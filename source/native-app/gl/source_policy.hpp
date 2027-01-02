@@ -58,7 +58,7 @@ inline Assessment assess(const ::Stream& s,const Preferences& p,Context ctx={}) 
     const auto hide=[&](const char* reason){a.hidden=true;if(a.reason.empty())a.reason=reason;};
     if(p.checks) {
         const auto dot=file.find_last_of('.');const auto ext=dot==std::string::npos?"":file.substr(dot);
-        if(ext==".exe"||ext==".scr"||ext==".bat"||ext==".cmd"||ext==".msi"||ext==".apk"||ext==".lnk"||ext==".zip"||ext==".rar"||ext==".7z"||ext==".iso")hide(sx::i18n::tr("Archive or non-video file"));
+        if(ext==".exe"||ext==".scr"||ext==".bat"||ext==".cmd"||ext==".msi"||ext==".apk"||ext==".lnk"||ext==".zip"||(ext==".rar"&&s.nzb_url.empty())||ext==".7z"||ext==".iso")hide(sx::i18n::tr("Archive or non-video file"));
         if(stream_display::has(file,"sample")) {
             if(n>0&&n<400*1048576.0)hide(sx::i18n::tr("Likely sample file"));
             else a.warning=sx::i18n::tr("Filename mentions sample");

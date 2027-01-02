@@ -1,4 +1,5 @@
 name: Issues 37 and 42 preflight
+# Recheck shared-library fixture and complete Usenet attribution.
 on:
   push:
     branches: ['ci/issues37-42-v21-preflight']

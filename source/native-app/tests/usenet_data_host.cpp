@@ -76,7 +76,8 @@ int main() {
   assert(usenet::select_media(media, -1, 1, 2) == 1);
   rejects([&] { usenet::select_media(media, -1, 1, 3); });
   assert(usenet::natural_less("film.part2.rar", "film.part10.rar"));
-  assert(!usenet::valid(usenet::Provider{"bad\r\nhost"}));
-  assert(!usenet::valid(
-      usenet::Indexer{"https://example.test/api?apikey=secret"}));
+  usenet::Provider invalid_provider;invalid_provider.host="bad\r\nhost";
+  assert(!usenet::valid(invalid_provider));
+  usenet::Indexer invalid_indexer;invalid_indexer.url="https://example.test/api?apikey=secret";
+  assert(!usenet::valid(invalid_indexer));
 }

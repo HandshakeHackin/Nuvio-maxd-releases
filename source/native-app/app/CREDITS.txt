@@ -31,3 +31,5 @@ licenses/nuvio-tv-launcher/NOTICE.txt and UPSTREAM.json for the reviewed source.
 Nuvio Subtitle Fallback combines the bundled Noto Sans, Noto Sans Thai and
 Inter fonts under SIL OFL 1.1, with its own family name. Original fonts are
 unchanged. See fonts/NuvioSubtitleFallback-NOTICE.txt and adjacent licenses.
+
+Native Usenet: Nuvio Max’d contributors. Stored RAR mapping: NuvioMedia/nuvio-usenet-engine (GPL-3.0-or-later), AltMount/Javier Blanco (MIT), rardecode/Nicholas Waples (BSD). Full notices: licenses/usenet-reference.

@@ -5,8 +5,8 @@ B="$R/test-output/downloads"
 mkdir -p "$B"
 source "$R/tests/app_storage_fixture.sh"
 ${HOST_CXX:-g++} -std=c++20 -O1 -Wall -Wextra -Werror -DPLATFORM_PS5_NATIVE=1 -I"$R/gl" \
-  "$R/tests/download_storage_host.cpp" "$R/gl/download_storage.cpp" "$R/gl/download_app_storage.cpp" -L"$B" -lapp-storage-platform -Wl,-rpath,"$B" -o LD_BIND_NOW=1 "$B/storage-host"
-"$B/storage-host"
+  "$R/tests/download_storage_host.cpp" "$R/gl/download_storage.cpp" "$R/gl/download_app_storage.cpp" -L"$B" -lapp-storage-platform -Wl,-rpath,"$B" -o "$B/storage-host"
+LD_BIND_NOW=1 "$B/storage-host"
 ${HOST_CXX:-g++} -std=c++20 -O1 -Wall -Wextra -Werror -I"$R/gl" \
   "$R/tests/download_app_storage_host.cpp" "${APP_STORAGE_IMPL:-$R/gl/download_app_storage.cpp}" -o "$B/app-storage-host"
 "$B/app-storage-host"
