@@ -33,6 +33,10 @@ with tempfile.TemporaryDirectory(prefix='nuvio-test-image-') as directory:
     validate_display_metadata(param)
     assert param['contentVersion']=='07.001.021' and param['titleId']=='PPSA99288'
     assert info['version']=='1.0.1.21-native' and info['sourceCommit']==commit and info['sourceDirty'] is False
+    assert info['appStorageCapacity']['importBinding']=='checked-plt-jump-slots' and info['appStorageCapacity']['eagerGlobalDataSlots'] is False
+    assert info['usenet']['standalone'] is True and info['usenet']['profileLocalCredentials'] is True
+    assert info['usenet']['credentialSync'] is False and info['usenet']['diskPreallocation'] is False
+    assert info['usenet']['cacheBytes']==33554432 and info['usenet']['hardwareVerified'] is False
     assert info['hardwareVerified'] is False and info['verifiedFirmwares']==[]
     assert param['downloadDataSize']==512
     storage=info['appStorageCapacity']
@@ -120,7 +124,7 @@ assert set(binding['normalImports'])=={'sceAppContentInitialize','sceAppContentD
 assert binding['pltSlotsVerified'] is True and binding['eagerGlobalDataSlots'] is False
 assert binding['gotSlotsVerified'] is True and binding['runtimeLookupImports'] is False
 report={'sourceCommit':commit,'version':info['version'],'testBuild':True,'signedRelease':signed,'hardwareVerified':False,
-        'hostTestsClaimedByThisVerifier':False,'nativeAppContentImportsVerified':True,'nativeSelfVerified':True,'nativeImageDeepExtractionMatches':True,
+        'hostTestsClaimedByThisVerifier':False,'nativeAppContentImportsVerified':True,'nativeAppContentPltImportsVerified':True,'usenetMetadataVerified':True,'nativeSelfVerified':True,'nativeImageDeepExtractionMatches':True,
         'imageSha256':sha(image),'imageBytes':image.stat().st_size,'sourceArchiveSha256':sha(source),
         'matchingSourceArchiveVerified':True,'fileSha256':expected}
 report_path=dist/'verification.json'

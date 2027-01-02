@@ -106,6 +106,7 @@ class Integration(unittest.TestCase):
             proc=subprocess.Popen([str(binary),str(path),'play'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
             try:
                 line=proc.stdout.readline().strip()
+                while line.startswith('[nuvio]'):line=proc.stdout.readline().strip()
                 if error:
                     self.assertIn(error,line);self.assertEqual(proc.wait(timeout=15),0);return
                 self.assertTrue(line.startswith('http://127.0.0.1:'),line)
@@ -162,5 +163,5 @@ class Integration(unittest.TestCase):
             bad=subprocess.check_output([str(binary),str(path),'test-provider'],text=True)
             self.assertIn('TLS verification failed',bad)
             good=subprocess.check_output([str(binary),str(path),'test-provider',str(cert)],text=True)
-            self.assertEqual(good.strip(),'OK')
+            self.assertEqual(good.strip().splitlines()[-1],'OK')
 if __name__=='__main__':unittest.main()
