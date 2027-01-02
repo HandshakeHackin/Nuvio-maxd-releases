@@ -16,13 +16,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     env:
-      DELIVERY_HOLD: 'true'
       GH_TOKEN: ${{ github.token }}
-      EXPECTED_SOURCE: 0d6ac43ecbea6a9c8875403a55fddf6b1ef9d6e4
-      NATIVE_WORKFLOW_COMMIT: 0d6ac43ecbea6a9c8875403a55fddf6b1ef9d6e4
+      EXPECTED_SOURCE: bfac3d6ba6c2bd829fdaf825790b81d72e4fa56a
+      NATIVE_WORKFLOW_COMMIT: bfac3d6ba6c2bd829fdaf825790b81d72e4fa56a
     steps:
-      - name: Hold publication for native settings metadata correction
-        run: echo "Publication held until the descriptor compatibility regression and updated source gates pass."
       - uses: actions/checkout@v7
         with:
           ref: builds/v1.0.1.21
@@ -30,5 +27,4 @@ jobs:
       - name: Check publisher syntax
         run: python3 -c "import ast,pathlib; ast.parse(pathlib.Path('ci/publish_ps5_test.py').read_text())"
       - name: Wait for checks and deliver immutable test artifacts
-        if: env.DELIVERY_HOLD != 'true'
         run: python3 ci/publish_ps5_test.py
