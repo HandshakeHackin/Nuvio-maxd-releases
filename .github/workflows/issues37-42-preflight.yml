@@ -1,5 +1,5 @@
 name: Issues 37 and 42 preflight
-# Exercise seekable streaming, cancellation and classic multi-volume RAR ordering.
+# Final focused preflight; unchanged legacy suites also run in the full release gates.
 on:
   push:
     branches: ['ci/issues37-42-v21-preflight']
@@ -37,19 +37,7 @@ jobs:
           bash source/native-app/tests/checked_plt.sh
           bash source/native-app/tests/usenet.sh
           bash source/native-app/tests/usenet_session.sh
-      - name: Existing storage, subtitle, profile and lifecycle regressions
-        if: ${{ !cancelled() }}
-        run: |
-          python3 source/native-app/tests/download_reservation.py
-          python3 source/native-app/tests/build_version.py
-          bash source/native-app/tests/shutdown.sh
-          bash source/native-app/tests/streams.sh
-          bash source/native-app/tests/source_preferences.sh
-          bash source/native-app/tests/subtitle_position.sh
-          bash source/native-app/tests/video_downloads.sh
-          sudo mkdir -p /download0/nuvio
-          sudo chown "$USER" /download0/nuvio
-          NUVIO_TEST_APP_IMPORTS_ONLY=1 NUVIO_TEST_APP_STORAGE=1 NUVIO_TEST_APP_STORAGE_ROOT=/download0/nuvio bash source/native-app/tests/video_downloads.sh
+          python3 source/native-app/tests/pinned_generated_headers.py
       - name: Check full changed Session integration against real headers
         if: ${{ !cancelled() }}
         run: |
