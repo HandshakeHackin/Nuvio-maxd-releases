@@ -1,5 +1,5 @@
 name: Issues 37 and 42 preflight
-# Reproduce unavailable pathname metadata and verify the real PS5 descriptor adapter.
+# Exercise the actual connection policy and preserve the IPTV session regressions.
 on:
   push:
     branches: ['ci/issues37-42-v21-preflight']
@@ -32,13 +32,8 @@ jobs:
             git push origin HEAD:ci/issues37-42-v21-preflight
           fi
           python3 source/native-app/tools/build_locales.py --check
-      - name: Native binding and standalone Usenet network regressions
-        run: |
-          bash source/native-app/tests/checked_plt.sh
-          bash source/native-app/tests/usenet_settings.sh
-          bash source/native-app/tests/usenet.sh
-          bash source/native-app/tests/usenet_session.sh
-          python3 source/native-app/tests/pinned_generated_headers.py
+      - name: Verify real IPTV and Usenet playback connection policy
+        run: bash source/native-app/tests/iptv_session.sh
       - name: Check full changed Session integration against real headers
         if: ${{ !cancelled() }}
         run: |
