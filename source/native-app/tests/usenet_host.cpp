@@ -59,6 +59,11 @@ int main(int argc, char **argv) {
     std::cout << "ERROR " << result.error << std::endl;
     return 0;
   }
+  auto stale_stream=stream;stale_stream.nzb_url="https://old-profile.invalid/private.nzb";
+  std::atomic<bool> stale_cancel{true};
+  const auto stale=service.open(stale_stream,-1,-1,&stale_cancel);
+  assert(stale.url.empty()&&stale.error==usenet::message(usenet::Code::cancelled));
+  // The existing capability must remain live; the HTTP fixture reads it next.
   std::cout << result.url << " " << result.bytes << std::endl;
   std::string command;
   std::getline(std::cin, command);
