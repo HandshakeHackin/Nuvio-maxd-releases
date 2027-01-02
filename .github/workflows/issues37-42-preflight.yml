@@ -1,5 +1,5 @@
 name: Issues 37 and 42 preflight
-# Recheck shared-library fixture and complete Usenet attribution.
+# Exercise seekable streaming, cancellation and classic multi-volume RAR ordering.
 on:
   push:
     branches: ['ci/issues37-42-v21-preflight']
