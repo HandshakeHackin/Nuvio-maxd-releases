@@ -62,7 +62,9 @@ struct Xml {
     XML_SetCharacterDataHandler(p, chars);
     XML_SetStartDoctypeDeclHandler(p, doctype);
     XML_SetParamEntityParsing(p, XML_PARAM_ENTITY_PARSING_NEVER);
-    XML_SetExternalEntityRefHandler(p,+[](XML_Parser,const XML_Char*,const XML_Char*,const XML_Char*,const XML_Char*) {return int(XML_STATUS_ERROR);});
+    XML_SetExternalEntityRefHandler(
+        p, +[](XML_Parser, const XML_Char *, const XML_Char *, const XML_Char *,
+               const XML_Char *) { return int(XML_STATUS_ERROR); });
   }
   ~Xml() { XML_ParserFree(p); }
   void bad() {
@@ -71,10 +73,11 @@ struct Xml {
   }
   static void doctype(void *v, const XML_Char *name, const XML_Char *,
                       const XML_Char *, int internal) {
-    auto& x=*static_cast<Xml*>(v);
+    auto &x = *static_cast<Xml *>(v);
     // NZB generators commonly declare the public DTD. Never load it.
     // Internal subsets and every external entity reference remain forbidden.
-    if(internal||local(name)!=(x.nzb?"nzb":"rss"))x.bad();
+    if (internal || local(name) != (x.nzb ? "nzb" : "rss"))
+      x.bad();
   }
   static void start(void *v, const XML_Char *name, const XML_Char **a) {
     auto &x = *static_cast<Xml *>(v);
