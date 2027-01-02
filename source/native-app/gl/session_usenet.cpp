@@ -12,7 +12,9 @@ bool integer(const std::string &text, int &n) {
 }
 } // namespace
 void Session::usenet_load() {
-  usenet_settings_ = profile_dir_.empty() ? usenet::Settings{} : usenet::load(profile_dir_ + "/usenet.json");
+  usenet_settings_ = profile_dir_.empty()
+                         ? usenet::Settings{}
+                         : usenet::load(profile_dir_ + "/usenet.json");
   ++usenet_generation_;
   usenet_->configure(usenet_settings_);
 }
