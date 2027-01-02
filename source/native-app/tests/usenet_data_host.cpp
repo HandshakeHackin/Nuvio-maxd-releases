@@ -19,6 +19,8 @@ int main() {
   const std::string nzb =
       "<nzb><file subject='&quot;film.mkv&quot;'><segments><segment "
       "number='1'>one@test</segment></segments></file></nzb>";
+  const auto standard="<!DOCTYPE nzb PUBLIC '-//newzBin//DTD NZB 1.1//EN' 'https://example.invalid/nzb.dtd'>"+nzb;
+  assert(usenet::parse_nzb(standard).size()==1);
   auto files = usenet::parse_nzb(nzb);
   assert(files.size() == 1 && files[0].name == "film.mkv" &&
          files[0].segments[0].id == "one@test");
