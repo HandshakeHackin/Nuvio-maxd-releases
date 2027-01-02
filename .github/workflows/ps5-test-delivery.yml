@@ -17,8 +17,8 @@ jobs:
     timeout-minutes: 100
     env:
       GH_TOKEN: ${{ github.token }}
-      EXPECTED_SOURCE: bfac3d6ba6c2bd829fdaf825790b81d72e4fa56a
-      NATIVE_WORKFLOW_COMMIT: bfac3d6ba6c2bd829fdaf825790b81d72e4fa56a
+      EXPECTED_SOURCE: ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9
+      NATIVE_WORKFLOW_COMMIT: ba5c006745c1dd8ffc8cad9fb7ae5a2ce5e9ded9
     steps:
       - uses: actions/checkout@v7
         with:
