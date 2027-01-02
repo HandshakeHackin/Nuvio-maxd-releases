@@ -26,6 +26,10 @@ int main(){
  stale("must-not-save");assert(s.usenet_settings_.providers.empty());
  auto persisted=usenet::load(std::string(directory)+"/usenet.json");assert(persisted.providers.size()==1);
  struct stat st{};assert(!stat((std::string(directory)+"/usenet.json").c_str(),&st)&&(st.st_mode&0777)==0600);
+ s.usenet_load();assert(s.usenet_settings_.providers.size()==1);
+ auto other=std::string(directory)+"/another-profile";std::filesystem::create_directory(other);
+ s.profile_dir_=other;s.usenet_load();assert(s.usenet_settings_.providers.empty()&&s.usenet_settings_.indexers.empty()&&!s.usenet_->ready());
+ s.profile_dir_=directory;s.usenet_load();assert(s.usenet_settings_.providers.size()==1&&s.usenet_settings_.indexers.size()==1);
  s.profile_ready_=false;assert(!s.usenet_save(persisted));
  std::filesystem::remove_all(directory);
 }

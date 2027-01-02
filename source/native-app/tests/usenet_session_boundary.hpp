@@ -23,6 +23,7 @@ struct Session {
  void detail_preparation_cancel(){}void next_preparation_cancel(){}void refresh_settings(){}
  void detail_reload_streams(){++reloads;}
  template<class T>void bg(std::function<T()> work,std::function<void(T&)> done,bool=false){auto r=work();done(r);}
+ void usenet_load();
  bool usenet_save(const usenet::Settings&);
  void usenet_menu();void usenet_provider_menu(size_t);void usenet_indexer_menu(size_t);
 };

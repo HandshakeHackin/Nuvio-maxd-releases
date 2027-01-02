@@ -15,6 +15,7 @@ namespace sx {
 void Session::load_profile_settings() {
     std::string recovery_error;
     if(!config_backup::recover(profile_dir_,recovery_error)){profile_ready_=false;say(recovery_error,15,true);return;}
+    usenet_load();
     live_load();
     media_load();
     torrent_load();
@@ -124,8 +125,6 @@ void Session::profile_apply(const json& result) {
     profile_ready_ = true; profiles_loading_ = false;
     services_ = debrid::Settings{};
     debrid::load(profile_dir_ + "/connected-services.json", services_);
-    usenet_settings_ = usenet::load(profile_dir_ + "/usenet.json");
-    ++usenet_generation_; usenet_->configure(usenet_settings_);
     const auto account = nuvio_account_user_id();
     if ((!services_.torbox.sync_owner.empty() && services_.torbox.sync_owner != account) ||
         (!services_.premiumize.sync_owner.empty() && services_.premiumize.sync_owner != account) ||
