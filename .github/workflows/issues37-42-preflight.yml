@@ -1,5 +1,5 @@
 name: Issues 37 and 42 preflight
-# Exercise the actual connection policy and preserve the IPTV session regressions.
+# Exercise standard NZB documents, forbidden entities, actual playback and connection limits.
 on:
   push:
     branches: ['ci/issues37-42-v21-preflight']
@@ -33,7 +33,10 @@ jobs:
           fi
           python3 source/native-app/tools/build_locales.py --check
       - name: Verify real IPTV and Usenet playback connection policy
-        run: bash source/native-app/tests/iptv_session.sh
+        run: |
+          bash source/native-app/tests/iptv_session.sh
+          bash source/native-app/tests/usenet.sh
+          bash source/native-app/tests/usenet_session.sh
       - name: Check full changed Session integration against real headers
         if: ${{ !cancelled() }}
         run: |
