@@ -192,11 +192,12 @@ void Session::usenet_provider_menu(size_t index) {
           }
         } else if (choice == 1 || choice == 2 || choice == 4 || choice == 5 ||
                    choice == 6) {
-          const std::string title = choice == 1   ? i18n::tr("NNTP server hostname")
-                              : choice == 2 ? std::string(i18n::tr("Port"))
-                              : choice == 4 ? i18n::tr("Username")
-                              : choice == 5 ? i18n::tr("Password")
-                                            : i18n::tr("Priority (1 to 100)");
+          const std::string title =
+              choice == 1   ? i18n::tr("NNTP server hostname")
+              : choice == 2 ? std::string(i18n::tr("Port"))
+              : choice == 4 ? i18n::tr("Username")
+              : choice == 5 ? i18n::tr("Password")
+                            : i18n::tr("Priority (1 to 100)");
           ask_text(
               [this, index, generation, choice](const auto &value) {
                 if (generation != usenet_generation_ || value.empty())
@@ -276,10 +277,11 @@ void Session::usenet_indexer_menu(size_t index) {
           if (usenet_save(next))
             usenet_indexer_menu(index);
         } else if (choice >= 1 && choice <= 4) {
-          const std::string title = choice == 1   ? i18n::tr("Newznab indexer URL")
-                              : choice == 2 ? std::string(i18n::tr("API path"))
-                              : choice == 3 ? i18n::tr("API key")
-                                            : i18n::tr("Priority (1 to 100)");
+          const std::string title =
+              choice == 1   ? i18n::tr("Newznab indexer URL")
+              : choice == 2 ? std::string(i18n::tr("API path"))
+              : choice == 3 ? i18n::tr("API key")
+                            : i18n::tr("Priority (1 to 100)");
           ask_text(
               [this, index, generation, choice](const auto &value) {
                 if (generation != usenet_generation_ || value.empty())
