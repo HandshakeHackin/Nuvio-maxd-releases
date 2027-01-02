@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "usenet.h"
 #include "../gl/download_files.hpp"
-#include <cerrno>
 #include "usenet_data.hpp"
 #include "usenet_runtime.hpp"
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <curl/curl.h>
@@ -206,20 +206,33 @@ Settings load(const std::string &path) {
   // Reuse the verified descriptor ABI: pathname lstat and SDK stat-layout
   // assumptions caused the console compatibility failures in #37.
   namespace files = sx::downloads::files;
-  const int fd=files::open_readonly(path);
-  if(fd<0)return {};
-  const auto info=files::descriptor(fd);
-  if(info.kind!=files::Kind::regular||info.bytes>65536){close(fd);return {};}
-  std::string data(size_t(info.bytes),'\0');size_t at=0;
-  while(at<data.size()){
-    const auto n=read(fd,data.data()+at,data.size()-at);
-    if(n<0&&errno==EINTR)continue;
-    if(n<=0){close(fd);return {};}
-    at+=size_t(n);
+  const int fd = files::open_readonly(path);
+  if (fd < 0)
+    return {};
+  const auto info = files::descriptor(fd);
+  if (info.kind != files::Kind::regular || info.bytes > 65536) {
+    close(fd);
+    return {};
+  }
+  std::string data(size_t(info.bytes), '\0');
+  size_t at = 0;
+  while (at < data.size()) {
+    const auto n = read(fd, data.data() + at, data.size() - at);
+    if (n < 0 && errno == EINTR)
+      continue;
+    if (n <= 0) {
+      close(fd);
+      return {};
+    }
+    at += size_t(n);
   }
   close(fd);
-  const auto j=json::parse(data,nullptr,false);
-  try{return from_json(j);}catch(...){return {};}
+  const auto j = json::parse(data, nullptr, false);
+  try {
+    return from_json(j);
+  } catch (...) {
+    return {};
+  }
 }
 bool save(const std::string &path, const Settings &s) {
   if (s.providers.size() > 8 || s.indexers.size() > 8)
