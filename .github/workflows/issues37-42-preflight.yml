@@ -1,5 +1,5 @@
 name: Issues 37 and 42 preflight
-# Verify guest restart, profile switching and private credential loading before delivery.
+# Reproduce unavailable pathname metadata and verify the real PS5 descriptor adapter.
 on:
   push:
     branches: ['ci/issues37-42-v21-preflight']
@@ -35,6 +35,7 @@ jobs:
       - name: Native binding and standalone Usenet network regressions
         run: |
           bash source/native-app/tests/checked_plt.sh
+          bash source/native-app/tests/usenet_settings.sh
           bash source/native-app/tests/usenet.sh
           bash source/native-app/tests/usenet_session.sh
           python3 source/native-app/tests/pinned_generated_headers.py
