@@ -260,7 +260,8 @@ void Session::usenet_indexer_menu(size_t index) {
       "Newznab " + std::to_string(index + 1),
       {i18n::tr("Enabled") + std::string(": ") +
            (p.enabled ? i18n::tr("On") : i18n::tr("Off")),
-       i18n::tr("Set indexer URL"), std::string(i18n::tr("API path")) + ": " + p.path,
+       i18n::tr("Set indexer URL"),
+       std::string(i18n::tr("API path")) + ": " + p.path,
        i18n::tr("Set API key"),
        std::string(i18n::tr("Priority")) + ": " + std::to_string(p.priority),
        i18n::tr("Test connection"), i18n::tr("Remove indexer")},

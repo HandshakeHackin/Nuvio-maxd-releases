@@ -4,10 +4,10 @@
 #include "../src/usenet.h"
 #include "../src/usenet_data.hpp"
 #include <cassert>
-#include <iostream>
-#include <thread>
 #include <chrono>
+#include <iostream>
 #include <sys/stat.h>
+#include <thread>
 int main(int argc, char **argv) {
   if (argc < 3)
     return 2;
@@ -42,15 +42,19 @@ int main(int argc, char **argv) {
          persisted.find("nzb") == persisted.npos);
   std::atomic<bool> cancelled{false};
   std::thread stopper;
-  const auto began=std::chrono::steady_clock::now();
-  const bool cancellation=std::string(argv[2])=="cancel-open";
-  if(cancellation)stopper=std::thread([&]{
-    std::this_thread::sleep_for(std::chrono::milliseconds(200));
-    cancelled=true;service.stop();
-  });
-  auto result = service.open(stream, -1, -1,&cancelled);
-  if(stopper.joinable())stopper.join();
-  if(cancellation)assert(std::chrono::steady_clock::now()-began<std::chrono::seconds(2));
+  const auto began = std::chrono::steady_clock::now();
+  const bool cancellation = std::string(argv[2]) == "cancel-open";
+  if (cancellation)
+    stopper = std::thread([&] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(200));
+      cancelled = true;
+      service.stop();
+    });
+  auto result = service.open(stream, -1, -1, &cancelled);
+  if (stopper.joinable())
+    stopper.join();
+  if (cancellation)
+    assert(std::chrono::steady_clock::now() - began < std::chrono::seconds(2));
   if (!result.error.empty()) {
     std::cout << "ERROR " << result.error << std::endl;
     return 0;

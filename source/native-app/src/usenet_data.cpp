@@ -560,11 +560,17 @@ bool natural_less(const std::string &a, const std::string &b) {
 }
 std::vector<Media> stored_rar(std::vector<Volume> volumes, const Read &read) {
   std::sort(volumes.begin(), volumes.end(), [](const auto &a, const auto &b) {
-    auto first=[](const std::string& x){auto n=lower(x);auto dot=n.find_last_of('.');if(dot==n.npos)return n;
-      const auto ext=n.substr(dot+1);
-      if(ext=="rar")return n.substr(0,dot)+".r-1";
-      return n;};
-    return natural_less(first(a.name),first(b.name));
+    auto first = [](const std::string &x) {
+      auto n = lower(x);
+      auto dot = n.find_last_of('.');
+      if (dot == n.npos)
+        return n;
+      const auto ext = n.substr(dot + 1);
+      if (ext == "rar")
+        return n.substr(0, dot) + ".r-1";
+      return n;
+    };
+    return natural_less(first(a.name), first(b.name));
   });
   std::vector<Media> result;
   std::map<std::string, size_t> active;
